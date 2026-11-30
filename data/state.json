@@ -645,10 +645,6 @@
         "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Root/default.aspx"
       },
       {
-        "title": "Duyurular.aspx?utm_source=chatgpt",
-        "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Root/Duyurular.aspx?utm%255Fsource=chatgpt%2Ecom"
-      },
-      {
         "title": "Genel Müdür Yardımcılarımız",
         "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Kurumsal/GenelMudYard.aspx"
       },
@@ -667,6 +663,10 @@
       {
         "title": "Kurumsal Mali Durum ve Beklentiler Raporu",
         "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/MerkezBirimler/Kurumsal/MaliDurum/malidurum.pdf"
+      },
+      {
+        "title": "Uluslararası Karayolu Güzergahları",
+        "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Kurumsal/GlobalProjeler.aspx"
       }
     ]
   },
@@ -720,7 +720,15 @@
       "a1dde6ed8d07",
       "25a471a2f115",
       "8473cc40f888",
-      "6fc14fe5e9ff"
+      "6fc14fe5e9ff",
+      "b7f8b6ce7b44",
+      "80a6076f40d2",
+      "b963797f6af9",
+      "e1feb692b3c9",
+      "ecfcfcb6123b",
+      "f6c2c7f3dc72",
+      "493692f8044a",
+      "f115628dd76d"
     ],
     "last_items": [
       {
@@ -752,8 +760,8 @@
         "url": "https://www.uab.gov.tr/akademik-yayinlar/"
       },
       {
-        "title": "KALKINMA YOLU İLE 10 YILDA 61,5 MİLYAR DOLAR GELİR Ulaştırma ve Altyapı Bakanı Abdulkadir Uraloğlu, Türkiye Büyük Millet Meclisi (TBMM) …",
-        "url": "https://www.uab.gov.tr/haberler/kalkinma-yolu-ile-10-yilda-61-5-milyar-dolar-gelir/"
+        "title": "3,1 MİLYON İSTANBULLU DAHA RAYLI SİSTEM AĞINA ULAŞACAK Ulaştırma ve Altyapı Bakanı Abdulkadir Uraloğlu, Türkiye'nin Avrupa ile demiryolu …",
+        "url": "https://www.uab.gov.tr/haberler/3-1-milyon-istanbullu-daha-rayli-sistem-agina-ulasacak/"
       }
     ]
   },
