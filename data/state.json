@@ -937,7 +937,7 @@
     ]
   },
   "_ucret_tablosu": {
-    "son_deneme": "2026-12-02T15:35:55+03:00",
+    "son_deneme": "2026-12-03T15:36:02+03:00",
     "imza": "0de4e0b28538922c",
     "belgeler": {
       "15-temmuz-sehitler-ve-fatih-sultan-mehmet-kopruleri-gecis-ucretleri-ta": {
@@ -1194,7 +1194,7 @@
         "hata": null
       }
     },
-    "hata": null,
+    "hata": "Erişilemedi: https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Otoyollar/UcretlerYeni.aspx ([SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011))",
     "son_basari": "2026-12-02T15:35:55+03:00",
     "hatalar": [],
     "otoyol": 17,
