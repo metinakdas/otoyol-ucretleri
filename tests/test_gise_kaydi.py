@@ -337,6 +337,19 @@ def test_yayimlanan_baglantilar_tabloyla_tutarli():
     assert tablo["izmir-aydin"]["dahil_gecisler"] == []
 
 
+def test_dahil_kopru_yerleri_tabloda_bulunur():
+    """Ücrete dahil köprünün yakası (panelde köprü ücreti ayrı satır): her dahil köprünün yeri tabloda bulunur."""
+    tablo = {o["id"]: o for o in _tablo()["otoyollar"]}
+    for oid, gecisler in ut.DAHIL_GECIS_YERLERI.items():
+        o = tablo[oid]
+        assert set(gecisler) == set(o["dahil_gecisler"])
+        for gecis, yaka in gecisler.items():
+            # Kayıttaki bütün adlar tabloda bulunmalı (tarife adı değişirse burada yakalanır)
+            assert len(o["dahil_gecis_yerleri"][gecis]) == len(yaka), (oid, gecis)
+    assert tablo["yss-kuzey-cevre"]["dahil_gecis_yerleri"] == {"yavuz-sultan-selim": [0, 1, 2, 3, 4]}
+    assert tablo["izmir-aydin"]["dahil_gecis_yerleri"] == {}
+
+
 _BAG = "baglantilar:\n  - {a: {otoyol: x, ad: A}, b: {otoyol: y, ad: B}, yol_km: 1, not: n"
 
 

@@ -26,6 +26,11 @@ GitHub Pages (panel), Telegram, WhatsApp (isteğe bağlı) ve e-posta (bildirim)
   tarifelerdeyse (ör. İzmit Kuzey → Paşaköy: KMO + YSS) hesap, `config/giseler.yaml` içindeki doğrulanmış
   `baglantilar` üzerinden yapılır; aradaki serbest geçiş ücretleri eklenir ve kalemler tek tek gösterilir.
   İki farklı yol varsa "Doğrudan" ve "En ucuz" seçenek olarak sunulur (ödenen ücret gidilen yola bağlıdır).
+  Rota seçilen gişenin otoyolunda başlar ve biter (ör. Kuzey Çevre'nin Kurnaköy gişesinden giren Kuzey Marmara'nın
+  Kurnaköy 2 gişesinden girmiş sayılmaz); seçilen gişe yalnızca bir bağlantının ucuysa sonuçta not düşülür.
+  Giriş ile çıkış arasına ara durak eklenebilir: durakta çıkılıp yeniden girilir, parçaların ücretleri toplanır.
+  Ücretine köprü dahil kalemlerde (Osmangazi, Yavuz Sultan Selim, 1915 Çanakkale) köprü ücreti ayrı satırda
+  gösterilir; toplam değişmez.
 - **Harita:** Sayfanın merkezindedir. Köprü, tünel ve **yalnızca KGM tarifesinde bulunan** otoyol gişeleri
   gösterilir. Gişe konumları bizim tuttuğumuz `config/giseler.yaml` kaydından gelir; radar dışarıdan
   gişe verisi almaz, harita karoları yalnızca arka plandır. Serbest geçiş (SGS) noktaları ayrı katmandadır.

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "olusturma": "2026-12-07T22:32:56+03:00",
+  "olusturma": "2026-12-07T23:20:45+03:00",
   "kaynak": "KGM geçiş ücreti tarifeleri",
   "kaynak_adres": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Otoyollar/UcretlerYeni.aspx",
   "siniflar": {
@@ -5912,6 +5912,7 @@
         "Batı İzmit: tabloda kendi sütunu yok; yalnızca önceki istasyonlardan gelen ücretler var (sonraki istasyonlarla ücret yazılmamış)"
       ],
       "dahil_gecisler": [],
+      "dahil_gecis_yerleri": {},
       "yapilamaz_hareketler": [
         {
           "giris": "Anadolu (Çamlıca)",
@@ -6426,6 +6427,7 @@
       ],
       "uyarilar": [],
       "dahil_gecisler": [],
+      "dahil_gecis_yerleri": {},
       "yapilamaz_hareketler": []
     },
     {
@@ -6699,6 +6701,7 @@
       ],
       "uyarilar": [],
       "dahil_gecisler": [],
+      "dahil_gecis_yerleri": {},
       "yapilamaz_hareketler": []
     },
     {
@@ -8270,6 +8273,7 @@
       ],
       "uyarilar": [],
       "dahil_gecisler": [],
+      "dahil_gecis_yerleri": {},
       "yapilamaz_hareketler": []
     },
     {
@@ -8479,6 +8483,7 @@
       ],
       "uyarilar": [],
       "dahil_gecisler": [],
+      "dahil_gecis_yerleri": {},
       "yapilamaz_hareketler": []
     },
     {
@@ -9680,6 +9685,7 @@
         "Pozantı (Güney): tabloda satırı yok; yalnızca sonraki istasyonlardan gelen ücretler var"
       ],
       "dahil_gecisler": [],
+      "dahil_gecis_yerleri": {},
       "yapilamaz_hareketler": []
     },
     {
@@ -11423,6 +11429,7 @@
       ],
       "uyarilar": [],
       "dahil_gecisler": [],
+      "dahil_gecis_yerleri": {},
       "yapilamaz_hareketler": []
     },
     {
@@ -11992,6 +11999,12 @@
       "dahil_gecisler": [
         "osmangazi"
       ],
+      "dahil_gecis_yerleri": {
+        "osmangazi": [
+          0,
+          1
+        ]
+      },
       "yapilamaz_hareketler": [
         {
           "giris": "Osmangazi Köprüsü (İzmir Yönü)",
@@ -13690,6 +13703,7 @@
         "Ücretler yöne göre değişiyor: 'ucret' önceki istasyondan girip sonrakinden çıkışı, 'ucret_geri' ters yönü verir"
       ],
       "dahil_gecisler": [],
+      "dahil_gecis_yerleri": {},
       "yapilamaz_hareketler": [
         {
           "giris": "Bursa Batı",
@@ -15143,6 +15157,15 @@
       "dahil_gecisler": [
         "yavuz-sultan-selim"
       ],
+      "dahil_gecis_yerleri": {
+        "yavuz-sultan-selim": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
       "yapilamaz_hareketler": []
     },
     {
@@ -15914,6 +15937,7 @@
         "Ücretler yöne göre değişiyor: 'ucret' önceki istasyondan girip sonrakinden çıkışı, 'ucret_geri' ters yönü verir"
       ],
       "dahil_gecisler": [],
+      "dahil_gecis_yerleri": {},
       "yapilamaz_hareketler": []
     },
     {
@@ -17912,6 +17936,7 @@
         "Ücretler yöne göre değişiyor: 'ucret' önceki istasyondan girip sonrakinden çıkışı, 'ucret_geri' ters yönü verir"
       ],
       "dahil_gecisler": [],
+      "dahil_gecis_yerleri": {},
       "yapilamaz_hareketler": []
     },
     {
@@ -18260,6 +18285,7 @@
       ],
       "uyarilar": [],
       "dahil_gecisler": [],
+      "dahil_gecis_yerleri": {},
       "yapilamaz_hareketler": []
     },
     {
@@ -19371,6 +19397,7 @@
       ],
       "uyarilar": [],
       "dahil_gecisler": [],
+      "dahil_gecis_yerleri": {},
       "yapilamaz_hareketler": []
     },
     {
@@ -19585,6 +19612,11 @@
       "dahil_gecisler": [
         "1915-canakkale"
       ],
+      "dahil_gecis_yerleri": {
+        "1915-canakkale": [
+          4
+        ]
+      },
       "yapilamaz_hareketler": []
     },
     {
@@ -20641,6 +20673,7 @@
         "Ücretler yöne göre değişiyor: 'ucret' önceki istasyondan girip sonrakinden çıkışı, 'ucret_geri' ters yönü verir"
       ],
       "dahil_gecisler": [],
+      "dahil_gecis_yerleri": {},
       "yapilamaz_hareketler": [
         {
           "giris": "Aydın Alın",
@@ -21159,6 +21192,7 @@
       ],
       "uyarilar": [],
       "dahil_gecisler": [],
+      "dahil_gecis_yerleri": {},
       "yapilamaz_hareketler": []
     }
   ],

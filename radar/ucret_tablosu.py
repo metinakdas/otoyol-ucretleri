@@ -679,6 +679,30 @@ DAHIL_GECISLER = {
     "malkara-canakkale": ["1915-canakkale"],
 }
 
+# Dahil köprünün yeri: köprünün bir yakasındaki (ya da köprünün kendi gişesi olan) istasyonlar. Bir yolculuk köprüden
+# ancak uçlarından tam biri bu kümedeyse geçer; panel o kalemin ücretinden köprü ücretini ayrı satırda gösterir
+# (toplam değişmez). Tablo dışı ad uyarı vermeden atlanır; tablodaki sıraları "dahil_gecis_yerleri"ne yazılır.
+#   yavuz-sultan-selim : köprü Uskumruköy (Avrupa) ile Riva (Asya) arasında; Avrupa yakasındaki istasyonlar
+#   osmangazi          : tablonun ilk iki istasyonu köprü gişeleridir (Hersek)
+#   1915-canakkale     : G-5 istasyonu köprü gişesidir
+DAHIL_GECIS_YERLERI = {
+    "yss-kuzey-cevre": {"yavuz-sultan-selim": ["Fenertepe", "Işıklar", "Ağaçlı", "Odayeri", "Uskumruköy"]},
+    "gebze-orhangazi-izmir-gebze-bursa": {"osmangazi": ["Osmangazi Köprüsü (İzmir Yönü)", "Osmangazi Köprüsü (İstanbul Yönü)"]},
+    "malkara-canakkale": {"1915-canakkale": ["1915 Çanakkale Köprüsü G-5"]},
+}
+
+
+def dahil_gecis_yerleri(o: dict) -> dict[str, list[int]]:
+    """Otoyolun dahil köprüleri için köprünün bir yakasındaki istasyonların tablo sıraları."""
+    adlar = {_ad_anahtari(s.get("ad") if isinstance(s, dict) else s): i for i, s in enumerate(o.get("istasyonlar") or [])}
+    out = {}
+    for gecis, yaka in DAHIL_GECIS_YERLERI.get(o["id"], {}).items():
+        sira = sorted(adlar[k] for k in (_ad_anahtari(a) for a in yaka) if k in adlar)
+        if sira:
+            out[gecis] = sira
+    return out
+
+
 # Köprü ücretinin giriş gişesinde ayrıca alındığı tablolar: otoyol kimliği → (giriş istasyonu, köprünün öbür
 # yöndeki istasyonu). Osmangazi Köprüsü'nde güneye giden araç köprü ücretini Hersek'teki "İzmir Yönü" gişesinde
 # öder (PDF'te o istasyonun köşegeni: 1.170 TL), çıkışta yalnızca mesafe ücreti alınır (Altınova 65 TL…).
@@ -1078,6 +1102,7 @@ def kayitlari_yansit(data: dict, cfg: Config, existing: dict | None = None) -> t
     """
     for o in data["otoyollar"]:
         o["dahil_gecisler"] = list(DAHIL_GECISLER.get(o["id"], []))
+        o["dahil_gecis_yerleri"] = dahil_gecis_yerleri(o)
     try:
         kayit = gise_kaydi_oku(cfg.gise_kaydi)
         serbest = serbest_kaydi_oku(cfg.gise_kaydi)

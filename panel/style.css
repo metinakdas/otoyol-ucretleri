@@ -44,6 +44,7 @@
   --line-2: #cfdad5;
   --dash: #9fb3ab;
   --free: #7c3aed; --free-soft: #f3effe; --free-ink: #4c1d95; --free-ink-2: #5b21b6;
+  --stop-c: #3f4f49;
   --warn: #b45309; --warn-soft: #fef3c7; --warn-ink: #92400e; --warn-line: #f2d48a;
   --danger: #b42318; --danger-soft: #fee4e2; --danger-ink: #9f1d14; --danger-line: #f6b8b2; --danger-bg: #fff5f4;
   --ok: #15803d; --ok-soft: #dcfce7; --ok-ink: #166534;
@@ -97,6 +98,7 @@
   --line-2: #2a3b35;
   --dash: #3a4c46;
   --free: #a78bfa; --free-soft: #1c1630; --free-ink: #c4b5fd; --free-ink-2: #a78bfa;
+  --stop-c: #5d6f69;
   --warn: #fbbf24; --warn-soft: #2a2210; --warn-ink: #fbbf24; --warn-line: #5a4a1c;
   --danger: #f87171; --danger-soft: #3a1715; --danger-ink: #f87171; --danger-line: #5a2422; --danger-bg: #1e1110;
   --ok: #4ade80; --ok-soft: #0f2a1c; --ok-ink: #4ade80;
@@ -249,8 +251,8 @@ svg { flex: none; }
 .route { display: flex; flex-direction: column; gap: 16px; }
 .search-head { display: none; }
 
-.route-fields { display: grid; grid-template-columns: 22px minmax(0, 1fr) 44px; grid-template-rows: auto auto; column-gap: 10px; row-gap: 8px; align-items: center; }
-.route-rail { grid-column: 1; grid-row: 1 / span 2; align-self: stretch; display: flex; flex-direction: column; align-items: center; padding: 17px 0; }
+.route-fields { display: grid; grid-template-columns: 22px minmax(0, 1fr) 44px; grid-template-rows: auto auto auto; column-gap: 10px; row-gap: 8px; align-items: center; }
+.route-rail { grid-column: 1; grid-row: 1 / span 3; align-self: stretch; display: flex; flex-direction: column; align-items: center; padding: 17px 0; }
 .route-rail i { font-style: normal; }
 .pin-a, .pin-b { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex: none; }
 .pin-a { background: var(--sign); color: #fff; }
@@ -258,8 +260,29 @@ svg { flex: none; }
 [data-theme="dark"] .pin-b { border-color: var(--brand-ink); color: var(--brand-ink); }
 .route-rail .rail { flex: 1; width: 2px; margin: 4px 0; background: repeating-linear-gradient(var(--line-2) 0 4px, transparent 4px 8px); }
 #combo-giris { grid-column: 2; grid-row: 1; }
-#combo-cikis { grid-column: 2; grid-row: 2; }
-.route-fields .swap { grid-column: 3; grid-row: 1 / span 2; }
+#combo-cikis { grid-column: 2; grid-row: 3; }
+.route-fields .swap { grid-column: 3; grid-row: 1 / span 3; }
+
+/* Ara duraklar: giriş ile çıkış arasında; sonuç varken aynı kutunun satırları */
+#trip-stops { grid-column: 2; grid-row: 2; min-width: 0; }
+.trip-stops:not([hidden]) { display: flex; flex-direction: column; gap: 8px; }
+#stop-rows { display: flex; flex-direction: column; gap: inherit; }
+#stop-rows:empty { display: none; }
+.stop-row {
+  position: relative; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; min-width: 0;
+  border: 1px solid var(--line-2); border-radius: 12px; background: var(--surface);
+}
+.stop-row .sr-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 15px/22px "Inter", sans-serif; }
+.stop-row .f-road { display: block; flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 500; color: var(--muted); }
+.stop-row .f-clear { position: static; transform: none; display: grid; margin-right: -4px; }
+.stop-row .f-dot, .route-fields .f-dot.is-v, .route-fields.is-compact .f-dot.is-v {
+  display: flex; align-items: center; justify-content: center; flex: none; width: 20px; height: 20px; border-radius: 50%;
+  border: 0; background: var(--stop-c); color: #fff; font-size: 11px; font-weight: 800;
+}
+.route-fields.is-compact #trip-stops { grid-column: 1; }
+.route-fields.is-compact .trip-stops:not([hidden]) { gap: 0; }
+.route-fields.is-compact .stop-row, .route-fields.is-compact #combo-durak .field { border-radius: 0; border-top-color: transparent; border-bottom-color: transparent; }
+.route-fields.is-compact .stop-row::before, .route-fields.is-compact #combo-durak .field::before { content: ""; position: absolute; top: -1px; left: 42px; right: 0; height: 1px; background: var(--line); }
 
 .combo { position: relative; min-width: 0; }
 .field {
@@ -293,7 +316,7 @@ svg { flex: none; }
 /* Sonuç varken giriş/çıkış tek kutuda özetlenir (aynı alanlar, sıkışık görünüm) */
 .route-fields.is-compact { grid-template-columns: minmax(0, 1fr) 44px; row-gap: 0; }
 .route-fields.is-compact .route-rail { display: none; }
-.route-fields.is-compact #combo-giris, .route-fields.is-compact #combo-cikis { grid-column: 1; }
+.route-fields.is-compact #combo-giris, .route-fields.is-compact #combo-cikis, .route-fields.is-compact #trip-stops { grid-column: 1; }
 .route-fields.is-compact .swap { grid-column: 2; }
 .route-fields.is-compact .field { flex-direction: row; align-items: center; gap: 10px; height: 44px; padding: 0 12px; }
 .route-fields.is-compact .field:focus-within { padding: 0 11px; }
@@ -461,11 +484,29 @@ details[open] > summary .chev { transform: rotate(180deg); }
 .strip .st-road .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .strip .st-sub { font-size: 12px; color: var(--muted); }
 .strip .st-p { font: 700 16px var(--ov); font-variant-numeric: tabular-nums; text-align: right; }
-.strip .st-sgs { min-height: 40px; border-radius: var(--r-md); background: var(--free-soft); color: var(--free-ink); }
-.strip .st-sgs .dia { justify-self: center; width: 10px; height: 10px; transform: rotate(45deg); background: var(--free); }
+/* Serbest geçiş ve dahil köprü satırları: güzergâh çizgisi sol sütunda kesintisiz sürer (serbest geçişte haritadaki
+   gibi mor kesik), renkli zemin yalnızca metin sütunlarında */
+.strip .st-sgs, .strip .st-br { position: relative; isolation: isolate; min-height: 40px; }
+.strip .st-sgs::before, .strip .st-br::before { content: ""; position: absolute; left: 12px; top: 0; bottom: 0; width: 4px; }
+.strip .st-sgs::after, .strip .st-br::after { content: ""; position: absolute; inset: 2px 0 2px 32px; border-radius: var(--r-md); z-index: -1; }
+.strip .st-sgs { color: var(--free-ink); }
+.strip .st-sgs::before { background: repeating-linear-gradient(var(--free) 0 6px, transparent 6px 10px); }
+.strip .st-sgs::after { background: var(--free-soft); }
+.strip .st-sgs .dia { position: relative; justify-self: center; width: 10px; height: 10px; transform: rotate(45deg); background: var(--free); box-shadow: 0 0 0 2px var(--surface); }
 .strip .st-sgs .st-sub { color: var(--free-ink-2); }
-.strip .st-sgs .st-p { padding-right: 10px; color: var(--free-ink); }
-.strip .st-sgs .nm { font-weight: 600; }
+.strip .st-sgs .st-road, .strip .st-br .st-road { padding-left: 10px; }
+.strip .st-sgs .st-p, .strip .st-br .st-p { padding-right: 10px; }
+.strip .st-sgs .st-p { color: var(--free-ink); }
+.strip .st-sgs .nm, .strip .st-br .nm { font-weight: 600; }
+.strip .st-br::before { background: var(--brand); }
+.strip .st-br::after { background: var(--surface-2); }
+.strip .br-ic { position: relative; justify-self: center; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--text); box-shadow: 0 0 0 2px var(--surface); }
+.strip .br-ic svg { width: 14px; height: 14px; fill: none; stroke: var(--surface); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.strip .st-stop .st-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--muted); text-align: right; }
+.strip .st-rm { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; background: var(--surface-2); color: var(--muted); }
+.strip .st-rm:hover { background: var(--line-2); color: var(--text); }
+.strip .st-rm svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.strip .st-pin.v { background: var(--stop-c); color: #fff; }
 .strip .st-x { min-height: 22px; }
 .strip .st-x .ring { justify-self: center; width: 10px; height: 10px; border-radius: 50%; background: var(--surface); border: 2px solid var(--brand); }
 .strip .st-x span:nth-child(2) { font-size: 12px; color: var(--muted); }
@@ -808,6 +849,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
 .pp-acts .btn .ab { width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font: 800 11px var(--ov); }
 .pp-acts .btn .ab.a { background: var(--sign); color: #fff; }
 .pp-acts .btn .ab.b { background: #fff; border: 2px solid var(--sign); color: var(--sign); }
+.pp-acts .btn .ab.v { background: var(--stop-c); color: #fff; }
 .pp-acts .wide { grid-column: 1 / -1; }
 .pp-road { grid-column: 1 / -1; font-size: 12px; color: var(--muted); margin-top: 4px; }
 .pp-road:first-child { margin-top: 0; }
@@ -847,6 +889,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
   font: 800 14px var(--ov); border: 3px solid; box-shadow: 0 2px 6px rgba(14, 31, 26, 0.3);
 }
 .mk-stop.a { background: var(--sign); border-color: #fff; color: #fff; }
+.mk-stop.v { width: 26px; height: 26px; font-size: 12px; background: var(--stop-c); border-color: #fff; color: #fff; }
 .mk-stop.b { background: #fff; border-color: var(--sign); color: var(--sign); }
 .mk-xfer { display: block; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid var(--route); }
 
@@ -957,7 +1000,10 @@ details[open] > summary .chev { transform: rotate(180deg); }
   /* Telefonda boş form da sıkışık kutu: A/B tek kutuda */
   .route-fields { grid-template-columns: minmax(0, 1fr) 44px; row-gap: 0; }
   .route-fields .route-rail { display: none; }
-  .route-fields #combo-giris, .route-fields #combo-cikis { grid-column: 1; }
+  .route-fields #combo-giris, .route-fields #combo-cikis, .route-fields #trip-stops { grid-column: 1; }
+  .route-fields .trip-stops:not([hidden]) { gap: 0; }
+  .route-fields .stop-row, .route-fields #combo-durak .field { height: 48px; border-radius: 0; border-top-color: transparent; border-bottom-color: transparent; }
+  .route-fields .stop-row::before, .route-fields #combo-durak .field::before { content: ""; position: absolute; top: -1px; left: 42px; right: 0; height: 1px; background: var(--line); }
   .route-fields .swap { grid-column: 2; }
   .route-fields .field { flex-direction: row; align-items: center; gap: 10px; height: 48px; padding: 0 12px; }
   .route-fields .field:focus-within { padding: 0 11px; }
@@ -1014,7 +1060,8 @@ details[open] > summary .chev { transform: rotate(180deg); }
   .m-res-head h1 { flex: 1; min-width: 0; margin: 0; font-size: 20px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .m-res-head .veh-chip { height: 36px; font-size: 13px; padding: 0 10px 0 4px; }
   .m-res-head .veh-chip .n { width: 26px; height: 26px; }
-  .panel.has-trip #route-fields, .panel.has-trip #m-rota-head, .panel.has-trip #veh-chip { display: none !important; }
+  .panel.has-trip:not(.is-search) #route-fields, .panel.has-trip #m-rota-head, .panel.has-trip #veh-chip { display: none !important; }
+  .panel.is-search #stop-rows { display: none; }
   .plate-amount { font-size: 44px; line-height: 46px; }
   .leaflet-popup-content { width: 260px !important; }
 }

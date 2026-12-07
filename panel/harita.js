@@ -561,8 +561,12 @@ window.RadarMap = (function () {
       icon: L.divIcon({ className: "mk", html: '<span class="mk-xfer"></span>', iconSize: [14, 14], iconAnchor: [7, 7] }),
       pane: "stops", keyboard: false, interactive: false,
     }).addTo(S.routeLayer));
-    const stops = [r.entry, r.exit].filter((s) => s && typeof s.lat === "number");
-    stops.forEach((s) => L.marker([s.lat, s.lon], {
+    (r.vias || []).forEach((v) => L.marker([v.lat, v.lon], {
+      icon: L.divIcon({ className: "mk", html: `<span class="mk-stop v" title="${String(v.n)}. durak">${String(v.n)}</span>`, iconSize: [26, 26], iconAnchor: [13, 13] }),
+      pane: "stops", keyboard: false, interactive: false,
+    }).addTo(S.routeLayer));
+    const stops = [r.entry, r.exit].concat(r.vias || []).filter((s) => s && typeof s.lat === "number");
+    stops.filter((s) => s.role).forEach((s) => L.marker([s.lat, s.lon], {
       icon: L.divIcon({ className: "mk", html: `<span class="mk-stop ${s.role === "in" ? "a" : "b"}">${s.role === "in" ? "A" : "B"}</span>`, iconSize: [30, 30], iconAnchor: [15, 15] }),
       pane: "stops", keyboard: false, interactive: false,
     }).addTo(S.routeLayer));

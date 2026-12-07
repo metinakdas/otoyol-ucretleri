@@ -140,6 +140,10 @@ jobs:
           for f in panel.json ucret-tablosu.json saat-dilimleri.json yol-geometri.json; do
             if [ -f "data/$f" ]; then cp "data/$f" "_site/data/$f"; fi
           done
+          # Önbellek: sayfa ile betik/stil aynı sürümden gelsin (eski index.html + yeni hesap.js karışmasın)
+          v=$(git rev-parse --short=8 HEAD)
+          sed -i -E "s#(src|href)=\"((theme|harita|hesap|app)\.js|style\.css)\"#\1=\"\2?v=$v\"#g" _site/index.html
+          grep -q "hesap.js?v=$v" _site/index.html
 
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa  # v3.0.1
         with:

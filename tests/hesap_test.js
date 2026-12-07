@@ -66,10 +66,12 @@ linkStart.forEach(([r1, n1, r2, n2, trips]) => {
   ok(p && p.trips.length === trips, `${n1} → ${n2}: ${p ? trips + " kalem beklenirdi, rota: " + fmt(p) : "rota yok"}`);
 });
 
-// 3b. Bildirilen hata: seçilen gişe yolculuğun geçtiği gişedir. Rota, aynı kalem sayısıyla mümkünse giriş
-//     gişesinin tarifesinde başlar ve çıkış gişesinin tarifesinde biter; bağlantı yolundan yandaki tarifenin
-//     aynı adlı gişesine geçmez (Kuzey Marmara Kınalı ≠ TEM Kınalı). Bağlantıyla başlama/bitme yalnızca daha
-//     az kalemle gidiyorsa ya da başka rota yoksa (Bursa Kuzey, yukarıda) seçilir.
+// 3b. Bildirilen hatalar: seçilen gişe yolculuğun geçtiği gişedir. Rota, mümkünse giriş gişesinin tarifesinde
+//     başlar ve çıkış gişesinin tarifesinde biter; bağlantı yolundan yandaki tarifenin gişesine geçmez
+//     (Kuzey Marmara Kınalı ≠ TEM Kınalı; Kuzey Çevre Kurnaköy ≠ Kuzey Marmara Kurnaköy 2). Bağlantıyla
+//     başlama/bitme yalnızca başka rota yoksa (Bursa Kuzey, yukarıda) ya da seçilen gişeden başlayan rota en az
+//     iki fazla tarifeyle dolanıyorsa (Mermerciler → Bursa Kuzey, aşağıda) kullanılır. "Doğrudan" ve "en ucuz"
+//     seçeneklerinin ikisi de bu kurala uyar.
 const firstTrip = (p) => p.legs.find((l) => !l.sgs && !l.link);
 const lastTrip = (p) => [...p.legs].reverse().find((l) => !l.sgs && !l.link);
 const endsOn = [
@@ -77,6 +79,7 @@ const endsOn = [
   ["avrupa-mahmutbey-edirne", "Kınalı", "anadolu-camlica-akinci", "Körfez"],
   ["kmo-kinali-odayeri", "Kınalı", "yss-kuzey-cevre", "Kurnaköy"],
   ["kmo-kurtkoy-akyazi", "Kurnaköy 2", "gebze-orhangazi-izmir-bursa-izmir", "Akhisar"],
+  ["yss-kuzey-cevre", "Kurnaköy", "gebze-orhangazi-izmir-bursa-izmir", "Akhisar"],
 ];
 endsOn.forEach(([r1, n1, r2, n2]) => {
   const a = st(r1, n1), b = st(r2, n2);
@@ -86,13 +89,6 @@ endsOn.forEach(([r1, n1, r2, n2]) => {
       `${x.ad} (${x.road.id}) → ${y.ad} (${y.road.id}) ${c}. sınıf: seçilen gişelerin tarifesinde başlayıp bitmeli: ${fmt(p)}`);
   })));
 });
-// Aynı koldaki arka arkaya gişeler: Çamlıca → Kuzey Çevre'nin Mecidiye'si Anadolu Otoyolu'nun Mecidiye
-// gişesinden çıkan tek kalemdir (Kuzey Marmara üzerinden 3 tarifelik dolambaç değil).
-const cam = st("anadolu-camlica-akinci", "Anadolu (Çamlıca)"), mecY = st("yss-kuzey-cevre", "Mecidiye");
-if (cam && mecY) {
-  const p = best(cam, mecY, "1");
-  ok(p && p.trips.length === 1, `Çamlıca → Mecidiye (Kuzey Çevre) tek kalem olmalı: ${p ? fmt(p) : "rota yok"}`);
-}
 
 // 4. Kuzey Marmara'dan O-5'e TEM'e girmeden geçilir (Mermerciler bağlantısı).
 const mer = st("kmo-kurtkoy-akyazi", "Mermerciler"), bk = st("gebze-orhangazi-izmir-gebze-bursa", "Bursa Kuzey");
@@ -187,6 +183,47 @@ if (geo) {
     });
   });
   ok(legs > 0, "yol-geometri: rota parçası çizilmedi");
+}
+
+// 11. Ara duraklı yolculuk: her parça ayrı yolculuktur; toplam parçaların toplamı, kalemler parça sırasıyla ve
+//     aralarında durak kalemi. Çözülemeyen parça varsa rota yoktur.
+const kurn = st("yss-kuzey-cevre", "Kurnaköy"), bKuz = st("gebze-orhangazi-izmir-gebze-bursa", "Bursa Kuzey"), akhi = st("gebze-orhangazi-izmir-bursa-izmir", "Akhisar");
+if (kurn && bKuz && akhi) CLS.forEach((c) => {
+  const j = T.routesVia([kurn, bKuz, akhi], c);
+  const s1 = best(kurn, bKuz, c), s2 = best(bKuz, akhi, c);
+  ok(j.length && s1 && s2, `Kurnaköy → Bursa Kuzey → Akhisar ${c}. sınıf: rota yok`);
+  if (!j.length || !s1 || !s2) return;
+  const t = T.planFare(s1, c) == null || T.planFare(s2, c) == null ? null : Math.round((T.planFare(s1, c) + T.planFare(s2, c)) * 100) / 100;
+  ok(T.planFare(j[0], c) === t, `duraklı toplam ${T.planFare(j[0], c)} ≠ parçalar ${t}`);
+  ok(j[0].legs.filter((l) => l.stop).length === 1 && j[0].legs.find((l) => l.stop).s === bKuz, "durak kalemi eksik");
+  ok(j[0].trips.length === s1.trips.length + s2.trips.length, "duraklı rota kalem sayısı");
+  ok(j.every((p) => T.planFare(p, c) == null || T.planFare(p, c) <= T.planFare(j[0], c)), "en ucuz seçenek doğrudandan pahalı");
+});
+if (kurn && akhi) ok(!T.routesVia([kurn, kurn, akhi], "1").length, "aynı gişe art arda durak olamaz");
+
+// 12. Ücrete dahil köprüler: kalem köprüden geçiyorsa köprü ayrı satırda gösterilir; köprü ücreti kalemin
+//     ücretinden büyük olamaz (ayrılan yol ücreti eksi çıkmasın). Köprüden geçmeyen kalemde köprü yok.
+const extrasById = new Map(T.extras().map((c) => [c.id, c]));
+table.otoyollar.filter((o) => (o.dahil_gecisler || []).length).forEach((o) => {
+  const ss = T.stations().filter((s) => s.road.id === o.id);
+  let crossed = 0;
+  ss.forEach((a) => ss.forEach((b) => {
+    if (a === b) return;
+    const p = T.routes(a, b, "1")[0];
+    if (!p || p.trips.length !== 1) return;
+    const l = p.trips[0], br = T.bridgesOf(l);
+    if (br.length) crossed++;
+    CLS.forEach((c) => br.forEach((x) => {
+      const v = l.f ? l.f[Number(c) - 1] : null, bv = T.xFare(x, c);
+      ok(v == null || bv == null || bv <= v, `${o.id} ${a.ad} → ${b.ad} ${c}. sınıf: köprü ${bv} > kalem ${v}`);
+    }));
+  }));
+  ok(crossed > 0, `${o.id}: hiçbir kalem dahil köprüden geçmiyor`);
+});
+const ody = st("yss-kuzey-cevre", "Odayeri"), riva = st("yss-kuzey-cevre", "Riva"), mecid = st("yss-kuzey-cevre", "Mecidiye");
+if (ody && riva && mecid && extrasById.has("yavuz-sultan-selim")) {
+  ok(T.bridgesOf(best(ody, riva, "1").trips[0]).map((c) => c.id).join() === "yavuz-sultan-selim", "Odayeri → Riva YSS'den geçer");
+  ok(!T.bridgesOf(best(riva, mecid, "1").trips[0]).length, "Riva → Mecidiye köprüden geçmez");
 }
 
 if (GB) {

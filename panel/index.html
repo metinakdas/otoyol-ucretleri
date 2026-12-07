@@ -133,6 +133,19 @@
                 </label>
                 <ul class="combo-list" id="trip-giris-list" role="listbox" aria-label="Giriş gişeleri" hidden></ul>
               </div>
+              <div class="trip-stops" id="trip-stops" role="group" aria-label="Ara duraklar" hidden>
+                <div id="stop-rows"></div>
+                <div class="combo" id="combo-durak" hidden>
+                  <label class="field" for="trip-durak">
+                    <span class="f-l">Ara durak</span>
+                    <span class="f-dot ov is-v" aria-hidden="true">+</span>
+                    <input id="trip-durak" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false"
+                           aria-controls="trip-durak-list" placeholder="Durak ara ya da haritadan seç" spellcheck="false">
+                    <button type="button" class="f-clear" id="durak-clear" aria-label="Durak eklemeyi kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+                  </label>
+                  <ul class="combo-list" id="trip-durak-list" role="listbox" aria-label="Durak olabilecek gişeler" hidden></ul>
+                </div>
+              </div>
               <div class="combo" id="combo-cikis">
                 <label class="field" for="trip-cikis">
                   <span class="f-l">Çıkış gişesi</span>
@@ -152,6 +165,7 @@
             <div class="opt-chips" id="opt-chips" hidden>
               <button type="button" class="veh-chip" id="veh-chip" aria-expanded="false" aria-controls="veh-block"></button>
               <button type="button" class="x-chip" id="x-chip" aria-expanded="false" aria-controls="opt-extras"></button>
+              <button type="button" class="x-chip" id="stop-chip" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Durak ekle</button>
             </div>
 
             <div class="veh" id="veh-block">
