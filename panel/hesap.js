@@ -178,7 +178,7 @@ window.RadarHesap = (function () {
       const nodes = [...new Set([a.key, b.key, ...S.linkKeys])].map((k) => S.byKey.get(k));
       const used = (ms, oi) => ms.split(".").includes(String(oi));
       const addRoad = (ms, oi) => (ms ? ms.split(".").map(Number) : []).concat(oi).sort((x, y) => x - y).join(".");
-      const search = (loose) => {
+      const search = (loose, pen) => {
       const dist = new Map(), prev = new Map(), done = new Set();
       const set = (state, c, from) => { if (c < (dist.has(state) ? dist.get(state) : Infinity)) { dist.set(state, c); prev.set(state, from); } };
       set(a.key + "|T|", 0, null);
@@ -197,7 +197,7 @@ window.RadarHesap = (function () {
           nodes.forEach((v) => {
             if (v.oi !== su.oi || v.key === su.key) return;
             const f = legCost(fares(su, v), cls);
-            if (f != null) set(v.key + "|L|" + addRoad(ms, su.oi), du + f + penalty, { from: u, leg: true });
+            if (f != null) set(v.key + "|L|" + addRoad(ms, su.oi), du + f + pen, { from: u, leg: true });
           });
         }
         // Bağlantılar art arda da kullanılabilir (ör. Çeşme yolu → İzmir çevre yolu → Işıkkent → O-5); yalnızca
@@ -216,9 +216,13 @@ window.RadarHesap = (function () {
       for (let st = goal; prev.get(st); st = prev.get(st).from) if (prev.get(st).leg) trips++;
       return { goal, prev, trips };
       };
-      const strict = search(false);
-      const loose = !strict || strict.trips >= 3 ? search(true) : null;
-      const found = strict && !(loose && loose.trips <= strict.trips - 2) ? strict : loose;
+      // Gevşek rota, sıkı rotaların EN AZ tarifelisinden en az iki tarife az ise kullanılır (seçilen sıkı rota
+      // "en ucuz" aramasında daha çok tarifeli olabilir; karşılaştırma yine en az tarifeli sıkı rotayla yapılır).
+      // Gevşek rotada hiç tarife yoksa (iki gişe doğrudan bağlantılı) rota yoktur: bağlantı yolu ücretsizdir.
+      const strict = search(false, penalty);
+      const minTrips = !strict ? Infinity : penalty === DIRECT ? strict.trips : search(false, DIRECT).trips;
+      const loose = !strict || minTrips >= 2 ? search(true, penalty) : null;
+      const found = strict && !(loose && loose.trips <= minTrips - 2) ? strict : loose;
       if (found) {
         const { goal, prev } = found;
         legs = [];
@@ -324,13 +328,15 @@ window.RadarHesap = (function () {
     });
     return pts;
   }
-  // Dolambaç: rota gişe konumları boyunca kuş uçuşunun DETOUR katından uzunsa (yalnızca otoyol kullanan
-  // yol gerçek dışı uzunsa) uyarılır. Kısa yolculuklarda (MIN_LINE_KM altı) bakılmaz.
-  const DETOUR = 2, MIN_LINE_KM = 30;
+  // Dolambaç: rota gişe konumları boyunca kuş uçuşunun DETOUR katından uzunsa ve en az MIN_EXTRA_KM fazlaysa
+  // (yalnızca otoyol kullanan yol gerçek dışı uzunsa) uyarılır. Yakın gişeler arası döngüler de yakalanır
+  // (ör. Kurnaköy 2 → Orhanlı: kuş uçuşu 2 km, otoyol 54 km); kısa ve hafif kıvrımlı yollar uyarılmaz.
+  const DETOUR = 2, MIN_EXTRA_KM = 30;
   function detour(p, a, b) {
     if (!p || !hasPos(a) || !hasPos(b)) return null;
+    // Tek tarifeli, bağlantısız yolculuk otoyolun kendisidir: dolanılacak başka otoyol yok.
+    if (p.trips.length === 1 && !p.legs.some((l) => l.link)) return null;
     const line = distM(a, b) / 1000;
-    if (line < MIN_LINE_KM) return null;
     // Yol boyu: her kalemin harita çizgisi (kola sapan gişeler atlanmış), kalemler arası düz geçiş.
     const pts = [];
     p.legs.forEach((l) => {
@@ -340,7 +346,7 @@ window.RadarHesap = (function () {
     });
     let path = 0;
     for (let k = 1; k < pts.length; k++) path += distM({ lat: pts[k - 1][0], lon: pts[k - 1][1] }, { lat: pts[k][0], lon: pts[k][1] }) / 1000;
-    return path > line * DETOUR ? { path, line } : null;
+    return path > line * DETOUR && path - line >= MIN_EXTRA_KM ? { path, line } : null;
   }
   function offRoute(c, p) {
     if (!p || !Array.isArray(c.konum) || c.konum.length < 2) return false;
@@ -421,15 +427,20 @@ window.RadarHesap = (function () {
       }
     }
     const xs = picked(), t = xTotal(S.cls);
+    // Geçilemeyen varsa yalnızca o(nlar) "geçemez" yazılır; diğerleri geçilebilir.
+    const short = (c) => c.name.replace(/\s+(Şehitler\s+)?(Köprüsü|Tüneli)$/, "");
+    const bad = xs.filter((c) => xFare(c, S.cls) == null);
+    const badTxt = !bad.length ? "" : bad.length === xs.length ? " · geçemez" : bad.length === 1 ? ` · ${short(bad[0])} geçemez` : ` · ${bad.length}'i geçemez`;
+    const sumTxt = (name) => (!xs.length ? "" : `${xs.length === 1 ? name(xs[0]) : xs.length + " geçiş"}${t != null ? ` · +${fmtNum.format(t)} ₺` : badTxt}`);
     const sum = $("#extras-sum");
     if (sum) {
-      sum.textContent = !xs.length ? "Eklenmedi" : `${xs.length === 1 ? xs[0].name : xs.length + " geçiş"}${t != null ? ` · +${fmtNum.format(t)} ₺` : " · geçemez"}`;
-      sum.classList.toggle("is-set", xs.length > 0);
+      sum.textContent = !xs.length ? "Eklenmedi" : sumTxt(bad.length ? short : (c) => c.name);
+      sum.classList.toggle("is-set", xs.length > 0 && t != null);
+      sum.classList.toggle("is-bad", xs.length > 0 && t == null);
     }
     const chip = $("#x-chip");
     if (chip) {
-      chip.innerHTML = !xs.length ? `${I.plus}Köprü / tünel`
-        : `${esc(xs.length === 1 ? xs[0].name.replace(/\s+(Şehitler\s+)?(Köprüsü|Tüneli)$/, "") : xs.length + " geçiş")}${t != null ? ` · +${esc(fmtNum.format(t))} ₺` : " · geçemez"}`;
+      chip.innerHTML = !xs.length ? `${I.plus}Köprü / tünel` : esc(sumTxt(short));
       chip.classList.toggle("is-set", xs.length > 0 && t != null);
       chip.classList.toggle("is-bad", xs.length > 0 && t == null);
       chip.setAttribute("aria-expanded", String(S.xOpen));
@@ -512,18 +523,21 @@ window.RadarHesap = (function () {
     }
     if (other) {
       // Diğer uç seçiliyse: ona ulaşılabilen bütün gişeler (önce aynı otoyol, sonra bağlantılı otoyollar), ücretleriyle.
-      const pool = S.stations.filter((s) => s.key !== other.key && inReg(s) && (!tokens.length || tokens.every((t) => s.search.includes(t))));
-      const rows = pool.map((s) => ({ s, p: role === "cikis" ? plan(other, s) : plan(s, other) })).filter((x) => x.p);
+      // Durak varsa fiyat duraklı toplamdır; komşu durak gişesi uç olamaz (durak → aynı gişe).
+      const near = S.stops.length ? (role === "cikis" ? S.stops[S.stops.length - 1] : S.stops[0]) : other;
+      const pool = S.stations.filter((s) => s.key !== other.key && s.key !== near.key && inReg(s) && (!tokens.length || tokens.every((t) => s.search.includes(t))));
+      const via = (s) => (role === "cikis" ? [other, ...S.stops, s] : [s, ...S.stops, other]);
+      const rows = pool.map((s) => ({ s, p: S.stops.length ? routesVia(via(s), S.cls)[0] : role === "cikis" ? plan(other, s) : plan(s, other) })).filter((x) => x.p);
       if (tokens.length) rows.sort((x, y) => rank(x.s) - rank(y.s) || (x.s.oi !== other.oi) - (y.s.oi !== other.oi));
       else rows.sort((x, y) => (x.s.oi !== other.oi) - (y.s.oi !== other.oi) || x.s.oi - y.s.oi || x.s.i - y.s.i);
       let last = -1;
       rows.forEach(({ s, p }) => {
         if (!tokens.length && s.oi !== last) { items.push(head(s.road)); last = s.oi; }
         const f = addFare(planFare(p, S.cls), S.cls);
-        const via = p.trips.length > 1 ? `${p.trips.length} tarife` : "";
+        const ts = p.trips.length > 1 ? `${p.trips.length} tarife` : "";
         items.push({ key: s.key, name: s.ad, current: current && current.key === s.key,
-          sub: [s.yon, tokens.length ? roadShort(s.road) : s.il, p.km != null ? fmtKm.format(p.km) + " km" : "", via].filter(Boolean).join(" · "),
-          price: tl(f) });
+          sub: [s.yon, tokens.length ? roadShort(s.road) : s.il, p.km != null ? fmtKm.format(p.km) + " km" : "", ts].filter(Boolean).join(" · "),
+          price: S.stops.length ? "Toplam " + tl(f) : tl(f) });
       });
       if (!rows.length) items.push({ note: tokens.length && pool.length ? `${other.ad} ile bu gişe arasında bağlantılı tarife yok` : "Eşleşen gişe yok" });
       return items;
@@ -681,8 +695,11 @@ window.RadarHesap = (function () {
       update();
       return true;
     }
+    // Yeni uç komşu durakla aynıysa (durak → aynı gişe) o durak kalkar.
+    if (role === "giris") while (S.stops.length && S.stops[0].key === s.key) S.stops.shift();
+    else while (S.stops.length && S.stops[S.stops.length - 1].key === s.key) S.stops.pop();
     const other = role === "giris" ? S.exit : S.entry;
-    if (other && (other.key === s.key || !(role === "giris" ? plan(s, other) : plan(other, s)))) {
+    if (other && !S.stops.length && (other.key === s.key || !(role === "giris" ? plan(s, other) : plan(other, s)))) {
       if (role === "giris") S.exit = null; else S.entry = null;
     }
     if (role === "giris") S.entry = s; else S.exit = s;
@@ -934,8 +951,10 @@ window.RadarHesap = (function () {
       return `<div class="result-empty"><strong>${esc(pts[bad - 1].ad)} → ${esc(pts[bad].ad)}</strong>Bu durak ile sonraki nokta arasında bağlantılı bir tarife bulunamadı. Durağı çıkar ya da başka bir gişe seç.</div>`;
     }
     if (!p) {
+      const linked = (S.links.get(a.key) || []).some((e) => e.to === b.key);
       return `<div class="result-empty"><strong>${esc(a.ad)} → ${esc(b.ad)}</strong>${a.oi === b.oi
         ? "KGM tarifesinde bu yönde bu iki gişe arasında ücret yazılmamış."
+        : linked ? "Bu iki gişe bağlantı yoluyla birbirine bağlı; aralarında ücretli otoyol kesimi yok."
         : "Bu iki gişe arasında bağlantılı bir tarife bulunamadı."}</div>`;
     }
     const v = addFare(planFare(p, S.cls), S.cls);
@@ -1140,7 +1159,7 @@ window.RadarHesap = (function () {
     panel.classList.toggle("has-trip", hasResult);
     $("#m-res-head").hidden = !hasResult;
     if (hasResult) {
-      $("#m-res-title").textContent = `${S.entry.ad} → ${S.exit.ad}${S.stops.length ? ` · ${S.stops.length} durak` : ""}`;
+      $("#m-res-title").innerHTML = `<span class="m-t">${esc(S.entry.ad)} → ${esc(S.exit.ad)}</span>${S.stops.length ? `<span class="m-sub">${S.stops.length} ara durak</span>` : ""}`;
       const mc = $("#m-veh-chip");
       mc.innerHTML = clsChipHtml(S.cls);
       mc.setAttribute("aria-expanded", String(S.vehOpen));

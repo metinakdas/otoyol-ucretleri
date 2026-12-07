@@ -90,6 +90,19 @@ endsOn.forEach(([r1, n1, r2, n2]) => {
   })));
 });
 
+// 3c. Doğrudan bağlantılı iki gişe arasında ücretli rota yoktur (bağlantı yolu ücretsiz; ör. Kartepe ~ İzmit
+//     Doğu arasında 100 km'lik TEM – Kuzey Marmara döngüsü sunulmaz).
+table.baglantilar.forEach((l) => {
+  const a = T.stations().find((s) => s.road.id === l.a.otoyol && s.i === l.a.i);
+  const b = T.stations().find((s) => s.road.id === l.b.otoyol && s.i === l.b.i);
+  if (!a || !b) return;
+  CLS.forEach((c) => [[a, b], [b, a]].forEach(([x, y]) => {
+    const r = T.routes(x, y, c);
+    ok(!r.length, `${x.ad} (${x.road.id}) → ${y.ad} (${y.road.id}) ${c}. sınıf: doğrudan bağlantılı, rota olmamalı: ${r.map(fmt).join(" / ")}`);
+  }));
+});
+const strictOk = (p, x, y) => p.legs[0] === firstTrip(p) && firstTrip(p).a === x && lastTrip(p).b === y && !p.legs[p.legs.length - 1].link;
+
 // 4. Kuzey Marmara'dan O-5'e TEM'e girmeden geçilir (Mermerciler bağlantısı).
 const mer = st("kmo-kurtkoy-akyazi", "Mermerciler"), bk = st("gebze-orhangazi-izmir-gebze-bursa", "Bursa Kuzey");
 if (mer && bk && table.baglantilar.some((l) => l.a.otoyol === "kmo-kurtkoy-akyazi" && l.b.otoyol === "gebze-orhangazi-izmir-gebze-bursa")) {
@@ -115,6 +128,8 @@ S_.forEach((a) => S_.forEach((b) => {
     });
     if (rs.length > 1) {
       multi++;
+      // "En ucuz" da seçilen gişelerin tarifesinde başlayıp biter (doğrudan seçenek uyuyorsa).
+      if (strictOk(rs[0], a, b) && !strictOk(rs[1], a, b)) fails.push(`${a.ad} (${a.road.id}) → ${b.ad} (${b.road.id}) ${c}. sınıf: "en ucuz" seçilen gişeden başlamıyor/bitmiyor: ${fmt(rs[1])}`);
       if (!(T.planFare(rs[1], c) < T.planFare(rs[0], c))) fails.push(`${a.ad} → ${b.ad} ${c}. sınıf: "en ucuz" ${T.planFare(rs[1], c)} ≥ doğrudan ${T.planFare(rs[0], c)}`);
     }
   });
@@ -183,6 +198,10 @@ if (geo) {
     });
   });
   ok(legs > 0, "yol-geometri: rota parçası çizilmedi");
+  // Dolambaç uyarısı: yakın gişeler arası döngü de uyarılır (kuş uçuşu 30 km'nin altında olsa da).
+  const k2 = st("kmo-kurtkoy-akyazi", "Kurnaköy 2"), orh = st("anadolu-camlica-akinci", "Orhanlı");
+  if (k2 && orh) ok(!!T.detour(best(k2, orh, "1"), k2, orh), "Kurnaköy 2 → Orhanlı döngüsü uyarılmalı");
+  if (kur && akh) ok(!T.detour(best(kur, akh, "1"), kur, akh), "Kurnaköy → Akhisar dolambaç sayılmamalı");
 }
 
 // 11. Ara duraklı yolculuk: her parça ayrı yolculuktur; toplam parçaların toplamı, kalemler parça sırasıyla ve

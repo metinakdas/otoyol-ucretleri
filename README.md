@@ -27,7 +27,9 @@ GitHub Pages (panel), Telegram, WhatsApp (isteğe bağlı) ve e-posta (bildirim)
   `baglantilar` üzerinden yapılır; aradaki serbest geçiş ücretleri eklenir ve kalemler tek tek gösterilir.
   İki farklı yol varsa "Doğrudan" ve "En ucuz" seçenek olarak sunulur (ödenen ücret gidilen yola bağlıdır).
   Rota seçilen gişenin otoyolunda başlar ve biter (ör. Kuzey Çevre'nin Kurnaköy gişesinden giren Kuzey Marmara'nın
-  Kurnaköy 2 gişesinden girmiş sayılmaz); seçilen gişe yalnızca bir bağlantının ucuysa sonuçta not düşülür.
+  Kurnaköy 2 gişesinden girmiş sayılmaz); "Doğrudan" ve "En ucuz" seçeneklerinin ikisi de bu kurala uyar.
+  Seçilen gişe yalnızca bir bağlantının ucuysa sonuçta not düşülür; bağlantı yoluyla doğrudan bağlı iki gişe
+  arasında ücretli rota yoktur. Otoyol güzergâhı kuş uçuşunun iki katından ve en az 30 km uzunsa uyarılır.
   Giriş ile çıkış arasına ara durak eklenebilir: durakta çıkılıp yeniden girilir, parçaların ücretleri toplanır.
   Ücretine köprü dahil kalemlerde (Osmangazi, Yavuz Sultan Selim, 1915 Çanakkale) köprü ücreti ayrı satırda
   gösterilir; toplam değişmez.
@@ -37,7 +39,7 @@ GitHub Pages (panel), Telegram, WhatsApp (isteğe bağlı) ve e-posta (bildirim)
   Arama; Köprü-tünel / Gişe / Serbest geçiş katmanları; bölge (7 bölge), il, otoyol ve durum ("zammı yaklaşan",
   "ücretsiz geçiş") filtreleri vardır.
 - **Hesaplayıcı:** Giriş/çıkış gişesi ve sınıf; tarifeler arası geçişler, serbest geçişler ve isteğe bağlı
-  Avrasya Tüneli / Boğaz köprüleri toplama eklenir (Avrasya gece tarifesiyle). Doğrudan / en ucuz rota,
+  Avrasya Tüneli / Boğaz köprüleri toplama eklenir (Avrasya gündüz ücretiyle; gece ücreti notta yazar). Doğrudan / en ucuz rota,
   gidiş-dönüş ve aylık maliyet, son rotalar (yalnızca bu cihazda), paylaşım kartı (PNG). Resmî KGM ücret
   sorgulama ve ihlalli geçiş sorgulama bağlantıları panelde.
 - **Panel:** Köprü ve tünel ücretleri (sınıf seçerek; Avrasya Tüneli dahil), takvim (yılbaşı ücret dönemi,

@@ -431,6 +431,7 @@ svg { flex: none; }
 .xbox .xb-t { flex: none; font-weight: 600; white-space: nowrap; }
 .xbox .xb-v { min-width: 0; margin-left: auto; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .xbox .xb-v.is-set { color: var(--brand-ink); font-weight: 600; }
+.xbox .xb-v.is-bad { color: var(--danger-ink); font-weight: 600; }
 .chev { transition: transform var(--ease); }
 details[open] > summary .chev { transform: rotate(180deg); }
 /* Köprü/tünel satırları: gişe listesindeki seçenekler gibi; kutucuk tasarımın onay işareti */
@@ -1108,7 +1109,9 @@ details[open] > summary .chev { transform: rotate(180deg); }
   .official { margin: 8px 0 0; padding: 12px 0 0; }
   /* Telefonda sonuç: başlık satırı (A → B + araç), giriş/çıkış kutusu gizli; geri düğmesi haritada */
   .m-res-head:not([hidden]) { display: flex !important; align-items: center; gap: 8px; }
-  .m-res-head h1 { flex: 1; min-width: 0; margin: 0; font-size: 20px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .m-res-head h1 { flex: 1; min-width: 0; margin: 0; display: flex; flex-direction: column; font-size: 20px; font-weight: 800; }
+  .m-res-head h1 .m-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .m-res-head h1 .m-sub { font: 600 12px/16px "Inter", sans-serif; color: var(--muted); }
   .m-res-head .veh-chip { height: 36px; font-size: 13px; padding: 0 10px 0 4px; }
   .m-res-head .veh-chip .n { width: 26px; height: 26px; }
   .panel.has-trip:not(.is-search) #route-fields, .panel.has-trip #m-rota-head, .panel.has-trip #veh-chip { display: none !important; }
