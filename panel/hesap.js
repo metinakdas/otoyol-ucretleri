@@ -165,23 +165,30 @@ window.RadarHesap = (function () {
     } else if (S.linkKeys.length) {
       // Durumlu en kısa yol. Durum: düğüm | varış biçimi | kullanılan tarifeler (sıralı otoyol sıraları,
       // nokta ayrımlı). Bir düğüme ya bir tarife yolculuğuyla ("L") ya da bağlantı geçişiyle ("T") varılır.
-      // Yolculuk yalnızca "T" durumundan başlar (aynı tarifede arka arkaya iki kalem olmaz); bağlantı her
-      // durumdan açılır (başlangıç gişesinden ya da bir bağlantının ucundan da). Bir tarifeye ikinci kez
-      // girilmez (çıkıp yeniden girme döngüleri). Maliyet: kalemlerin seçili sınıf ücreti + kalem başına ceza.
+      // Yolculuk yalnızca "T" durumundan başlar (aynı tarifede arka arkaya iki kalem olmaz); bağlantılar art
+      // arda açılabilir. Bir tarifeye ikinci kez girilmez (çıkıp yeniden girme döngüleri).
+      // Maliyet: kalemlerin seçili sınıf ücreti + kalem başına ceza.
+      // Seçilen gişeler yolculuğun geçtiği gişelerdir: rota giriş gişesinin tarifesinde başlar ve çıkış
+      // gişesinin tarifesinde biter (ör. Kuzey Marmara'nın Kınalı gişesinden giren, bağlantı yolundan TEM'in
+      // Kınalı gişesine geçmez). Seçilen gişenin yalnızca bağlantı ucu olarak kullanıldığı rota (bağlantıyla
+      // başlar ya da biter) ancak böyle bir rota yoksa ya da daha az ücretli kalemle gidiyorsa seçilir:
+      // ör. Bursa Kuzey → Akhisar (Bursa Batı'dan girilir), Çamlıca → Mecidiye (Kuzey Çevre) (aynı koldaki
+      // Anadolu Otoyolu Mecidiye gişesinden çıkılır; aksi hâlde 3 tarifelik dolambaç olurdu).
       const nodes = [...new Set([a.key, b.key, ...S.linkKeys])].map((k) => S.byKey.get(k));
       const used = (ms, oi) => ms.split(".").includes(String(oi));
       const addRoad = (ms, oi) => (ms ? ms.split(".").map(Number) : []).concat(oi).sort((x, y) => x - y).join(".");
+      const search = (loose) => {
       const dist = new Map(), prev = new Map(), done = new Set();
       const set = (state, c, from) => { if (c < (dist.has(state) ? dist.get(state) : Infinity)) { dist.set(state, c); prev.set(state, from); } };
       set(a.key + "|T|", 0, null);
-      set(a.key + "|L|", 0, null);
+      if (loose) set(a.key + "|L|", 0, null);
       let goal = null;
       while (true) {
         let u = null, du = Infinity;
         dist.forEach((c, st) => { if (!done.has(st) && c < du) { du = c; u = st; } });
         if (u === null) break;
         const [key, mode, ms] = u.split("|");
-        if (key === b.key) { goal = u; break; }
+        if (key === b.key && (loose || mode === "L")) { goal = u; break; }
         done.add(u);
         const su = S.byKey.get(key);
         if (mode === "T") {
@@ -195,6 +202,7 @@ window.RadarHesap = (function () {
         // Bağlantılar art arda da kullanılabilir (ör. Çeşme yolu → İzmir çevre yolu → Işıkkent → O-5); yalnızca
         // az önce gelinen bağlantıdan geri dönülmez (aynı kavşakta U dönüşü).
         const pu = prev.get(u);
+        if (!pu && !loose) continue;
         const back = pu && pu.link ? pu.from.split("|")[0] : null;
         (S.links.get(key) || []).forEach((e) => {
           if (e.to === back) return;
@@ -202,7 +210,16 @@ window.RadarHesap = (function () {
           set(e.to + "|T|" + ms, c, { from: u, leg: false, link: e });
         });
       }
-      if (goal) {
+      if (!goal) return null;
+      let trips = 0;
+      for (let st = goal; prev.get(st); st = prev.get(st).from) if (prev.get(st).leg) trips++;
+      return { goal, prev, trips };
+      };
+      const strict = search(false);
+      const loose = !strict || strict.trips > 1 ? search(true) : null;
+      const found = !strict || (loose && loose.trips < strict.trips) ? loose : strict;
+      if (found) {
+        const { goal, prev } = found;
         legs = [];
         for (let st = goal; prev.get(st); st = prev.get(st).from) {
           const p = prev.get(st);

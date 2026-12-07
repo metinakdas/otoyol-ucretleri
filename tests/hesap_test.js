@@ -66,6 +66,34 @@ linkStart.forEach(([r1, n1, r2, n2, trips]) => {
   ok(p && p.trips.length === trips, `${n1} → ${n2}: ${p ? trips + " kalem beklenirdi, rota: " + fmt(p) : "rota yok"}`);
 });
 
+// 3b. Bildirilen hata: seçilen gişe yolculuğun geçtiği gişedir. Rota, aynı kalem sayısıyla mümkünse giriş
+//     gişesinin tarifesinde başlar ve çıkış gişesinin tarifesinde biter; bağlantı yolundan yandaki tarifenin
+//     aynı adlı gişesine geçmez (Kuzey Marmara Kınalı ≠ TEM Kınalı). Bağlantıyla başlama/bitme yalnızca daha
+//     az kalemle gidiyorsa ya da başka rota yoksa (Bursa Kuzey, yukarıda) seçilir.
+const firstTrip = (p) => p.legs.find((l) => !l.sgs && !l.link);
+const lastTrip = (p) => [...p.legs].reverse().find((l) => !l.sgs && !l.link);
+const endsOn = [
+  ["kmo-kinali-odayeri", "Kınalı", "anadolu-camlica-akinci", "Körfez"],
+  ["avrupa-mahmutbey-edirne", "Kınalı", "anadolu-camlica-akinci", "Körfez"],
+  ["kmo-kinali-odayeri", "Kınalı", "yss-kuzey-cevre", "Kurnaköy"],
+  ["kmo-kurtkoy-akyazi", "Kurnaköy 2", "gebze-orhangazi-izmir-bursa-izmir", "Akhisar"],
+];
+endsOn.forEach(([r1, n1, r2, n2]) => {
+  const a = st(r1, n1), b = st(r2, n2);
+  if (!a || !b) return;
+  CLS.forEach((c) => [[a, b], [b, a]].forEach(([x, y]) => T.routes(x, y, c).forEach((p) => {
+    ok(p.legs[0] === firstTrip(p) && firstTrip(p).a === x && lastTrip(p).b === y && !p.legs[p.legs.length - 1].link,
+      `${x.ad} (${x.road.id}) → ${y.ad} (${y.road.id}) ${c}. sınıf: seçilen gişelerin tarifesinde başlayıp bitmeli: ${fmt(p)}`);
+  })));
+});
+// Aynı koldaki arka arkaya gişeler: Çamlıca → Kuzey Çevre'nin Mecidiye'si Anadolu Otoyolu'nun Mecidiye
+// gişesinden çıkan tek kalemdir (Kuzey Marmara üzerinden 3 tarifelik dolambaç değil).
+const cam = st("anadolu-camlica-akinci", "Anadolu (Çamlıca)"), mecY = st("yss-kuzey-cevre", "Mecidiye");
+if (cam && mecY) {
+  const p = best(cam, mecY, "1");
+  ok(p && p.trips.length === 1, `Çamlıca → Mecidiye (Kuzey Çevre) tek kalem olmalı: ${p ? fmt(p) : "rota yok"}`);
+}
+
 // 4. Kuzey Marmara'dan O-5'e TEM'e girmeden geçilir (Mermerciler bağlantısı).
 const mer = st("kmo-kurtkoy-akyazi", "Mermerciler"), bk = st("gebze-orhangazi-izmir-gebze-bursa", "Bursa Kuzey");
 if (mer && bk && table.baglantilar.some((l) => l.a.otoyol === "kmo-kurtkoy-akyazi" && l.b.otoyol === "gebze-orhangazi-izmir-gebze-bursa")) {
