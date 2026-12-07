@@ -251,7 +251,7 @@ svg { flex: none; }
 .route { display: flex; flex-direction: column; gap: 16px; }
 .search-head { display: none; }
 
-.route-fields { display: grid; grid-template-columns: 22px minmax(0, 1fr) 44px; grid-template-rows: auto auto auto; column-gap: 10px; row-gap: 8px; align-items: center; }
+.route-fields { display: grid; grid-template-columns: 22px minmax(0, 1fr) 44px; grid-template-rows: auto auto auto auto; column-gap: 10px; row-gap: 8px; align-items: center; }
 .route-rail { grid-column: 1; grid-row: 1 / span 3; align-self: stretch; display: flex; flex-direction: column; align-items: center; padding: 17px 0; }
 .route-rail i { font-style: normal; }
 .pin-a, .pin-b { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex: none; }
@@ -282,21 +282,27 @@ svg { flex: none; }
 .route-fields.is-compact #trip-stops { grid-column: 1; }
 .route-fields.is-compact .trip-stops:not([hidden]) { gap: 0; }
 .route-fields.is-compact .stop-row, .route-fields.is-compact #combo-durak .field { border-radius: 0; border-top-color: transparent; border-bottom-color: transparent; }
-.route-fields.is-compact .stop-row::before, .route-fields.is-compact #combo-durak .field::before { content: ""; position: absolute; top: -1px; left: 42px; right: 0; height: 1px; background: var(--line); }
-/* "Durak ekle": rota kutusunun içinde, durağın gireceği yerde (son duraktan sonra, B'nin üstünde) ince bir satır */
+.route-fields.is-compact .stop-row::before, .route-fields.is-compact #combo-durak .field::before { content: ""; position: absolute; top: -1px; left: 0; right: 0; height: 1px; background: var(--line); }
+/* "Durak ekle": rota kutusunun en alt satırı (B'nin altında); seçilen durak B'den önceye girer */
+#stop-add { grid-column: 1; grid-row: 4; }
+.route-fields.is-compact:has(#stop-add:not([hidden])) #combo-cikis .field { border-radius: 0; border-bottom-color: transparent; }
 .stop-add {
-  position: relative; display: flex; align-items: center; gap: 10px; width: 100%; height: 36px; padding: 0 12px; cursor: pointer;
-  border: 1px solid var(--line-2); border-top-color: transparent; border-bottom-color: transparent; background: var(--surface);
+  position: relative; display: flex; align-items: center; gap: 10px; width: 100%; height: 40px; padding: 0 12px; cursor: pointer;
+  border: 1px solid var(--line-2); border-top-color: transparent; border-radius: 0 0 12px 12px; background: var(--surface);
   color: var(--muted); font: 600 13px/18px "Inter", sans-serif; text-align: left; transition: color var(--ease), background var(--ease);
 }
 .stop-add[hidden] { display: none; }
-.stop-add::before { content: ""; position: absolute; top: -1px; left: 42px; right: 0; height: 1px; background: var(--line); }
+.stop-add::before { content: ""; position: absolute; top: -1px; left: 0; right: 0; height: 1px; background: var(--line); }
 .stop-add .sa-dot {
   display: grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 50%;
   border: 1.5px dashed var(--dash); color: var(--muted); transition: border-color var(--ease), color var(--ease), background var(--ease);
 }
 .stop-add .sa-dot svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 .stop-add:hover { color: var(--brand-ink); background: var(--surface-2); }
+/* Odaklı alanın 2px çerçevesi ayırıcı çizgiyi örter */
+.route-fields .field:focus-within::before { display: none; }
+/* Kutu içindeki satırlarda üst/alt çizgi saydamdır: odakta çerçeve dört kenarda da görünsün */
+.route-fields .field:focus-within { border-color: var(--brand) !important; z-index: 1; }
 .stop-add:hover .sa-dot { border-style: solid; border-color: var(--brand); background: var(--brand); color: #fff; }
 .stop-add:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; border-radius: 4px; }
 /* Geniş ekranda çip satırındaki eşi gerekmez */
@@ -340,7 +346,7 @@ svg { flex: none; }
 .route-fields.is-compact .field:focus-within { padding: 0 11px; }
 .route-fields.is-compact #combo-giris .field { border-radius: 12px 12px 0 0; border-bottom-color: transparent; }
 .route-fields.is-compact #combo-cikis .field { border-radius: 0 0 12px 12px; }
-.route-fields.is-compact #combo-cikis .field::before { content: ""; position: absolute; top: -1px; left: 42px; right: 0; height: 1px; background: var(--line); }
+.route-fields.is-compact #combo-cikis .field::before { content: ""; position: absolute; top: -1px; left: 0; right: 0; height: 1px; background: var(--line); }
 .route-fields.is-compact .f-l { display: none; }
 .route-fields.is-compact .f-dot {
   display: flex; align-items: center; justify-content: center; flex: none; width: 20px; height: 20px; border-radius: 50%;
@@ -422,19 +428,36 @@ svg { flex: none; }
 .xbox > summary::-webkit-details-marker { display: none; }
 .xbox > summary:hover { background: var(--surface-2); }
 .xbox > summary > svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
-.xbox .xb-t { font-weight: 600; }
-.xbox .xb-v { margin-left: auto; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xbox .xb-t { flex: none; font-weight: 600; white-space: nowrap; }
+.xbox .xb-v { min-width: 0; margin-left: auto; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .xbox .xb-v.is-set { color: var(--brand-ink); font-weight: 600; }
 .chev { transition: transform var(--ease); }
 details[open] > summary .chev { transform: rotate(180deg); }
-.extras { display: flex; flex-direction: column; padding: 2px 14px 10px; }
-.x-row { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 15px; cursor: pointer; }
-.x-row input { width: 20px; height: 20px; margin: 0; accent-color: var(--brand); flex: none; cursor: pointer; }
-.x-row .x-n { flex: 1; min-width: 0; }
-.x-row .x-n small { display: block; font-size: 12px; color: var(--muted); }
-.x-row .x-v { font: 700 15px var(--ov); font-variant-numeric: tabular-nums; }
-.x-row.is-off { color: var(--muted); cursor: default; }
-.x-row.is-off input { cursor: default; }
+/* Köprü/tünel satırları: gişe listesindeki seçenekler gibi; kutucuk tasarımın onay işareti */
+.extras { display: flex; flex-direction: column; gap: 2px; margin: 0 6px; padding: 6px 0; border-top: 1px solid var(--line); }
+.x-row {
+  position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 10px 8px; border-radius: var(--r-md);
+  cursor: pointer; transition: background var(--ease);
+}
+.x-row:hover { background: var(--surface-2); }
+.x-row input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.x-row .x-box {
+  display: grid; place-items: center; flex: none; width: 20px; height: 20px; margin-top: 1px; border-radius: 6px;
+  border: 1.5px solid var(--dash); background: var(--surface); color: transparent; transition: background var(--ease), border-color var(--ease);
+}
+.x-row .x-box svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.x-row input:checked + .x-box { border-color: var(--brand); background: var(--brand); color: #fff; }
+.x-row input:focus-visible + .x-box { outline: 2px solid var(--brand); outline-offset: 2px; }
+.x-row:has(input:checked) { background: var(--brand-soft); }
+.x-row .x-n { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; line-height: 22px; color: var(--text); }
+.x-row .x-n small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; line-height: 16px; color: var(--muted); }
+.x-row .x-v { flex: none; font: 700 14px/22px var(--ov); font-variant-numeric: tabular-nums; color: var(--text); }
+.x-row:has(input:checked) .x-v { color: var(--brand-ink); }
+.x-row .tag { flex: none; }
+.x-row.is-off { cursor: default; }
+.x-row.is-off:hover { background: none; }
+.x-row.is-off .x-n { color: var(--muted); }
+.x-row.is-off .x-box { opacity: 0.45; }
 
 /* Hızlı başla / son rotalar */
 .quick { display: flex; flex-direction: column; gap: 8px; }
@@ -1021,7 +1044,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
   .route-fields #combo-giris, .route-fields #combo-cikis, .route-fields #trip-stops { grid-column: 1; }
   .route-fields .trip-stops:not([hidden]) { gap: 0; }
   .route-fields .stop-row, .route-fields #combo-durak .field { height: 48px; border-radius: 0; border-top-color: transparent; border-bottom-color: transparent; }
-  .route-fields .stop-row::before, .route-fields #combo-durak .field::before { content: ""; position: absolute; top: -1px; left: 42px; right: 0; height: 1px; background: var(--line); }
+  .route-fields .stop-row::before, .route-fields #combo-durak .field::before { content: ""; position: absolute; top: -1px; left: 0; right: 0; height: 1px; background: var(--line); }
   .stop-add { display: none !important; }
   #stop-chip:not([hidden]) { display: inline-flex; }
   .route-fields .swap { grid-column: 2; }
@@ -1031,7 +1054,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
   .route-fields .field:has(.f-clear:not([hidden])) input { padding-right: 0; }
   .route-fields #combo-giris .field { border-radius: 12px 12px 0 0; border-bottom-color: transparent; }
   .route-fields #combo-cikis .field { border-radius: 0 0 12px 12px; }
-  .route-fields #combo-cikis .field::before { content: ""; position: absolute; top: -1px; left: 42px; right: 0; height: 1px; background: var(--line); }
+  .route-fields #combo-cikis .field::before { content: ""; position: absolute; top: -1px; left: 0; right: 0; height: 1px; background: var(--line); }
   .route-fields .f-l { display: none; }
   .route-fields .f-dot {
     display: flex; align-items: center; justify-content: center; flex: none; width: 20px; height: 20px; border-radius: 50%;

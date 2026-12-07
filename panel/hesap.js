@@ -406,7 +406,7 @@ window.RadarHesap = (function () {
       const v = xFare(c, S.cls), on = S.extra.has(c.id);
       const note = v != null && c.kisit_notu ? c.kisit_notu : "";
       return `<label class="x-row${v == null ? " is-off" : ""}">
-        <input type="checkbox" data-extra="${esc(c.id)}" ${on ? "checked" : ""} ${v == null && !on ? "disabled" : ""}>
+        <input type="checkbox" data-extra="${esc(c.id)}" ${on ? "checked" : ""} ${v == null && !on ? "disabled" : ""}><span class="x-box" aria-hidden="true">${I.check}</span>
         <span class="x-n">${esc(c.name)}${note ? `<small>${esc(note)}</small>` : ""}</span>
         ${v != null ? `<span class="x-v">${esc(tl(v))}</span>` : `<span class="tag no">${esc(S.cls)}. sınıf geçemez</span>`}</label>`;
     }).join("");
