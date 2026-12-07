@@ -95,7 +95,54 @@ def test_kayit_gecerli_ve_tarifedeki_her_gise_kayitli(cfg):
     assert eksik == []
     for oid, gises in kayit.items():
         for g in gises.values():
-            assert g["il"] and g["bolge"], (oid, g["ad"])     # konumu bilinmeyenin bile ili yazılır
+            assert g["il"] and g["bolge"], (oid, g["ad"])
+
+
+def _tablolar():
+    """Depodaki yayımlanan tablo ve panelin örnek tablosu."""
+    for ad in ("data/ucret-tablosu.json", "panel/ornek-ucret-tablosu.json"):
+        yield ad, json.loads((ROOT / ad).read_text(encoding="utf-8"))
+
+
+def test_kayittaki_her_gise_ve_serbest_gecis_noktasinin_konumu_var():
+    """Konumsuz gişe haritada hiç görünmez: kayıtta konum: null olan tek bir gişe ya da nokta bile olmamalı.
+
+    Gişe noktası haritalanmamışsa en makul tahmin yazılır ve "not"ta belirtilir (dosyanın başındaki açıklama).
+    """
+    konumsuz = [f"{oid}/{g['ad']}" for oid, gises in ut.gise_kaydi_oku(KAYIT).items()
+                for g in gises.values() if g["lat"] is None or g["lon"] is None]
+    konumsuz += [f"serbest_gecis/{oid}/{p['ad']}" for oid, rows in ut.serbest_kaydi_oku(KAYIT).items()
+                 for p in rows.values() if p["lat"] is None or p["lon"] is None]
+    assert konumsuz == []
+
+
+@pytest.mark.parametrize("ad, tablo", list(_tablolar()), ids=lambda v: v if isinstance(v, str) else "")
+def test_tablodaki_her_istasyon_ve_serbest_gecis_haritada(ad, tablo):
+    """Yayımlanan (ve örnek) tablodaki bütün istasyonların ve serbest geçiş satırlarının konumu var ve Türkiye içinde."""
+    eksik, disarida = [], []
+    for o in tablo["otoyollar"]:
+        noktalar = [(s["ad"], s) for s in o["istasyonlar"]]
+        noktalar += [(f"{r['ad']} (serbest geçiş)", r) for r in o.get("serbest_gecis") or []]
+        for isim, p in noktalar:
+            lat, lon = p.get("lat"), p.get("lon")
+            if not isinstance(lat, (int, float)) or not isinstance(lon, (int, float)):
+                eksik.append(f"{o['id']}/{isim}")
+            elif not bolgeler.turkiye_icinde(lat, lon):
+                disarida.append(f"{o['id']}/{isim} ({lat}, {lon})")
+            elif ad.startswith("data/") and not (p.get("il") and p.get("bolge")):   # örnek tabloda il yok
+                eksik.append(f"{o['id']}/{isim}: il/bölge yok")
+    assert eksik == [], ad
+    assert disarida == [], ad
+
+
+def test_tahmini_konumlar_notta_belirtilir():
+    """Tahmini konumla eklenen gişelerin notu bunu söyler (yanlış nokta sanılıp kesin bilgi gibi okunmasın)."""
+    import yaml
+
+    raw = yaml.safe_load(KAYIT.read_text(encoding="utf-8"))
+    tahmini = {item["ad"] for oid, items in raw.items() if oid not in ut._AYRILMIS
+               for item in items if str(item.get("not") or "").startswith("Tahmini konum")}
+    assert {"Liman", "Küçükılıçlı", "Ağaçlı"} <= tahmini
 
 
 def test_kayittaki_komsu_giseler_yol_km_siyle_celismez():

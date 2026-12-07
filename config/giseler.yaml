@@ -8,7 +8,7 @@
 #
 #   anadolu-camlica-akinci:
 #     - ad: Adapazarı            # tarifedeki istasyon adıyla aynı yazılır
-#       konum: [40.7133, 30.3846] # [enlem, boylam]; bilinmiyorsa null (haritaya konmaz, hesapta seçilir)
+#       konum: [40.7133, 30.3846] # [enlem, boylam]; her gişede zorunlu (testler null konumu kabul etmez)
 #       il: Sakarya              # il adı; bölge buradan bulunur
 #       not: ...                 # isteğe bağlı açıklama
 #       serbest: true            # isteğe bağlı: istasyon bir serbest geçiş (SGS) noktasıdır
@@ -30,14 +30,17 @@
 #      (her gişe için bir kez) ve "python -m radar ucret-tablosu" çıktısında listeler. O gişe tabloda
 #      kalır ama haritada görünmez.
 #   2. Gişeyi ilgili otoyolun listesine, tarifedeki adıyla ekleyin. Konumu gişe binasının (ya da serbest
-#      geçiş noktasının) üzerinden alın; emin değilseniz konum: null bırakın. Yanlış nokta, eksik
-#      noktadan kötüdür.
+#      geçiş noktasının) üzerinden alın. Gişe noktası haritalanmamışsa en makul tahmini (ait olduğu kavşak
+#      kolu, tarifedeki km'ler) yazın ve "not"ta "Tahmini konum" diye başlayıp gerekçesini ve belirsizliğini
+#      belirtin. Konumsuz gişe haritada hiç görünmez; testler buna izin vermez.
 #   3. Kontrol: iki komşu gişe arasındaki kuş uçuşu uzaklık tarifedeki yol km'sinden büyük olmamalı.
 #   4. "python -m pytest" kaydın biçimini ve tarifedeki her gişenin burada olduğunu denetler.
 #
 # İlk kayıt (Kasım 2026): konumlar KGM tarifesindeki sıra ve km'lerle tek tek denetlenerek, gişe
 # binaları / kavşaklar üzerinden bir kez belirlendi (kaynak: OpenStreetMap katkıcıları, ODbL).
-# Belirlenemeyen 3 gişe null bırakıldı.
+# Aralık 2026: o gün belirlenemeyen 3 gişe (Liman, Küçükılıçlı, Ağaçlı) OSM'deki kavşak kolları, yön
+# tabelaları ve tarifedeki km/ücretlerle tahmini olarak konumlandırıldı (notlarında "Tahmini konum");
+# bütün konumlar OSM'deki gişe (toll_booth) ve serbest geçiş (toll_gantry) noktalarıyla yeniden karşılaştırıldı.
 
 
 # Anadolu Otoyolu (Çamlıca – Akıncı)
@@ -77,9 +80,9 @@ anadolu-camlica-akinci:
     il: Kocaeli
     not: Gişe noktası haritalanmamış; kavşak konumu.
   - ad: Liman
-    konum: null
+    konum: [40.78523, 29.51577]
     il: Kocaeli
-    not: "Konumu belirlenemedi (tarifede Muallimköy'e 0 km). OSM'de (Aralık 2026) bu adla gişe yok; O-5'te Muallimköy'ün güneyindeki adsız serbest geçiş noktası tarifelerle eşleşmedi."
+    not: "Tahmini konum (±1,5 km). OSM'de bu adla gişe yok. Tarifede Muallimköy ile 0 km ve ücretleri aynı: ikisi de Muallimköy kavşağının (O-4/O-5/O-7) kollarıdır. Kavşaktaki tek ücret noktası, O-5'in kavşaktan güneye (Bilişim Vadisi, Dilovası limanları, Osmangazi Köprüsü yönü) çıkan kolundaki adsız, iki yönlü serbest geçiş noktasıdır; O-5 tarifesi köprüden başladığından bu nokta büyük olasılıkla KGM'nindir. Kıyıdaki liman bölgesine inen kol olduğu varsayılarak 'Liman' sayıldı; Muallimköy kavşak konumunda kaldı (kuzey kolu, D-100 / Kuzey Marmara bağlantısı). Kesin değil: iki adın kollarla eşleşmesi ters de olabilir (ücret farkı yok)."
   - ad: Dil İskelesi
     konum: [40.78102, 29.52908]
     il: Kocaeli
@@ -300,7 +303,7 @@ cukurova-gaziantep-sanliurfa:
   - ad: Şanlıurfa
     konum: [37.18845, 38.55126]
     il: Şanlıurfa
-    not: "Ana hat gişesi. Tarifedeki Suruç–Şanlıurfa 36 km, kuş uçuşu 11 km: km otoyolun sonuna göre olabilir."
+    not: "Ana hat gişesi (OSM: 'Şanlıurfa Gişeleri', O-52 üzerinde iki yön). Aralık 2026'da yeniden denetlendi: OSM'de O-52 bu gişeye kadar toll=yes, doğusu toll=no; bölgede başka gişe ya da serbest geçiş noktası yok. Tarifedeki km (Suruç–Şanlıurfa 36, Gaziantep Doğu–Şanlıurfa 120) gişeye değil otoyolun Şanlıurfa Kuzey kavşağındaki (K-21) ucuna göre: gişeden oraya yol boyu ≈25 km (Suruç kavşağı → gişe ≈11 km + 25 ≈ 36). Ücret bu gişede alındığından konum gişede bırakıldı."
 
 # Çukurova Otoyolu (Niğde – Mersin – Adana Batı)
 cukurova-nigde-mersin-adana:
@@ -394,9 +397,9 @@ avrupa-mahmutbey-edirne:
     il: İstanbul
     not: Kınalı kavşağındaki gişe (O-6 bağlantısı).
   - ad: Küçükılıçlı
-    konum: null
+    konum: [41.12130, 28.19392]
     il: İstanbul
-    not: "Konumu belirlenemedi (tarifede Kınalı'ya 0 km). OSM'de (Aralık 2026) Kınalı kavşağında yalnız iki 'Kınalı Gişeleri' var; ikisi de kayıtta (O-3 ve Kuzey Marmara Kınalı)."
+    not: "Tahmini konum (±1,5 km). OSM'de bu adla gişe yok; Kınalı kavşağında yalnız iki 'Kınalı Gişeleri' var (O-3'ün güneye, Silivri/O-6 koluna inen gişesi ve Kuzey Marmara'nın O-7 ana hattındaki gişesi; ikisi de kayıtta). Tarifede Kınalı ile 0 km ve ücretleri aynı: kavşağın öbür, kuzey kolu. O-3'ten O-7'ye (Kuzey Marmara) geçen kollar Küçük Kılıçlı Mahallesi'nde; konum bu kolun (OSM'de 'Kınalı Kavşağı', yön: Çatalca / İstanbul Havalimanı / YSS) üzerinde, KMO Kınalı gişesinin 1,5 km batısı. KGM'nin buradaki ücret noktası OSM'de haritalanmamış. Uyarı: tablo sırası Silivri → Kınalı → Küçükılıçlı → Çerkezköy; bu konum O-3 üzerine izdüşürülünce Kınalı gişesinin (kavşağın batı ucunda, güney koldaki bina) doğusuna düşer. Kınalı–Küçükılıçlı 0 km olduğundan sıra yer bilgisi taşımaz; kavşağın O-7'ye giden bütün kolları Kınalı gişesinin doğusundadır."
   - ad: Çerkezköy
     konum: [41.19840, 28.08370]
     il: İstanbul
@@ -515,9 +518,9 @@ yss-kuzey-cevre:
     konum: [41.21069, 28.83186]
     il: İstanbul
   - ad: Ağaçlı
-    konum: null
+    konum: [41.24340, 28.84880]
     il: İstanbul
-    not: "Konumu belirlenemedi. OSM'de (Aralık 2026) bu adla gişe yok; Işıklar–Odayeri arasında adı olmayan gişe de bulunamadı."
+    not: "Tahmini konum (±1 km). OSM'de bu adla gişe yok. Odayeri kavşağının (O-7) kuzeye, Ağaçlı ve Odayeri köylerine çıkan kolu (OSM'de yön tabelası 'Odayeri;Ağaçlı'); konum bu koldaki dört şeritlik ışık dizisi (gişe şerit ışıkları olması muhtemel), Odayeri Bakım İşletme Merkezi'nin yanı. Tarife de bunu destekliyor: Ağaçlı Işıklar ile Odayeri arasında, Odayeri'ye en ucuz (45 TL) ve Uskumruköy'e Odayeri gişesinden ucuz, yani Odayeri ana hat gişesinin doğusunda. Tablo sırası (Işıklar → Ağaçlı → Odayeri) bir çizgi değil: Odayeri kavşağı üç kollu; Işıklar güney kolunda, 'Odayeri' gişesi batı kolunda (havalimanı/KMO yönü, kavşağın 2 km batısı), Uskumruköy doğu kolunda; Ağaçlı ise kavşağın kuzey çıkışı. Bu yüzden Ağaçlı'nın boylamı Odayeri gişesinin doğusunda kalır."
   - ad: Odayeri
     konum: [41.23794, 28.82095]
     il: İstanbul
@@ -676,6 +679,7 @@ ankara-nigde:
   - ad: Kırşehir
     konum: [38.98689, 34.03672]
     il: Kırşehir
+    not: "OSM'de 'Kırşehir Gişeleri': ana hatta değil, Ağaçören kavşağından (K-10) Kırşehir'e giden ücretli bağlantı otoyolunda (O-21 'Ağaçören - Kırşehir Bağlantısı'), kavşaktan ≈8 km sonra yolu kesen gişe. Aralık 2026'da denetlendi; bağlantı yolunda başka gişe yok. Tarifede Kırşehir–Ortaköy ücreti Ağaçören–Ortaköy'den yüksek: istasyonun bu kolda olmasıyla tutarlı."
   - ad: Ortaköy
     konum: [38.77270, 34.12098]
     il: Aksaray

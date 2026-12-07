@@ -13,6 +13,7 @@ GitHub Actions her değişikliği bir commit olarak saklar, böylece tüm geçmi
 | `notifications.json` | Gönderilen bildirimlerin listesi (aynı bildirim iki kez gitmesin diye). |
 | `panel.json` | Web panelinin okuduğu özet. |
 | `ucret-tablosu.json` | Otoyol gişeleri arası ücretler ve mesafeler (KGM tarife PDF'lerinden; günde bir ve tarife değişince yenilenir). Her gişe: `ad`, `lat`, `lon`, `il`, `bolge`; konum ve il `config/giseler.yaml` kaydından gelir (kayıtta yoksa ya da konumu bilinmiyorsa boş). Paneldeki ücret hesabı ve haritadaki gişeler bu dosyadan gelir. |
+| `yol-geometri.json` | Otoyolların ve tablolar arası bağlantıların gerçek yol çizgisi (OpenStreetMap, OSRM ile; Google polyline, hassasiyet 5). Her otoyol: `cizgi`, `km` ve `istasyon_n` (her gişenin çizgideki köşe sırası; konumsuz ya da çizgiden 3 km'den uzak gişe için `null`) ve isteğe bağlı `kollar` (ana hatta oturmayan gişe sırası → `n`: kolun ana hattan ayrıldığı köşe, `cizgi`: ayrılma noktasından gişeye; 40 km'den uzun kol yazılmaz). Panel rotayı bu çizgiden keser; dosya yoksa gişeleri düz çizgiyle birleştirir. Radar turu yazmaz: gişe konumları değişince elle `python -m radar yol-geometri` (yalnız bir otoyol için `--yalniz <otoyol id>`). |
 | `meta.json` | Panelin en son ne zaman yazıldığı. |
 
 Sıfırdan başlamak isterseniz bu klasördeki README dışındaki her şeyi silin; bir sonraki çalışma

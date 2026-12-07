@@ -991,8 +991,75 @@ window.RadarHesap = (function () {
 
   // ------------------------------------------------------------ harita
 
-  // Tablo sırası yol boyuncadır; kola sapan gişeler çizgiyi saptırmasın diye atlanır.
+  // Yol geometrisi (data/yol-geometri.json, OpenStreetMap'ten bir kez üretilir): otoyolların gerçek çizgisi ve her
+  // gişenin çizgi üzerindeki köşe sırası (istasyon_n); bağlantı yollarının çizgileri. Dosya yoksa ya da bir gişe
+  // çizgiye oturmamışsa (null) o parça gişe noktalarından çizilir.
+  function decodePolyline(str) {
+    const out = [];
+    let i = 0, lat = 0, lon = 0;
+    const next = () => {
+      let r = 0, sh = 0, b;
+      do { b = str.charCodeAt(i++) - 63; r |= (b & 0x1f) << sh; sh += 5; } while (b >= 0x20 && i < str.length);
+      return r & 1 ? ~(r >> 1) : r >> 1;
+    };
+    while (i < str.length) { lat += next(); lon += next(); out.push([lat / 1e5, lon / 1e5]); }
+    return out;
+  }
+  function indexGeometry(geo) {
+    S.geoRoads = new Map();
+    S.geoLinks = new Map();
+    if (!geo || typeof geo !== "object") return;
+    try {
+      Object.entries(geo.otoyollar || {}).forEach(([id, g]) => {
+        if (!g || typeof g.cizgi !== "string" || !Array.isArray(g.istasyon_n)) return;
+        const pts = decodePolyline(g.cizgi);
+        // Kollar: ana hatta oturmayan gişeler için ayrılma köşesi (n) ve ayrılma noktasından gişeye çizgi.
+        const kollar = new Map();
+        Object.entries(g.kollar || {}).forEach(([i, k]) => {
+          if (k && Number.isInteger(k.n) && k.n >= 0 && k.n < pts.length && typeof k.cizgi === "string") {
+            const kp = decodePolyline(k.cizgi);
+            if (kp.length > 1) kollar.set(Number(i), { n: k.n, pts: kp });
+          }
+        });
+        if (pts.length > 1) S.geoRoads.set(id, { pts, n: g.istasyon_n, kollar });
+      });
+      const find = (end) => {
+        const oi = S.roads.findIndex((o) => o.id === (end && end.otoyol));
+        return oi < 0 ? null : S.stations.find((x) => x.oi === oi && x.nameKey === fold(end.ad)) || null;
+      };
+      (geo.baglantilar || []).forEach((l) => {
+        const a = find(l.a), b = find(l.b);
+        if (!a || !b || typeof l.cizgi !== "string") return;
+        const pts = decodePolyline(l.cizgi);
+        if (pts.length > 1) S.geoLinks.set(a.key + ">" + b.key, pts);
+      });
+    } catch (e) { S.geoRoads.clear(); S.geoLinks.clear(); }   // bozuk dosya: düz çizime dön
+  }
+  const near = (p, s) => distM({ lat: p[0], lon: p[1] }, s) < 60;
+  // Gişe kavşak kolundaysa ana hatla arasındaki kısa parça da çizilir (plazadan ana hatta).
+  function withEnds(a, path, b) {
+    const out = path.slice();
+    if (hasPos(a) && !near(out[0], a)) out.unshift([a.lat, a.lon]);
+    if (hasPos(b) && !near(out[out.length - 1], b)) out.push([b.lat, b.lon]);
+    return out;
+  }
+  // Gişenin çizgideki yeri: ana hattaki köşesi ya da kol gişesiyse kolun ayrıldığı köşe + kol çizgisi.
+  function anchor(g, s) {
+    const n = g.n[s.i];
+    if (Number.isInteger(n) && n >= 0 && n < g.pts.length) return { n, kol: null };
+    const k = g.kollar && g.kollar.get(s.i);
+    return k ? { n: k.n, kol: k.pts } : null;
+  }
   function routePath(a, b) {
+    const g = S.geoRoads && S.geoRoads.get(a.road.id);
+    const ea = g ? anchor(g, a) : null, eb = g ? anchor(g, b) : null;
+    // Aynı köşeden ayrılan iki gişe arasında (ör. aynı kol üstünde) ana hat yoktur: düz çizime dönülür.
+    if (ea && eb && ea.n !== eb.n) {
+      const main = ea.n < eb.n ? g.pts.slice(ea.n, eb.n + 1) : g.pts.slice(eb.n, ea.n + 1).reverse();
+      const path = (ea.kol ? ea.kol.slice().reverse() : []).concat(main, eb.kol || []);
+      return withEnds(a, path, b);
+    }
+    // Geometri yoksa: tablo sırası yol boyuncadır; kola sapan gişeler çizgiyi saptırmasın diye atlanır.
     const o = a.road, step = a.i < b.i ? 1 : -1;
     const pts = [];
     for (let i = a.i; i !== b.i + step; i += step) {
@@ -1010,28 +1077,41 @@ window.RadarHesap = (function () {
     }
     return pts.map((p) => [p.lat, p.lon]);
   }
-  // Rota parçaları: tarife yolculukları (sedir) ve aradaki bağlantılar; bağlantıda serbest geçiş varsa mor kesik çizgi.
+  // Bağlantı yolu: geometri dosyasındaki çizgi (ters yönde ters çevrilir); yoksa gişeden serbest geçiş noktalarından
+  // geçerek öbür gişeye düz çizgi.
+  function linkPath(from, to, sgs) {
+    const fw = S.geoLinks && S.geoLinks.get(from.key + ">" + to.key);
+    const bw = !fw && S.geoLinks && S.geoLinks.get(to.key + ">" + from.key);
+    if (fw || bw) return withEnds(from, fw || bw.slice().reverse(), to);
+    return [from].concat(sgs, [to]).filter(hasPos).map((x) => [x.lat, x.lon]);
+  }
+  // Rota parçaları: tarife yolculukları (sedir) ve bağlantılar; bağlantıda serbest geçiş varsa mor kesik çizgi.
+  // Rota bir bağlantıyla başlayıp bitebilir (ör. Bursa Kuzey → Bursa Batı → Akhisar); o parça da çizilir.
   function geometry(p) {
     const segments = [], transfers = [], keys = [], roadIds = new Set();
-    let prevEnd = null, pendingSgs = [];
+    let link = null, trips = 0;
+    const flush = () => {
+      if (!link) return;
+      const path = linkPath(link.from, link.to, link.sgs);
+      if (path.length >= 2) segments.push({ path, kind: link.sgs.length ? "sgs" : "trip" });
+      keys.push(link.from.key, link.to.key);
+      link = null;
+    };
     p.legs.forEach((l) => {
-      if (l.link) return;
-      if (l.sgs) { if (hasPos(l)) pendingSgs.push([l.lat, l.lon]); return; }
+      if (l.link) { flush(); link = { from: l.from, to: l.to, sgs: [] }; return; }
+      if (l.sgs) { if (link) link.sgs.push(l); return; }
+      flush();
       const path = hasPos(l.a) && hasPos(l.b) ? routePath(l.a, l.b) : [];
       if (path.length) {
-        if (prevEnd) {
-          const bridge = [prevEnd].concat(pendingSgs, [path[0]]);
-          if (bridge.length >= 2) segments.push({ path: bridge, kind: pendingSgs.length ? "sgs" : "trip" });
-          transfers.push({ lat: path[0][0], lon: path[0][1] });
-        }
+        if (trips) transfers.push({ lat: path[0][0], lon: path[0][1] });
         segments.push({ path, kind: "trip" });
-        prevEnd = path[path.length - 1];
       }
-      pendingSgs = [];
+      trips++;
       keys.push(l.a.key, l.b.key);
       roadIds.add(l.a.road.id);
     });
-    return { segments, transfers, keys, roadIds: [...roadIds] };
+    flush();
+    return { segments, transfers, keys: [...new Set(keys)], roadIds: [...roadIds] };
   }
 
   function drawRoute(keepView) {
@@ -1126,6 +1206,7 @@ window.RadarHesap = (function () {
     if (S.table) index(S.table);
     if (!S.stations.length) S.table = null;
     indexExtras(opts.crossings, S.table);
+    indexGeometry(opts.geometri);
     if (S.table) migrateRecents();
     const fromHash = S.table ? !!readHash() : false;
 
@@ -1216,8 +1297,8 @@ window.RadarHesap = (function () {
     hasExtra: (id) => S.extra.has(id),
     // Yalnızca testler için (tests/hesap_test.js): sayfa olmadan tabloyu yükleyip rota hesaplatır.
     _test: {
-      load: (table, crossings) => { S.table = table; index(table); indexExtras(crossings, table); },
-      routes, planFare, fold, xFare, offRoute, crossesIncluded, detour,
+      load: (table, crossings, geo) => { S.table = table; index(table); indexExtras(crossings, table); indexGeometry(geo); },
+      routes, planFare, fold, xFare, offRoute, crossesIncluded, detour, geometry, decodePolyline,
       stations: () => S.stations, extras: () => S.extras,
     },
   };

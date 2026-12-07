@@ -119,6 +119,48 @@ table.otoyollar.forEach((o) => (o.yapilamaz_hareketler || []).forEach((h) => {
 const ces = st("izmir-cesme", "Çeşme");
 if (ces && akh) ok(T.routes(ces, akh, "1").length > 0, "Çeşme → Akhisar rotası bulunmalı");
 
+// 10. Harita çizimi: polyline çözümü (Google örneği) ve bağlantıyla başlayan rotanın o parçasının da çizilmesi.
+const dec = T.decodePolyline("_p~iF~ps|U_ulLnnqC_mqNvxq`@");
+ok(JSON.stringify(dec) === JSON.stringify([[38.5, -120.2], [40.7, -120.95], [43.252, -126.453]]), `polyline çözümü yanlış: ${JSON.stringify(dec)}`);
+const bkz = st("gebze-orhangazi-izmir-gebze-bursa", "Bursa Kuzey");
+if (bkz && akh) {
+  const g = T.geometry(best(bkz, akh, "1"));
+  const first = g.segments[0] && g.segments[0].path[0];
+  ok(g.segments.length >= 2 && first && Math.abs(first[0] - bkz.lat) < 1e-6 && Math.abs(first[1] - bkz.lon) < 1e-6,
+    `Bursa Kuzey → Akhisar çizimi Bursa Kuzey'den başlamalı (${g.segments.length} parça)`);
+}
+// Geometri dosyası varsa: her kalem çizgisi gişeden başlayıp gişede biter, çizgi boyu kuş uçuşundan kısa olamaz.
+let geo = null;
+try { geo = JSON.parse(fs.readFileSync(path.join(repo, "data/yol-geometri.json"), "utf8")); } catch (e) { /* henüz yok */ }
+if (geo) {
+  T.load(table, crossings, geo);
+  const m = (p, q) => { const r = Math.PI / 180, x = Math.sin((q[0] - p[0]) * r / 2) ** 2 + Math.cos(p[0] * r) * Math.cos(q[0] * r) * Math.sin((q[1] - p[1]) * r / 2) ** 2; return 12742000 * Math.asin(Math.sqrt(x)); };
+  let legs = 0;
+  table.otoyollar.forEach((o) => {
+    const g = geo.otoyollar && geo.otoyollar[o.id];
+    if (!g) { fails.push(`yol-geometri: ${o.id} için çizgi yok`); return; }
+    // Tablo sırası her zaman yol sırası değildir (ör. Niğde Güney); bu yüzden sıra değil, gişenin kendi köşesine
+    // yakınlığı sınanır.
+    const pts = T.decodePolyline(g.cizgi);
+    ok(g.istasyon_n.length === o.istasyonlar.length, `yol-geometri: ${o.id} istasyon_n uzunluğu yanlış`);
+    g.istasyon_n.forEach((n, i) => {
+      const s = o.istasyonlar[i];
+      if (n == null || typeof s.lat !== "number") return;
+      ok(n >= 0 && n < pts.length && m(pts[n], [s.lat, s.lon]) < 3000, `yol-geometri: ${o.id} ${s.ad} çizgiden uzak`);
+    });
+  });
+  [[kur, akh], [bkz, akh], [ces, akh]].forEach(([a, b]) => {
+    if (!a || !b) return;
+    const g = T.geometry(best(a, b, "1"));
+    g.segments.forEach((s) => {
+      legs++;
+      const len = s.path.reduce((t, q, k) => (k ? t + m(s.path[k - 1], q) : 0), 0);
+      ok(len >= m(s.path[0], s.path[s.path.length - 1]) - 1, `yol-geometri: ${a.ad} → ${b.ad} parçası bozuk`);
+    });
+  });
+  ok(legs > 0, "yol-geometri: rota parçası çizilmedi");
+}
+
 if (GB) {
   const izmirYonu = T.stations().find((s) => s.road.id === GB.id && s.i === 0);
   const istYonu = T.stations().find((s) => s.road.id === GB.id && s.i === 1);

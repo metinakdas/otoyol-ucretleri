@@ -6,6 +6,8 @@
     python -m radar panel           Paneli yerelde açar (--ornek: örnek veriyle)
     python -m radar ucret-tablosu   Otoyolların gişeden gişeye ücret tablolarını KGM PDF'lerinden yeniler
                                     (gişe konumları config/giseler.yaml kaydından gelir)
+    python -m radar yol-geometri    Otoyolların gerçek yol çizgisini OSRM'den bir kez çekip data/yol-geometri.json'a
+                                    yazar (elle çalıştırılır; radar turunda yok)
     python -m radar durum           Kayıtların ve ücretlerin özetini yazdırır
     python -m radar yayinla         Projeyi güvenlik taramasından geçirip GitHub'da yayınlar
 """
@@ -236,6 +238,12 @@ def cmd_ucret_tablosu(args, cfg) -> int:
     return 1 if (note or "").startswith("Ücret tablosu alınamadı") else 0
 
 
+def cmd_yol_geometri(args, cfg) -> int:
+    from .yol_geometri import calistir
+
+    return calistir(cfg.data_dir, adres=args.osrm, yalniz=args.yalniz)
+
+
 def cmd_yayinla(args, cfg) -> int:
     from .yayin import main as yayin_main
 
@@ -316,6 +324,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     u = sub.add_parser("ucret-tablosu", help="Otoyolların gişeden gişeye ücret tablolarını KGM PDF'lerinden yeniler")
     u.set_defaults(func=cmd_ucret_tablosu)
+
+    g = sub.add_parser("yol-geometri", help="Otoyolların yol çizgisini OSRM'den çekip data/yol-geometri.json'a yazar")
+    g.add_argument("--osrm", default="https://router.project-osrm.org", help="OSRM sunucusunun adresi")
+    g.add_argument("--yalniz", metavar="OTOYOL", help="Yalnızca bu otoyolu (ve ona değen bağlantıları) yenile")
+    g.set_defaults(func=cmd_yol_geometri)
 
     d = sub.add_parser("durum", help="Kayıtların özetini yazdırır")
     d.set_defaults(func=cmd_durum)

@@ -94,8 +94,8 @@
         },
         {
           "ad": "Liman",
-          "lat": null,
-          "lon": null,
+          "lat": 40.78523,
+          "lon": 29.51577,
           "il": "Kocaeli",
           "bolge": "marmara"
         },
@@ -9764,8 +9764,8 @@
         },
         {
           "ad": "Küçükılıçlı",
-          "lat": null,
-          "lon": null,
+          "lat": 41.1213,
+          "lon": 28.19392,
           "il": "İstanbul",
           "bolge": "marmara"
         },
@@ -14031,8 +14031,8 @@
         },
         {
           "ad": "Ağaçlı",
-          "lat": null,
-          "lon": null,
+          "lat": 41.2434,
+          "lon": 28.8488,
           "il": "İstanbul",
           "bolge": "marmara"
         },

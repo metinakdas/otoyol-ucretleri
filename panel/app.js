@@ -92,6 +92,8 @@
   const sample = () => new URLSearchParams(location.search).has("ornek");
   const load = () => fetchFirst(sample() ? ["ornek-panel.json"] : ["data/panel.json", "../data/panel.json"]);
   const loadTable = () => fetchFirst(sample() ? ["ornek-ucret-tablosu.json"] : ["data/ucret-tablosu.json", "../data/ucret-tablosu.json"]);
+  // Otoyol çizgileri (OpenStreetMap'ten üretilmiş); yoksa rota gişe noktalarından çizilir.
+  const loadGeometry = () => (sample() ? Promise.resolve(null) : fetchFirst(["data/yol-geometri.json", "../data/yol-geometri.json"]));
 
   // ---------------------------------------------------------------- sekmeler (masaüstü sekme, telefon alt çubuk)
 
@@ -1061,7 +1063,7 @@
     bindTheme();
     bindTz();
     bindTabs();
-    const [data, table] = await Promise.all([load(), loadTable()]);
+    const [data, table, geometri] = await Promise.all([load(), loadTable(), loadGeometry()]);
     if (!data) {
       $("#app").insertAdjacentHTML("beforeend", $("#error-tpl").innerHTML);
       $(".panel").hidden = true;
@@ -1094,7 +1096,7 @@
     const onHint = bindHint();
     if (hesap) {
       try {
-        const r = hesap.init({ table, crossings: data.crossings, helpers, cls: cls_, map: window.RadarMap,
+        const r = hesap.init({ table, geometri, crossings: data.crossings, helpers, cls: cls_, map: window.RadarMap,
           onClass: (c, temp) => setClassEverywhere(c, "hesap", temp), onChange: (st) => onHint(st) });
         if (r.fromHash) selectTab("rota");
       } catch (e) { console.error("Ücret hesabı açılamadı", e); }
