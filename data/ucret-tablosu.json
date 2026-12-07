@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "olusturma": "2026-11-09T03:19:30+03:00",
+  "olusturma": "2026-12-07T20:49:12+03:00",
   "kaynak": "KGM geçiş ücreti tarifeleri",
   "kaynak_adres": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Otoyollar/UcretlerYeni.aspx",
   "siniflar": {
@@ -183,7 +183,8 @@
           "lon": 30.63177,
           "il": "Sakarya",
           "bolge": "marmara",
-          "serbest": true
+          "serbest": true,
+          "yon": "KMO bağlantısı, Hendek yönü"
         },
         {
           "ad": "Hendek",
@@ -2023,168 +2024,28 @@
           ]
         ],
         [
-          [
-            338,
-            390,
-            522,
-            675,
-            811,
-            136
-          ],
-          [
-            305,
-            358,
-            522,
-            663,
-            798,
-            123
-          ],
-          [
-            305,
-            358,
-            522,
-            663,
-            798,
-            123
-          ],
-          [
-            305,
-            358,
-            522,
-            655,
-            798,
-            123
-          ],
-          [
-            305,
-            358,
-            522,
-            655,
-            798,
-            123
-          ],
-          [
-            305,
-            358,
-            522,
-            655,
-            798,
-            123
-          ],
-          [
-            305,
-            358,
-            522,
-            655,
-            798,
-            123
-          ],
           null,
-          [
-            305,
-            358,
-            522,
-            624,
-            777,
-            123
-          ],
-          [
-            305,
-            358,
-            522,
-            624,
-            777,
-            123
-          ],
-          [
-            305,
-            358,
-            522,
-            624,
-            777,
-            123
-          ],
-          [
-            305,
-            358,
-            522,
-            624,
-            777,
-            123
-          ],
-          [
-            305,
-            358,
-            440,
-            624,
-            777,
-            123
-          ],
-          [
-            305,
-            358,
-            440,
-            624,
-            777,
-            123
-          ],
           null,
-          [
-            289,
-            345,
-            432,
-            568,
-            708,
-            115
-          ],
-          [
-            289,
-            345,
-            432,
-            568,
-            708,
-            115
-          ],
-          [
-            289,
-            345,
-            432,
-            568,
-            708,
-            115
-          ],
-          [
-            250,
-            292,
-            407,
-            542,
-            659,
-            102
-          ],
-          [
-            250,
-            292,
-            407,
-            542,
-            607,
-            102
-          ],
-          [
-            250,
-            292,
-            407,
-            542,
-            595,
-            102
-          ],
-          [
-            250,
-            292,
-            407,
-            542,
-            595,
-            102
-          ]
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
         ],
         [
           [
@@ -6050,7 +5911,249 @@
         "Batı Hereke: sütun başlığında 'Doğu Hereke' yazıyor; satırdaki ad kullanıldı",
         "Batı İzmit: tabloda kendi sütunu yok; yalnızca önceki istasyonlardan gelen ücretler var (sonraki istasyonlarla ücret yazılmamış)"
       ],
-      "dahil_gecisler": []
+      "dahil_gecisler": [],
+      "yapilamaz_hareketler": [
+        {
+          "giris": "Anadolu (Çamlıca)",
+          "cikis": "Topağaç",
+          "ucret": [
+            338,
+            390,
+            522,
+            675,
+            811,
+            136
+          ]
+        },
+        {
+          "giris": "Samandıra",
+          "cikis": "Topağaç",
+          "ucret": [
+            305,
+            358,
+            522,
+            663,
+            798,
+            123
+          ]
+        },
+        {
+          "giris": "Sultanbeyli",
+          "cikis": "Topağaç",
+          "ucret": [
+            305,
+            358,
+            522,
+            663,
+            798,
+            123
+          ]
+        },
+        {
+          "giris": "Mecidiye",
+          "cikis": "Topağaç",
+          "ucret": [
+            305,
+            358,
+            522,
+            655,
+            798,
+            123
+          ]
+        },
+        {
+          "giris": "Kurtköy",
+          "cikis": "Topağaç",
+          "ucret": [
+            305,
+            358,
+            522,
+            655,
+            798,
+            123
+          ]
+        },
+        {
+          "giris": "Orhanlı",
+          "cikis": "Topağaç",
+          "ucret": [
+            305,
+            358,
+            522,
+            655,
+            798,
+            123
+          ]
+        },
+        {
+          "giris": "Ş.Pınar",
+          "cikis": "Topağaç",
+          "ucret": [
+            305,
+            358,
+            522,
+            655,
+            798,
+            123
+          ]
+        },
+        {
+          "giris": "Gebze",
+          "cikis": "Topağaç",
+          "ucret": [
+            305,
+            358,
+            522,
+            624,
+            777,
+            123
+          ]
+        },
+        {
+          "giris": "Muallimköy",
+          "cikis": "Topağaç",
+          "ucret": [
+            305,
+            358,
+            522,
+            624,
+            777,
+            123
+          ]
+        },
+        {
+          "giris": "Liman",
+          "cikis": "Topağaç",
+          "ucret": [
+            305,
+            358,
+            522,
+            624,
+            777,
+            123
+          ]
+        },
+        {
+          "giris": "Dil İskelesi",
+          "cikis": "Topağaç",
+          "ucret": [
+            305,
+            358,
+            522,
+            624,
+            777,
+            123
+          ]
+        },
+        {
+          "giris": "Batı Hereke",
+          "cikis": "Topağaç",
+          "ucret": [
+            305,
+            358,
+            440,
+            624,
+            777,
+            123
+          ]
+        },
+        {
+          "giris": "Körfez",
+          "cikis": "Topağaç",
+          "ucret": [
+            305,
+            358,
+            440,
+            624,
+            777,
+            123
+          ]
+        },
+        {
+          "giris": "Kandıra",
+          "cikis": "Topağaç",
+          "ucret": [
+            289,
+            345,
+            432,
+            568,
+            708,
+            115
+          ]
+        },
+        {
+          "giris": "Kartepe",
+          "cikis": "Topağaç",
+          "ucret": [
+            289,
+            345,
+            432,
+            568,
+            708,
+            115
+          ]
+        },
+        {
+          "giris": "Doğu İzmit",
+          "cikis": "Topağaç",
+          "ucret": [
+            289,
+            345,
+            432,
+            568,
+            708,
+            115
+          ]
+        },
+        {
+          "giris": "Sapanca",
+          "cikis": "Topağaç",
+          "ucret": [
+            250,
+            292,
+            407,
+            542,
+            659,
+            102
+          ]
+        },
+        {
+          "giris": "Adapazarı",
+          "cikis": "Topağaç",
+          "ucret": [
+            250,
+            292,
+            407,
+            542,
+            607,
+            102
+          ]
+        },
+        {
+          "giris": "Bekirpaşa",
+          "cikis": "Topağaç",
+          "ucret": [
+            250,
+            292,
+            407,
+            542,
+            595,
+            102
+          ]
+        },
+        {
+          "giris": "Akyazı",
+          "cikis": "Topağaç",
+          "ucret": [
+            250,
+            292,
+            407,
+            542,
+            595,
+            102
+          ]
+        }
+      ]
     },
     {
       "id": "izmir-cesme",
@@ -6322,7 +6425,8 @@
         "Ücretlere KDV Dahildir."
       ],
       "uyarilar": [],
-      "dahil_gecisler": []
+      "dahil_gecisler": [],
+      "yapilamaz_hareketler": []
     },
     {
       "id": "izmir-aydin",
@@ -6594,7 +6698,8 @@
         "Ücretlere KDV Dahildir."
       ],
       "uyarilar": [],
-      "dahil_gecisler": []
+      "dahil_gecisler": [],
+      "yapilamaz_hareketler": []
     },
     {
       "id": "cukurova-adana-gaziantep",
@@ -8164,7 +8269,8 @@
         "Ücretlere KDV dahildir."
       ],
       "uyarilar": [],
-      "dahil_gecisler": []
+      "dahil_gecisler": [],
+      "yapilamaz_hareketler": []
     },
     {
       "id": "cukurova-gaziantep-sanliurfa",
@@ -8372,7 +8478,8 @@
         "Ücretlere KDV dahildir."
       ],
       "uyarilar": [],
-      "dahil_gecisler": []
+      "dahil_gecisler": [],
+      "yapilamaz_hareketler": []
     },
     {
       "id": "cukurova-nigde-mersin-adana",
@@ -9572,7 +9679,8 @@
         "Niğde Güney: tabloda satırı yok; yalnızca sonraki istasyonlardan gelen ücretler var",
         "Pozantı (Güney): tabloda satırı yok; yalnızca sonraki istasyonlardan gelen ücretler var"
       ],
-      "dahil_gecisler": []
+      "dahil_gecisler": [],
+      "yapilamaz_hareketler": []
     },
     {
       "id": "avrupa-mahmutbey-edirne",
@@ -11314,7 +11422,8 @@
         "Ücretlere KDV dahildir."
       ],
       "uyarilar": [],
-      "dahil_gecisler": []
+      "dahil_gecisler": [],
+      "yapilamaz_hareketler": []
     },
     {
       "id": "gebze-orhangazi-izmir-gebze-bursa",
@@ -11331,14 +11440,16 @@
           "lat": 40.71643,
           "lon": 29.50047,
           "il": "Yalova",
-          "bolge": "marmara"
+          "bolge": "marmara",
+          "yon": "güneye giriş"
         },
         {
           "ad": "Osmangazi Köprüsü (İstanbul Yönü)",
           "lat": 40.71643,
           "lon": 29.50047,
           "il": "Yalova",
-          "bolge": "marmara"
+          "bolge": "marmara",
+          "yon": "kuzeye çıkış"
         },
         {
           "ad": "Altınova",
@@ -11386,34 +11497,27 @@
       "ucret": [
         [],
         [
-          [
-            1540,
-            2500,
-            2950,
-            3925,
-            4930,
-            1115
-          ]
+          null
         ],
         [
           [
-            65,
-            105,
-            105,
-            120,
-            165,
-            65
+            1235,
+            1975,
+            2330,
+            3070,
+            3885,
+            885
           ],
           null
         ],
         [
           [
-            105,
-            165,
-            195,
-            260,
-            310,
-            105
+            1275,
+            2035,
+            2420,
+            3210,
+            4030,
+            925
           ],
           null,
           [
@@ -11427,12 +11531,12 @@
         ],
         [
           [
-            165,
-            295,
-            310,
-            410,
-            490,
-            120
+            1335,
+            2165,
+            2535,
+            3360,
+            4210,
+            940
           ],
           null,
           [
@@ -11454,12 +11558,12 @@
         ],
         [
           [
-            225,
-            345,
-            410,
-            530,
-            675,
-            165
+            1395,
+            2215,
+            2635,
+            3480,
+            4395,
+            985
           ],
           null,
           [
@@ -11489,12 +11593,12 @@
         ],
         [
           [
-            260,
-            410,
-            480,
-            630,
-            785,
-            195
+            1430,
+            2280,
+            2705,
+            3580,
+            4505,
+            1015
           ],
           null,
           [
@@ -11532,12 +11636,12 @@
         ],
         [
           [
-            370,
-            630,
-            725,
-            975,
-            1210,
-            295
+            1540,
+            2500,
+            2950,
+            3925,
+            4930,
+            1115
           ],
           null,
           [
@@ -11882,10 +11986,25 @@
       "notlar": [],
       "uyarilar": [
         "Osmangazi Köprüsü (İstanbul Yönü): tabloda giriş satırı yok; bu gişeden girişin ücreti yazılmamış",
-        "Ücretler yöne göre değişiyor: 'ucret' önceki istasyondan girip sonrakinden çıkışı, 'ucret_geri' ters yönü verir"
+        "Ücretler yöne göre değişiyor: 'ucret' önceki istasyondan girip sonrakinden çıkışı, 'ucret_geri' ters yönü verir",
+        "Osmangazi Köprüsü (İzmir Yönü): köprü ücreti (köşegen 1170 TL, 1. sınıf) bu istasyondan girişli ücretlere eklendi; her ücret köprüyü içerir"
       ],
       "dahil_gecisler": [
         "osmangazi"
+      ],
+      "yapilamaz_hareketler": [
+        {
+          "giris": "Osmangazi Köprüsü (İzmir Yönü)",
+          "cikis": "Osmangazi Köprüsü (İstanbul Yönü)",
+          "ucret": [
+            1540,
+            2500,
+            2950,
+            3925,
+            4930,
+            1115
+          ]
+        }
       ]
     },
     {
@@ -11917,14 +12036,16 @@
           "lat": 40.19292,
           "lon": 28.35179,
           "il": "Bursa",
-          "bolge": "marmara"
+          "bolge": "marmara",
+          "yon": "Bursa yönü"
         },
         {
           "ad": "Karacabey - Mustafakemalpaşa - 2",
           "lat": 40.19292,
           "lon": 28.35179,
           "il": "Bursa",
-          "bolge": "marmara"
+          "bolge": "marmara",
+          "yon": "İzmir yönü"
         },
         {
           "ad": "Susurluk",
@@ -12028,30 +12149,9 @@
           ]
         ],
         [
-          [
-            1110,
-            1790,
-            2145,
-            2825,
-            3565,
-            785
-          ],
-          [
-            1110,
-            1790,
-            2145,
-            2825,
-            3565,
-            785
-          ],
-          [
-            1110,
-            1790,
-            2145,
-            2825,
-            3565,
-            785
-          ]
+          null,
+          null,
+          null
         ],
         [
           [
@@ -12070,14 +12170,7 @@
             870,
             195
           ],
-          [
-            985,
-            1580,
-            1905,
-            2515,
-            3150,
-            725
-          ],
+          null,
           [
             165,
             260,
@@ -12104,14 +12197,7 @@
             1240,
             295
           ],
-          [
-            870,
-            1410,
-            1675,
-            2205,
-            2780,
-            630
-          ],
+          null,
           [
             295,
             430,
@@ -12146,14 +12232,7 @@
             1615,
             370
           ],
-          [
-            745,
-            1210,
-            1420,
-            1905,
-            2395,
-            530
-          ],
+          null,
           [
             410,
             630,
@@ -12196,14 +12275,7 @@
             2050,
             480
           ],
-          [
-            745,
-            1185,
-            1420,
-            1905,
-            2360,
-            530
-          ],
+          null,
           [
             530,
             845,
@@ -12254,14 +12326,7 @@
             2260,
             490
           ],
-          [
-            800,
-            1305,
-            1530,
-            2050,
-            2580,
-            560
-          ],
+          null,
           [
             600,
             935,
@@ -12320,14 +12385,7 @@
             2545,
             560
           ],
-          [
-            900,
-            1470,
-            1715,
-            2260,
-            2855,
-            630
-          ],
+          null,
           [
             675,
             1095,
@@ -12394,14 +12452,7 @@
             2855,
             630
           ],
-          [
-            985,
-            1580,
-            1905,
-            2515,
-            3150,
-            725
-          ],
+          null,
           [
             785,
             1210,
@@ -12476,14 +12527,7 @@
             3075,
             675
           ],
-          [
-            1045,
-            1715,
-            2050,
-            2710,
-            3410,
-            745
-          ],
+          null,
           [
             845,
             1350,
@@ -12566,14 +12610,7 @@
             3530,
             785
           ],
-          [
-            1210,
-            1925,
-            2290,
-            3035,
-            3835,
-            845
-          ],
+          null,
           [
             985,
             1550,
@@ -12664,14 +12701,7 @@
             3965,
             870
           ],
-          [
-            1355,
-            2170,
-            2580,
-            3410,
-            4275,
-            975
-          ],
+          null,
           [
             1110,
             1790,
@@ -12785,30 +12815,9 @@
           ]
         ],
         [
-          [
-            1355,
-            2170,
-            2580,
-            3410,
-            4275,
-            975
-          ],
-          [
-            1240,
-            1985,
-            2395,
-            3150,
-            3965,
-            870
-          ],
-          [
-            1110,
-            1790,
-            2145,
-            2825,
-            3565,
-            785
-          ]
+          null,
+          null,
+          null
         ],
         [
           [
@@ -12827,14 +12836,7 @@
             870,
             195
           ],
-          [
-            1110,
-            1790,
-            2145,
-            2825,
-            3565,
-            785
-          ],
+          null,
           [
             165,
             260,
@@ -12861,14 +12863,7 @@
             1240,
             295
           ],
-          [
-            1110,
-            1790,
-            2145,
-            2825,
-            3565,
-            785
-          ],
+          null,
           [
             295,
             430,
@@ -12903,14 +12898,7 @@
             1615,
             370
           ],
-          [
-            1110,
-            1790,
-            2145,
-            2825,
-            3565,
-            785
-          ],
+          null,
           [
             410,
             630,
@@ -12953,14 +12941,7 @@
             2050,
             480
           ],
-          [
-            1110,
-            1790,
-            2145,
-            2825,
-            3565,
-            785
-          ],
+          null,
           [
             530,
             845,
@@ -13011,14 +12992,7 @@
             2260,
             490
           ],
-          [
-            1110,
-            1790,
-            2145,
-            2825,
-            3565,
-            785
-          ],
+          null,
           [
             600,
             935,
@@ -13077,14 +13051,7 @@
             2545,
             560
           ],
-          [
-            1110,
-            1790,
-            2145,
-            2825,
-            3565,
-            785
-          ],
+          null,
           [
             675,
             1095,
@@ -13151,14 +13118,7 @@
             2855,
             630
           ],
-          [
-            1110,
-            1790,
-            2145,
-            2825,
-            3565,
-            785
-          ],
+          null,
           [
             785,
             1210,
@@ -13233,14 +13193,7 @@
             3075,
             675
           ],
-          [
-            1110,
-            1790,
-            2145,
-            2825,
-            3565,
-            785
-          ],
+          null,
           [
             845,
             1350,
@@ -13323,14 +13276,7 @@
             3530,
             785
           ],
-          [
-            1110,
-            1790,
-            2145,
-            2825,
-            3565,
-            785
-          ],
+          null,
           [
             985,
             1550,
@@ -13421,14 +13367,7 @@
             3965,
             870
           ],
-          [
-            1110,
-            1790,
-            2145,
-            2825,
-            3565,
-            785
-          ],
+          null,
           [
             1110,
             1790,
@@ -13750,7 +13689,321 @@
       "uyarilar": [
         "Ücretler yöne göre değişiyor: 'ucret' önceki istasyondan girip sonrakinden çıkışı, 'ucret_geri' ters yönü verir"
       ],
-      "dahil_gecisler": []
+      "dahil_gecisler": [],
+      "yapilamaz_hareketler": [
+        {
+          "giris": "Bursa Batı",
+          "cikis": "Karacabey - Mustafakemalpaşa - 2",
+          "ucret": [
+            1110,
+            1790,
+            2145,
+            2825,
+            3565,
+            785
+          ]
+        },
+        {
+          "giris": "Teknosab",
+          "cikis": "Karacabey - Mustafakemalpaşa - 2",
+          "ucret": [
+            1110,
+            1790,
+            2145,
+            2825,
+            3565,
+            785
+          ]
+        },
+        {
+          "giris": "Karacabey - Mustafakemalpaşa - 1",
+          "cikis": "Karacabey - Mustafakemalpaşa - 2",
+          "ucret": [
+            1110,
+            1790,
+            2145,
+            2825,
+            3565,
+            785
+          ]
+        },
+        {
+          "giris": "Karacabey - Mustafakemalpaşa - 1",
+          "cikis": "Susurluk",
+          "ucret": [
+            985,
+            1580,
+            1905,
+            2515,
+            3150,
+            725
+          ]
+        },
+        {
+          "giris": "Karacabey - Mustafakemalpaşa - 1",
+          "cikis": "Balıkesir Kuzey",
+          "ucret": [
+            870,
+            1410,
+            1675,
+            2205,
+            2780,
+            630
+          ]
+        },
+        {
+          "giris": "Karacabey - Mustafakemalpaşa - 1",
+          "cikis": "Balıkesir Batı",
+          "ucret": [
+            745,
+            1210,
+            1420,
+            1905,
+            2395,
+            530
+          ]
+        },
+        {
+          "giris": "Karacabey - Mustafakemalpaşa - 1",
+          "cikis": "Savaştepe",
+          "ucret": [
+            745,
+            1185,
+            1420,
+            1905,
+            2360,
+            530
+          ]
+        },
+        {
+          "giris": "Karacabey - Mustafakemalpaşa - 1",
+          "cikis": "Soma",
+          "ucret": [
+            800,
+            1305,
+            1530,
+            2050,
+            2580,
+            560
+          ]
+        },
+        {
+          "giris": "Karacabey - Mustafakemalpaşa - 1",
+          "cikis": "Kırkağaç",
+          "ucret": [
+            900,
+            1470,
+            1715,
+            2260,
+            2855,
+            630
+          ]
+        },
+        {
+          "giris": "Karacabey - Mustafakemalpaşa - 1",
+          "cikis": "Akhisar",
+          "ucret": [
+            985,
+            1580,
+            1905,
+            2515,
+            3150,
+            725
+          ]
+        },
+        {
+          "giris": "Karacabey - Mustafakemalpaşa - 1",
+          "cikis": "Saruhanlı",
+          "ucret": [
+            1045,
+            1715,
+            2050,
+            2710,
+            3410,
+            745
+          ]
+        },
+        {
+          "giris": "Karacabey - Mustafakemalpaşa - 1",
+          "cikis": "Turgutlu",
+          "ucret": [
+            1210,
+            1925,
+            2290,
+            3035,
+            3835,
+            845
+          ]
+        },
+        {
+          "giris": "Karacabey - Mustafakemalpaşa - 1",
+          "cikis": "İzmir",
+          "ucret": [
+            1355,
+            2170,
+            2580,
+            3410,
+            4275,
+            975
+          ]
+        },
+        {
+          "giris": "Karacabey - Mustafakemalpaşa - 2",
+          "cikis": "Bursa Batı",
+          "ucret": [
+            1355,
+            2170,
+            2580,
+            3410,
+            4275,
+            975
+          ]
+        },
+        {
+          "giris": "Karacabey - Mustafakemalpaşa - 2",
+          "cikis": "Teknosab",
+          "ucret": [
+            1240,
+            1985,
+            2395,
+            3150,
+            3965,
+            870
+          ]
+        },
+        {
+          "giris": "Karacabey - Mustafakemalpaşa - 2",
+          "cikis": "Karacabey - Mustafakemalpaşa - 1",
+          "ucret": [
+            1110,
+            1790,
+            2145,
+            2825,
+            3565,
+            785
+          ]
+        },
+        {
+          "giris": "Susurluk",
+          "cikis": "Karacabey - Mustafakemalpaşa - 1",
+          "ucret": [
+            1110,
+            1790,
+            2145,
+            2825,
+            3565,
+            785
+          ]
+        },
+        {
+          "giris": "Balıkesir Kuzey",
+          "cikis": "Karacabey - Mustafakemalpaşa - 1",
+          "ucret": [
+            1110,
+            1790,
+            2145,
+            2825,
+            3565,
+            785
+          ]
+        },
+        {
+          "giris": "Balıkesir Batı",
+          "cikis": "Karacabey - Mustafakemalpaşa - 1",
+          "ucret": [
+            1110,
+            1790,
+            2145,
+            2825,
+            3565,
+            785
+          ]
+        },
+        {
+          "giris": "Savaştepe",
+          "cikis": "Karacabey - Mustafakemalpaşa - 1",
+          "ucret": [
+            1110,
+            1790,
+            2145,
+            2825,
+            3565,
+            785
+          ]
+        },
+        {
+          "giris": "Soma",
+          "cikis": "Karacabey - Mustafakemalpaşa - 1",
+          "ucret": [
+            1110,
+            1790,
+            2145,
+            2825,
+            3565,
+            785
+          ]
+        },
+        {
+          "giris": "Kırkağaç",
+          "cikis": "Karacabey - Mustafakemalpaşa - 1",
+          "ucret": [
+            1110,
+            1790,
+            2145,
+            2825,
+            3565,
+            785
+          ]
+        },
+        {
+          "giris": "Akhisar",
+          "cikis": "Karacabey - Mustafakemalpaşa - 1",
+          "ucret": [
+            1110,
+            1790,
+            2145,
+            2825,
+            3565,
+            785
+          ]
+        },
+        {
+          "giris": "Saruhanlı",
+          "cikis": "Karacabey - Mustafakemalpaşa - 1",
+          "ucret": [
+            1110,
+            1790,
+            2145,
+            2825,
+            3565,
+            785
+          ]
+        },
+        {
+          "giris": "Turgutlu",
+          "cikis": "Karacabey - Mustafakemalpaşa - 1",
+          "ucret": [
+            1110,
+            1790,
+            2145,
+            2825,
+            3565,
+            785
+          ]
+        },
+        {
+          "giris": "İzmir",
+          "cikis": "Karacabey - Mustafakemalpaşa - 1",
+          "ucret": [
+            1110,
+            1790,
+            2145,
+            2825,
+            3565,
+            785
+          ]
+        }
+      ]
     },
     {
       "id": "yss-kuzey-cevre",
@@ -14889,7 +15142,8 @@
       "uyarilar": [],
       "dahil_gecisler": [
         "yavuz-sultan-selim"
-      ]
+      ],
+      "yapilamaz_hareketler": []
     },
     {
       "id": "kmo-kinali-odayeri",
@@ -15659,7 +15913,8 @@
       "uyarilar": [
         "Ücretler yöne göre değişiyor: 'ucret' önceki istasyondan girip sonrakinden çıkışı, 'ucret_geri' ters yönü verir"
       ],
-      "dahil_gecisler": []
+      "dahil_gecisler": [],
+      "yapilamaz_hareketler": []
     },
     {
       "id": "kmo-kurtkoy-akyazi",
@@ -17656,7 +17911,8 @@
       "uyarilar": [
         "Ücretler yöne göre değişiyor: 'ucret' önceki istasyondan girip sonrakinden çıkışı, 'ucret_geri' ters yönü verir"
       ],
-      "dahil_gecisler": []
+      "dahil_gecisler": [],
+      "yapilamaz_hareketler": []
     },
     {
       "id": "menemen-aliaga-candarli",
@@ -18003,7 +18259,8 @@
         "Ücretler 01/07/2026 saat 00:00 'dan itibaren geçerlidir."
       ],
       "uyarilar": [],
-      "dahil_gecisler": []
+      "dahil_gecisler": [],
+      "yapilamaz_hareketler": []
     },
     {
       "id": "ankara-nigde",
@@ -19113,7 +19370,8 @@
         "Ücretler 01/07/2026 saat 00:00 'dan itibaren geçerlidir."
       ],
       "uyarilar": [],
-      "dahil_gecisler": []
+      "dahil_gecisler": [],
+      "yapilamaz_hareketler": []
     },
     {
       "id": "malkara-canakkale",
@@ -19326,7 +19584,8 @@
       "uyarilar": [],
       "dahil_gecisler": [
         "1915-canakkale"
-      ]
+      ],
+      "yapilamaz_hareketler": []
     },
     {
       "id": "aydin-denizli",
@@ -19392,14 +19651,16 @@
           "lat": 37.86617,
           "lon": 29.00716,
           "il": "Denizli",
-          "bolge": "ege"
+          "bolge": "ege",
+          "yon": "Aydın yönü"
         },
         {
           "ad": "Kumkısık-B",
           "lat": 37.86617,
           "lon": 29.00716,
           "il": "Denizli",
-          "bolge": "ege"
+          "bolge": "ege",
+          "yon": "Pamukkale yönü"
         },
         {
           "ad": "Pamukkale",
@@ -19657,70 +19918,14 @@
           ]
         ],
         [
-          [
-            470,
-            590,
-            705,
-            845,
-            945,
-            95
-          ],
-          [
-            470,
-            590,
-            705,
-            845,
-            945,
-            95
-          ],
-          [
-            470,
-            590,
-            705,
-            845,
-            945,
-            95
-          ],
-          [
-            470,
-            590,
-            705,
-            845,
-            945,
-            95
-          ],
-          [
-            470,
-            590,
-            705,
-            845,
-            945,
-            95
-          ],
-          [
-            470,
-            590,
-            705,
-            845,
-            945,
-            95
-          ],
-          [
-            470,
-            590,
-            705,
-            845,
-            945,
-            95
-          ],
-          [
-            470,
-            590,
-            705,
-            845,
-            945,
-            95
-          ]
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
         ],
         [
           [
@@ -19779,14 +19984,7 @@
             200,
             25
           ],
-          [
-            525,
-            660,
-            785,
-            945,
-            1050,
-            105
-          ],
+          null,
           [
             75,
             90,
@@ -19853,14 +20051,7 @@
             330,
             30
           ],
-          [
-            590,
-            745,
-            895,
-            1070,
-            1185,
-            120
-          ],
+          null,
           [
             140,
             170,
@@ -20120,70 +20311,14 @@
           ]
         ],
         [
-          [
-            590,
-            745,
-            895,
-            1070,
-            1185,
-            120
-          ],
-          [
-            530,
-            665,
-            800,
-            950,
-            1050,
-            105
-          ],
-          [
-            470,
-            590,
-            705,
-            845,
-            945,
-            95
-          ],
-          [
-            425,
-            525,
-            630,
-            750,
-            840,
-            80
-          ],
-          [
-            345,
-            435,
-            525,
-            630,
-            695,
-            65
-          ],
-          [
-            355,
-            440,
-            540,
-            640,
-            715,
-            75
-          ],
-          [
-            440,
-            550,
-            665,
-            800,
-            885,
-            90
-          ],
-          [
-            470,
-            590,
-            705,
-            845,
-            945,
-            95
-          ]
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
         ],
         [
           [
@@ -20242,14 +20377,7 @@
             200,
             25
           ],
-          [
-            470,
-            590,
-            705,
-            845,
-            945,
-            95
-          ],
+          null,
           [
             75,
             90,
@@ -20316,14 +20444,7 @@
             330,
             30
           ],
-          [
-            470,
-            590,
-            705,
-            845,
-            945,
-            95
-          ],
+          null,
           [
             140,
             170,
@@ -20519,7 +20640,249 @@
       "uyarilar": [
         "Ücretler yöne göre değişiyor: 'ucret' önceki istasyondan girip sonrakinden çıkışı, 'ucret_geri' ters yönü verir"
       ],
-      "dahil_gecisler": []
+      "dahil_gecisler": [],
+      "yapilamaz_hareketler": [
+        {
+          "giris": "Aydın Alın",
+          "cikis": "Kumkısık-B",
+          "ucret": [
+            470,
+            590,
+            705,
+            845,
+            945,
+            95
+          ]
+        },
+        {
+          "giris": "Köşk",
+          "cikis": "Kumkısık-B",
+          "ucret": [
+            470,
+            590,
+            705,
+            845,
+            945,
+            95
+          ]
+        },
+        {
+          "giris": "Yeni Pazar",
+          "cikis": "Kumkısık-B",
+          "ucret": [
+            470,
+            590,
+            705,
+            845,
+            945,
+            95
+          ]
+        },
+        {
+          "giris": "Nazilli",
+          "cikis": "Kumkısık-B",
+          "ucret": [
+            470,
+            590,
+            705,
+            845,
+            945,
+            95
+          ]
+        },
+        {
+          "giris": "Kuyucak",
+          "cikis": "Kumkısık-B",
+          "ucret": [
+            470,
+            590,
+            705,
+            845,
+            945,
+            95
+          ]
+        },
+        {
+          "giris": "Buharkent",
+          "cikis": "Kumkısık-B",
+          "ucret": [
+            470,
+            590,
+            705,
+            845,
+            945,
+            95
+          ]
+        },
+        {
+          "giris": "Sarayköy",
+          "cikis": "Kumkısık-B",
+          "ucret": [
+            470,
+            590,
+            705,
+            845,
+            945,
+            95
+          ]
+        },
+        {
+          "giris": "Kumkısık-A",
+          "cikis": "Kumkısık-B",
+          "ucret": [
+            470,
+            590,
+            705,
+            845,
+            945,
+            95
+          ]
+        },
+        {
+          "giris": "Kumkısık-A",
+          "cikis": "Pamukkale",
+          "ucret": [
+            525,
+            660,
+            785,
+            945,
+            1050,
+            105
+          ]
+        },
+        {
+          "giris": "Kumkısık-A",
+          "cikis": "Kocabaş",
+          "ucret": [
+            590,
+            745,
+            895,
+            1070,
+            1185,
+            120
+          ]
+        },
+        {
+          "giris": "Kumkısık-B",
+          "cikis": "Aydın Alın",
+          "ucret": [
+            590,
+            745,
+            895,
+            1070,
+            1185,
+            120
+          ]
+        },
+        {
+          "giris": "Kumkısık-B",
+          "cikis": "Köşk",
+          "ucret": [
+            530,
+            665,
+            800,
+            950,
+            1050,
+            105
+          ]
+        },
+        {
+          "giris": "Kumkısık-B",
+          "cikis": "Yeni Pazar",
+          "ucret": [
+            470,
+            590,
+            705,
+            845,
+            945,
+            95
+          ]
+        },
+        {
+          "giris": "Kumkısık-B",
+          "cikis": "Nazilli",
+          "ucret": [
+            425,
+            525,
+            630,
+            750,
+            840,
+            80
+          ]
+        },
+        {
+          "giris": "Kumkısık-B",
+          "cikis": "Kuyucak",
+          "ucret": [
+            345,
+            435,
+            525,
+            630,
+            695,
+            65
+          ]
+        },
+        {
+          "giris": "Kumkısık-B",
+          "cikis": "Buharkent",
+          "ucret": [
+            355,
+            440,
+            540,
+            640,
+            715,
+            75
+          ]
+        },
+        {
+          "giris": "Kumkısık-B",
+          "cikis": "Sarayköy",
+          "ucret": [
+            440,
+            550,
+            665,
+            800,
+            885,
+            90
+          ]
+        },
+        {
+          "giris": "Kumkısık-B",
+          "cikis": "Kumkısık-A",
+          "ucret": [
+            470,
+            590,
+            705,
+            845,
+            945,
+            95
+          ]
+        },
+        {
+          "giris": "Pamukkale",
+          "cikis": "Kumkısık-A",
+          "ucret": [
+            470,
+            590,
+            705,
+            845,
+            945,
+            95
+          ]
+        },
+        {
+          "giris": "Kocabaş",
+          "cikis": "Kumkısık-A",
+          "ucret": [
+            470,
+            590,
+            705,
+            845,
+            945,
+            95
+          ]
+        }
+      ]
     },
     {
       "id": "cesmeli-kizkalesi",
@@ -20795,7 +21158,8 @@
         "Ücretler 19/10/2026 saat 00:00 'dan itibaren geçerlidir."
       ],
       "uyarilar": [],
-      "dahil_gecisler": []
+      "dahil_gecisler": [],
+      "yapilamaz_hareketler": []
     }
   ],
   "baglantilar": [
@@ -21099,7 +21463,7 @@
         ]
       },
       "ucretlendirme": "ayri",
-      "not": "Muallimköy kavşağı (O-4/O-5) ile KMO Mermerciler arasındaki bağlantı yolu (O-7); yolda üç serbest geçiş noktası. Muallimköy'den O-5'e de geçilir (aşağıdaki iki bağlantı); KMO'dan O-5'e giderken TEM'e girilmez."
+      "not": "Muallimköy kavşağı (O-4/O-5) ile KMO Mermerciler arasındaki bağlantı yolu (O-7); yolda üç serbest geçiş noktası. Muallimköy'den O-5'e de geçilir (aşağıdaki iki bağlantı); KMO'dan O-5'e giderken TEM'e girilmez (Mermerciler ↔ Osmangazi bağlantıları)."
     },
     {
       "a": {
@@ -21120,7 +21484,7 @@
         "ba": []
       },
       "ucretlendirme": "ayri",
-      "not": "Muallimköy kavşağından O-5 ile Osmangazi Köprüsü'nün Hersek gişelerine (güneye). Köprü ücreti bu tablodadır: 'İzmir Yönü' istasyonunun köşegen (azami) değeri. O-5'te kavşağın hemen güneyinde OSM'de adsız bir serbest geçiş noktası var; hiçbir tarifede karşılığı bulunamadı."
+      "not": "Muallimköy kavşağından O-5 ile Osmangazi Köprüsü'nün Hersek gişelerine (güneye). Köprü ücreti bu tablodadır: PDF'te 'İzmir Yönü' istasyonunun köşegeni; üretici onu bu istasyondan girişli ücretlere ekler (radar/ucret_tablosu.py, KOPRU_GIRISI). O-5'te kavşağın hemen güneyinde OSM'de adsız bir serbest geçiş noktası var; hiçbir tarifede karşılığı bulunamadı."
     },
     {
       "a": {
@@ -21142,6 +21506,86 @@
       },
       "ucretlendirme": "ayri",
       "not": "Osmangazi Köprüsü'nden kuzeye, O-5 ile Muallimköy kavşağına. Kuzeye giderken köprü ücreti 'İstanbul Yönü' çıkışının ücretine dahildir. O-5'teki adsız serbest geçiş noktası için yukarıdaki nota bakın."
+    },
+    {
+      "a": {
+        "otoyol": "kmo-kurtkoy-akyazi",
+        "i": 3,
+        "ad": "Mermerciler"
+      },
+      "b": {
+        "otoyol": "gebze-orhangazi-izmir-gebze-bursa",
+        "i": 0,
+        "ad": "Osmangazi Köprüsü (İzmir Yönü)"
+      },
+      "tek_yon": true,
+      "yol_km": 22.0,
+      "uzaklik_km": 18.8,
+      "ara_serbest": {
+        "ab": [
+          {
+            "otoyol": "kmo-kurtkoy-akyazi",
+            "j": 0,
+            "ad": "Mermerciler A",
+            "yon": "Kuzey - Güney"
+          },
+          {
+            "otoyol": "kmo-kurtkoy-akyazi",
+            "j": 1,
+            "ad": "Demirciler A",
+            "yon": "Kuzey - Güney"
+          },
+          {
+            "otoyol": "kmo-kurtkoy-akyazi",
+            "j": 2,
+            "ad": "D100 A",
+            "yon": "Kuzey - Güney"
+          }
+        ],
+        "ba": []
+      },
+      "ucretlendirme": "ayri",
+      "not": "KMO Mermerciler kavşağından bağlantı yolu (O-7) ve Muallimköy kavşağı üzerinden O-5 ile Osmangazi Köprüsü'ne (güneye); TEM'e girilmez. Aralık 2026'da OSM yol ağıyla (OSRM) ölçüldü: güzergâh sırasıyla Mermerciler (2,2 km), Demirciler (7,5 km) ve D100 (9,5 km) serbest geçiş noktalarından geçer; D100 noktası Muallimköy ayrımından önce, bağlantı yolundadır. TEM gişelerine (Gebze, Dilovası) en az 900 m uzak kalır. O-5'teki adsız serbest geçiş noktası (13,0 km) için yukarıdaki nota bakın."
+    },
+    {
+      "a": {
+        "otoyol": "gebze-orhangazi-izmir-gebze-bursa",
+        "i": 1,
+        "ad": "Osmangazi Köprüsü (İstanbul Yönü)"
+      },
+      "b": {
+        "otoyol": "kmo-kurtkoy-akyazi",
+        "i": 3,
+        "ad": "Mermerciler"
+      },
+      "tek_yon": true,
+      "yol_km": 22.0,
+      "uzaklik_km": 18.8,
+      "ara_serbest": {
+        "ab": [
+          {
+            "otoyol": "kmo-kurtkoy-akyazi",
+            "j": 6,
+            "ad": "D100 B",
+            "yon": "Güney - Kuzey"
+          },
+          {
+            "otoyol": "kmo-kurtkoy-akyazi",
+            "j": 5,
+            "ad": "Demirciler B",
+            "yon": "Güney - Kuzey"
+          },
+          {
+            "otoyol": "kmo-kurtkoy-akyazi",
+            "j": 4,
+            "ad": "Mermerciler B",
+            "yon": "Güney - Kuzey"
+          }
+        ],
+        "ba": []
+      },
+      "ucretlendirme": "ayri",
+      "not": "Osmangazi Köprüsü'nden kuzeye, O-5 ve Muallimköy kavşağından bağlantı yolu (O-7) ile KMO Mermerciler kavşağına; TEM'e girilmez. Köprü ücreti 'İstanbul Yönü' çıkışının ücretine dahildir. Uzunluk ters yöndeki ölçümle aynı alındı (OSRM bu yönde kavşak içinde dolaşan, ≈25 km'lik bir güzergâh veriyor); güzergâh sırasıyla adsız O-5 noktası, D100 ve Demirciler serbest geçiş noktalarından ve Mermerciler noktasından geçer."
     },
     {
       "a": {
@@ -21247,6 +21691,90 @@
       },
       "ucretlendirme": "ayri",
       "not": "O-51 Mersin geçişi; Mersin alın gişesinden Çeşmeli gişesine 30 km'de gişe yok."
+    },
+    {
+      "a": {
+        "otoyol": "cukurova-adana-gaziantep",
+        "i": 16,
+        "ad": "Gaziantep Batı Alın"
+      },
+      "b": {
+        "otoyol": "cukurova-gaziantep-sanliurfa",
+        "i": 0,
+        "ad": "Gaziantep Doğu"
+      },
+      "tek_yon": false,
+      "yol_km": 34.2,
+      "uzaklik_km": 30.8,
+      "ara_serbest": {
+        "ab": [],
+        "ba": []
+      },
+      "ucretlendirme": "ayri",
+      "not": "O-52 Gaziantep geçişi (Aralık 2026'da OSM yol ağıyla ölçüldü). Ana hat Gaziantep Batı'dan Gaziantep Doğu gişesine kesintisiz otoyoldur ve iki tarifede de ara istasyon yoktur. Belirsizlik: OSM'de Gaziantep Batı gişesi ana hatta değil, kavşağın şehre inen kolunda; Gaziantep Kuzey kavşağının kolunda da hiçbir tarifede olmayan bir 'Gaziantep Kuzey Gişeleri' var. Ana hattan devam eden araçtan Batı ucunda nasıl ücret alındığı belgelerde yazmıyor; panel iki tablonun ücretini ayrı ayrı toplar."
+    },
+    {
+      "a": {
+        "otoyol": "gebze-orhangazi-izmir-bursa-izmir",
+        "i": 13,
+        "ad": "İzmir"
+      },
+      "b": {
+        "otoyol": "izmir-aydin",
+        "i": 0,
+        "ad": "Işıkkent"
+      },
+      "tek_yon": false,
+      "yol_km": 38.4,
+      "uzaklik_km": 26.1,
+      "ara_serbest": {
+        "ab": [],
+        "ba": []
+      },
+      "ucretlendirme": "ayri",
+      "not": "İzmir çevre yolu (ücretsiz): O-5'in İzmir ana hat gişesinden O-31'in Işıkkent ücret noktasına. Aralık 2026'da OSM yol ağıyla ölçüldü; aradaki 38 km'de gişe ya da serbest geçiş noktası yok."
+    },
+    {
+      "a": {
+        "otoyol": "izmir-cesme",
+        "i": 0,
+        "ad": "Seferihisar (Güzelbahçe)"
+      },
+      "b": {
+        "otoyol": "izmir-aydin",
+        "i": 0,
+        "ad": "Işıkkent"
+      },
+      "tek_yon": false,
+      "yol_km": 40.3,
+      "uzaklik_km": 32.3,
+      "ara_serbest": {
+        "ab": [],
+        "ba": []
+      },
+      "ucretlendirme": "ayri",
+      "not": "İzmir çevre yolu (ücretsiz): O-32'nin Seferihisar (Güzelbahçe) ücret noktasından O-31'in Işıkkent ücret noktasına. Aralık 2026'da OSM yol ağıyla ölçüldü; aradaki 40 km'de gişe ya da serbest geçiş noktası yok."
+    },
+    {
+      "a": {
+        "otoyol": "anadolu-camlica-akinci",
+        "i": 35,
+        "ad": "Akıncı"
+      },
+      "b": {
+        "otoyol": "ankara-nigde",
+        "i": 0,
+        "ad": "Ankara Alın"
+      },
+      "tek_yon": false,
+      "yol_km": 68.2,
+      "uzaklik_km": 55.6,
+      "ara_serbest": {
+        "ab": [],
+        "ba": []
+      },
+      "ucretlendirme": "ayri",
+      "not": "Ankara çevre yolu (O-20, ücretsiz): O-4'ün Akıncı gişesinden Ankara–Niğde Otoyolu'nun Ankara alın gişesine. Aralık 2026'da OSM yol ağıyla ölçüldü; aradaki 68 km'de gişe ya da serbest geçiş noktası yok."
     }
   ]
 }

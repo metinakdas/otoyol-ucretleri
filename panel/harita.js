@@ -481,7 +481,7 @@ window.RadarMap = (function () {
       const st = [];
       if (c.free_now) st.push(`<div class="pp-st free">Ücretsiz geçiş sürüyor · bitiş ${esc(h.dateTime(c.free_now.valid_to))}</div>`);
       if (c.upcoming) st.push(`<div class="pp-st change">${esc(h.date(c.upcoming.valid_from))} itibarıyla ${esc(h.money(c.upcoming.classes[cls]))}</div>`);
-      const canAdd = S.canAddExtra && S.canAddExtra(c.id);
+      const canAdd = S.canAddExtra && S.canAddExtra(c.id) && cur != null;   // bu sınıf geçemiyorsa eklenmez
       return `<div class="pp">
         <div class="pp-h"><span class="ic mk-bridge">${ICONS[p.kind] || ICONS.kopru}</span><span class="t"><b>${esc(p.name)}</b><span>${esc(p.sub || "")}</span></span></div>
         <div class="pp-rows">${rows.join("")}</div>${st.join("")}

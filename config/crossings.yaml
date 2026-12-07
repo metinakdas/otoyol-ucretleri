@@ -9,6 +9,9 @@
 # konum        : [enlem, boylam] haritadaki işaretin yeri. Değerler yaklaşıktır (geçişin orta noktası);
 #                gerekirse OpenStreetMap'ten bakıp düzeltin.
 # il           : İl adı ya da adları (bölge filtresi bundan çıkar).
+# gecemez_siniflar : Bu geçişi kullanamayan araç sınıfları, metin listesi (ör. ["3", "4", "5"]). Tarifede o
+#                sınıfa fiyat yazılı olsa da panel "geçemez" gösterir; fiyat verisi ve bildirimler değişmez.
+# kisit_notu   : Kısıtın kısa açıklaması ve istisnaları (panelde geçişin yanında gösterilir).
 
 crossings:
   - id: 15-temmuz-sehitler
@@ -21,6 +24,10 @@ crossings:
     tur: kopru
     konum: [41.0451, 29.0345]
     il: İstanbul
+    # Kısıt KGM tarifesinin notundan (UKOME kararı). Motosiklet (6. sınıf) için belge yasak yazmıyor;
+    # "KGM köprülerinde 6. sınıf ücret öder" diyor, bu yüzden geçebilir sayıldı.
+    gecemez_siniflar: ["2", "3", "4", "5"]
+    kisit_notu: "UKOME: yalnız 1. sınıf (servis, toplu taşıma, ambulans hariç); motosiklete tarifede 6. sınıf ücreti yazılı"
 
   - id: fatih-sultan-mehmet
     name: Fatih Sultan Mehmet Köprüsü
@@ -32,6 +39,10 @@ crossings:
     tur: kopru
     konum: [41.0911, 29.0611]
     il: İstanbul
+    # Kısıt KGM tarifesinin notundan (UKOME kararı). 2. sınıfta kamyon ve otobüs geçemez ama sınıf
+    # olarak açık kalır (kamyonet, panelvan, minibüs geçer).
+    gecemez_siniflar: ["3", "4", "5"]
+    kisit_notu: "UKOME: 2. sınıfta kamyon ve otobüs geçemez; servis, toplu taşıma, karavan ve izinli resmî araçlar hariç"
 
   - id: yavuz-sultan-selim
     name: Yavuz Sultan Selim Köprüsü
@@ -54,6 +65,9 @@ crossings:
     tur: tunel
     konum: [41.0008, 28.9995]
     il: İstanbul
+    # İşletmecinin tarifesinde yalnız otomobil, minibüs ve motosiklet var.
+    gecemez_siniflar: ["3", "4", "5"]
+    kisit_notu: "Yalnız otomobil, minibüs ve motosiklet"
 
   - id: osmangazi
     name: Osmangazi Köprüsü

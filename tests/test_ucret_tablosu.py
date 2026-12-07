@@ -7,12 +7,13 @@ PDF'i büyük olduğundan yapısı, pdfplumber'ın o PDF'ten çıkardığı ger�
 
 from __future__ import annotations
 
+import copy
 import json
 from datetime import datetime, timedelta
 
 import pytest
 
-from conftest import FIX
+from conftest import FIX, ROOT
 from radar import ucret_tablosu as ut
 from radar.pipeline import run_once
 from radar.store import Store
@@ -24,6 +25,7 @@ BASE = "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/Ot
 IZMIR = BASE + "7-Izmir-Aydin.pdf"
 KMO = BASE + "14-KMOAvrupaKinali-Odayeri.pdf"
 FSM = BASE + "1-15Temmuz-FSM.pdf"
+KAYIT_DOSYASI = ROOT / "config" / "giseler.yaml"
 
 
 # ------------------------------------------------------------------ Anadolu Otoyolu yapısı
@@ -133,6 +135,147 @@ def test_yone_gore_degisen_kare_tablo_gercek_pdf():
     assert t["gecerlilik"] == "2026-07-01T00:00:00+03:00"
     sgs = {(s["ad"], s["yon"]): s["ucret"] for s in t["serbest_gecis"]}
     assert len(sgs) == 15 and sgs[("21 (Terminal A)", "Kuzey - Güney")] == [19.5, 29.5, 34.5, 48, 60, 12]
+
+
+GEBZE = BASE + "12-Gebze-Orhangazi-Izmir.pdf"
+KOPRU = [1170, 1870, 2225, 2950, 3720, 820]
+
+
+def _gebze_izmir() -> tuple[dict, dict]:
+    tablolar = ut.parse_matrix_pdf((FIX / "ucret-12-Gebze-Orhangazi-Izmir-2026.pdf").read_bytes(), ref=T0)
+    gb, bi = ut.otoyol_kayitlari(tablolar, GEBZE, "12-Gebze-Orhangazi-Izmir")
+    return gb, bi
+
+
+def _kurallar(o: dict) -> dict[str, str]:
+    kayit = ut.gise_kaydi_oku(KAYIT_DOSYASI)
+    return {k: g["yalniz"] for k, g in kayit[o["id"]].items() if g.get("yalniz")}
+
+
+def test_gebze_izmir_gercek_pdf_iki_tablo():
+    gb, bi = _gebze_izmir()
+    assert gb["id"] == "gebze-orhangazi-izmir-gebze-bursa" and bi["id"] == "gebze-orhangazi-izmir-bursa-izmir"
+    assert [s["ad"] for s in gb["istasyonlar"]] == [
+        "Osmangazi Köprüsü (İzmir Yönü)", "Osmangazi Köprüsü (İstanbul Yönü)", "Altınova", "Kılıç", "Orhangazi",
+        "Gemlik", "Bursa Serbest Bölge", "Bursa Kuzey"]
+    assert len(bi["istasyonlar"]) == 14 and bi["istasyonlar"][-1]["ad"] == "İzmir"
+    assert gb["yonlu"] and bi["yonlu"] and gb["gecerlilik"] == "2026-07-01T00:00:00+03:00"
+    assert gb["azami"][0] == KOPRU                       # köşegen değişmez: köprü ücretinin kendisi
+
+
+def test_osmangazi_koprusu_guneye_girislerde_ucrete_eklenir():
+    """Güneye (İzmir Yönü'nden giriş) her ücret köprüyü içerir ve kuzey yönündeki ücrete eşittir."""
+    gb, _ = _gebze_izmir()
+    for k in range(2, len(gb["istasyonlar"])):
+        guney, kuzey = ut.ucret_hucresi(gb, 0, k), ut.ucret_hucresi(gb, k, 1)
+        assert guney is not None and guney == kuzey, gb["istasyonlar"][k]["ad"]
+    assert ut.ucret_hucresi(gb, 0, 2) == [1235, 1975, 2330, 3070, 3885, 885]   # Altınova: 1.170 + 65
+    assert ut.ucret_hucresi(gb, 0, 7) == [1540, 2500, 2950, 3925, 4930, 1115]  # Bursa Kuzey
+    assert any("köprü ücreti" in u for u in gb["uyarilar"])
+    assert not any("farklı" in u for u in gb["uyarilar"])
+
+
+def test_kopru_girisi_iki_kez_uygulansa_da_bir_kez_sayilir():
+    """İkinci çağrı (ya da KGM köprüyü tabloya kendisi eklerse) ücrete yeniden köprü eklemez."""
+    gb, _ = _gebze_izmir()
+    once = copy.deepcopy(gb["ucret"])
+    ut.kopru_girisi_uygula(gb)
+    assert gb["ucret"] == once
+    assert ut.ucret_hucresi(gb, 0, 2) == [1235, 1975, 2330, 3070, 3885, 885]
+    assert not any("eklenemedi" in u for u in gb["uyarilar"])
+
+
+def test_kopru_girisi_tutmayan_hucreye_dokunmaz():
+    """Güney + köprü kuzeye eşit değilse (tablo yapısı değişmiş) hücre değişmez, uyarı yazılır."""
+    gb, _ = _gebze_izmir()
+    ham = copy.deepcopy(gb)
+    for k in range(2, len(ham["istasyonlar"])):    # köprüyü geri çıkar: ham KGM hücreleri
+        f = ut.ucret_hucresi(ham, 0, k)
+        ut._hucre_yaz(ham, 0, k, [v - b for v, b in zip(f, KOPRU)])
+    kuzey = ut.ucret_hucresi(ham, 3, 1)
+    ut._hucre_yaz(ham, 3, 1, [v + 5 for v in kuzey])  # Kılıç → İstanbul Yönü bozulsun
+    ham["uyarilar"] = []
+    ut.kopru_girisi_uygula(ham)
+    assert ut.ucret_hucresi(ham, 0, 3) == [105, 165, 195, 260, 310, 105]   # Kılıç: dokunulmadı
+    assert ut.ucret_hucresi(ham, 0, 2) == [1235, 1975, 2330, 3070, 3885, 885]
+    assert any("eklenemedi" in u and "Kılıç" in u for u in ham["uyarilar"])
+
+
+def test_kural_surumu_degisince_tablo_yenilenir(cfg):
+    """SURUM artınca belgeler 24 saat beklenmeden bir sonraki turda yeniden okunur."""
+    simdi = T0
+    state = {ut.STATE_KEY: {"son_deneme": to_iso(simdi - timedelta(hours=2)), "imza": None,
+                            "belgeler": {"12": {"surum": ut.SURUM - 1, "otoyollar": ["gebze-orhangazi-izmir-gebze-bursa"]}}}}
+    state[ut.STATE_KEY]["imza"] = ut._imza(state, cfg)
+    existing = {"otoyollar": [{"id": "x"}]}
+    assert ut.needs_refresh(cfg, state, existing, simdi)
+    state[ut.STATE_KEY]["belgeler"]["12"]["surum"] = ut.SURUM
+    assert not ut.needs_refresh(cfg, state, existing, simdi)
+
+
+def test_kopru_girisi_baska_tabloya_dokunmaz():
+    _, bi = _gebze_izmir()
+    [t] = [t for t in ut.parse_matrix_pdf((FIX / "ucret-12-Gebze-Orhangazi-Izmir-2026.pdf").read_bytes(), ref=T0)
+           if t["istasyonlar"][0] == "Bursa Batı"]
+    assert bi["ucret"] == t["ucret"] and bi["ucret_geri"] == t["ucret_geri"]
+
+
+def test_yarim_kavsak_ceza_hucreleri_cikarilir():
+    """Gişe kaydındaki yön kısıtları U dönüşü / en uzak mesafe ceza hücrelerini boşaltır, gerçek ücretleri bırakır."""
+    gb, bi = _gebze_izmir()
+    for o in (gb, bi):
+        ut.yapilamaz_uygula(o, ut.yasak_ciftler(o, _kurallar(o)))
+    # Osmangazi: İzmir Yönü'nden girip İstanbul Yönü'nden çıkış (köprüde U dönüşü)
+    assert ut.ucret_hucresi(gb, 0, 1) is None
+    assert [(e["giris"], e["cikis"]) for e in gb["yapilamaz_hareketler"]] == [
+        ("Osmangazi Köprüsü (İzmir Yönü)", "Osmangazi Köprüsü (İstanbul Yönü)")]
+    assert ut.ucret_hucresi(gb, 0, 7) is not None and ut.ucret_hucresi(gb, 7, 1) is not None
+    # Karacabey - MKP 1 yalnız Bursa tarafıyla, 2 yalnız İzmir tarafıyla
+    ad = [s["ad"] for s in bi["istasyonlar"]]
+    mkp1, mkp2 = ad.index("Karacabey - Mustafakemalpaşa - 1"), ad.index("Karacabey - Mustafakemalpaşa - 2")
+    for t in range(len(ad)):
+        for g, c in ((mkp1, t), (t, mkp1)):
+            if t != mkp1:
+                assert (ut.ucret_hucresi(bi, g, c) is not None) == (t < mkp1), (ad[g], ad[c])
+        for g, c in ((mkp2, t), (t, mkp2)):
+            if t != mkp2:
+                assert (ut.ucret_hucresi(bi, g, c) is not None) == (t > mkp2), (ad[g], ad[c])
+    assert ut.ucret_hucresi(bi, 0, mkp1) == ut.ucret_hucresi(bi, mkp1, 0) is not None
+    assert ut.ucret_hucresi(bi, 0, len(ad) - 1) is not None          # Bursa Batı → İzmir dokunulmaz
+    # Çıkarılan her ücret bir ucun köşegeni (KGM'nin "en uzak mesafe" cezası); gerçek ücret silinmedi
+    for e in bi["yapilamaz_hareketler"]:
+        g, c = ad.index(e["giris"]), ad.index(e["cikis"])
+        assert e["ucret"] in (bi["azami"][g], bi["azami"][c]), e
+    assert len(bi["yapilamaz_hareketler"]) == 26
+
+
+def test_yon_kisitlari_tekrar_uygulanabilir_ve_geri_alinir():
+    _, bi = _gebze_izmir()
+    ilk = {k: json.loads(json.dumps(bi[k])) for k in ("ucret", "ucret_geri")}
+    kurallar = _kurallar(bi)
+    ut.yapilamaz_uygula(bi, ut.yasak_ciftler(bi, kurallar))
+    bir = json.dumps(bi, sort_keys=True)
+    ut.yapilamaz_uygula(bi, ut.yasak_ciftler(bi, kurallar))
+    assert json.dumps(bi, sort_keys=True) == bir
+    ut.yapilamaz_uygula(bi, set())                       # kural kaldırıldı: ücretler geri gelir
+    assert {k: bi[k] for k in ("ucret", "ucret_geri")} == ilk and bi["yapilamaz_hareketler"] == []
+
+
+def test_yasak_ciftler_onceki_sonraki():
+    o = {"istasyonlar": [{"ad": a} for a in ("A", "B", "C", "D")]}
+    assert ut.yasak_ciftler(o, {"b": "onceki"}) == {("B", "C"), ("C", "B"), ("B", "D"), ("D", "B")}
+    assert ut.yasak_ciftler(o, {"c": "sonraki"}) == {("C", "A"), ("A", "C"), ("C", "B"), ("B", "C")}
+    assert ut.yasak_ciftler(o, {"c": "her"}) == set()
+
+
+def test_yonsuz_tabloda_yon_kisiti_tek_hucre():
+    """Üçgen (yönsüz) tabloda iki yön aynı hücredir; kısıt onu bir kez çıkarır."""
+    [t] = ut.parse_matrix_pdf((FIX / "ucret-7-Izmir-Aydin-2026.pdf").read_bytes(), ref=T0)
+    [o] = ut.otoyol_kayitlari([t], IZMIR, "7-Izmir-Aydin")
+    ut.yapilamaz_uygula(o, ut.yasak_ciftler(o, {"torbali": "onceki"}))
+    assert len(o["yapilamaz_hareketler"]) == 3                       # Torbalı ↔ Belevi, Germencik, Aydın Batı
+    assert ut.ucret_hucresi(o, 2, 3) is None and ut.ucret_hucresi(o, 3, 2) is None
+    assert ut.ucret_hucresi(o, 0, 2) is not None
 
 
 def test_turkce_baslik_harfi():

@@ -56,7 +56,14 @@
       "iller": [
         "İstanbul"
       ],
-      "bolge": "marmara"
+      "bolge": "marmara",
+      "gecemez_siniflar": [
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "kisit_notu": "UKOME: yalnız 1. sınıf (servis, toplu taşıma, ambulans hariç); motosiklete tarifede 6. sınıf ücreti yazılı"
     },
     {
       "id": "fatih-sultan-mehmet",
@@ -99,7 +106,13 @@
       "iller": [
         "İstanbul"
       ],
-      "bolge": "marmara"
+      "bolge": "marmara",
+      "gecemez_siniflar": [
+        "3",
+        "4",
+        "5"
+      ],
+      "kisit_notu": "UKOME: 2. sınıfta kamyon ve otobüs geçemez; servis, toplu taşıma, karavan ve izinli resmî araçlar hariç"
     },
     {
       "id": "yavuz-sultan-selim",
@@ -142,7 +155,9 @@
       "iller": [
         "İstanbul"
       ],
-      "bolge": "marmara"
+      "bolge": "marmara",
+      "gecemez_siniflar": [],
+      "kisit_notu": null
     },
     {
       "id": "avrasya-tuneli",
@@ -192,7 +207,13 @@
       "iller": [
         "İstanbul"
       ],
-      "bolge": "marmara"
+      "bolge": "marmara",
+      "gecemez_siniflar": [
+        "3",
+        "4",
+        "5"
+      ],
+      "kisit_notu": "Yalnız otomobil, minibüs ve motosiklet"
     },
     {
       "id": "osmangazi",
@@ -234,7 +255,9 @@
         "Kocaeli",
         "Yalova"
       ],
-      "bolge": "marmara"
+      "bolge": "marmara",
+      "gecemez_siniflar": [],
+      "kisit_notu": null
     },
     {
       "id": "1915-canakkale",
@@ -275,7 +298,9 @@
       "iller": [
         "Çanakkale"
       ],
-      "bolge": "marmara"
+      "bolge": "marmara",
+      "gecemez_siniflar": [],
+      "kisit_notu": null
     }
   ],
   "upcoming": [],

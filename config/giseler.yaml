@@ -12,6 +12,11 @@
 #       il: Sakarya              # il adı; bölge buradan bulunur
 #       not: ...                 # isteğe bağlı açıklama
 #       serbest: true            # isteğe bağlı: istasyon bir serbest geçiş (SGS) noktasıdır
+#       yalniz: onceki           # isteğe bağlı: yarım kavşak gişesi; yalnızca tablodaki önceki (onceki) ya da
+#                                # sonraki (sonraki) istasyonlarla gidilip gelinir. Öbür yöndeki hücreler KGM'nin
+#                                # "U dönüşü / en uzak mesafe" ceza ücretidir: ücret tablosundan çıkarılır ve
+#                                # "yapilamaz_hareketler" listesinde saklanır (kural kalkarsa ücret geri gelir).
+#       yon: Bursa yönü          # isteğe bağlı: panelde gişe adının yanında gösterilen kısa yön ipucu
 #
 # Dosyanın sonunda iki bölüm daha var (ayrıntı başlıklarında):
 #   serbest_gecis: tarifelerin sabit ücretli serbest geçiş (SGS) satırlarının noktaları
@@ -74,7 +79,7 @@ anadolu-camlica-akinci:
   - ad: Liman
     konum: null
     il: Kocaeli
-    not: Konumu belirlenemedi (tarifede Muallimköy'e 0 km).
+    not: "Konumu belirlenemedi (tarifede Muallimköy'e 0 km). OSM'de (Aralık 2026) bu adla gişe yok; O-5'te Muallimköy'ün güneyindeki adsız serbest geçiş noktası tarifelerle eşleşmedi."
   - ad: Dil İskelesi
     konum: [40.78102, 29.52908]
     il: Kocaeli
@@ -82,6 +87,7 @@ anadolu-camlica-akinci:
   - ad: Batı Hereke
     konum: [40.77788, 29.59619]
     il: Kocaeli
+    not: "OSM'de 'Hereke Batı Gişeleri'. Tarifenin satır adı 'BATI HEREKE', sütun başlığı ise 'DOĞU HEREKE'; mesafeler batıdaki gişeyle tutarlı (OSM'deki 'Hereke Doğu Gişeleri' 40.78638, 29.62144'te, tarifede ayrı istasyon değil)."
   - ad: Körfez
     konum: [40.77044, 29.76915]
     il: Kocaeli
@@ -118,6 +124,8 @@ anadolu-camlica-akinci:
     konum: [40.73898, 30.63177]
     il: Sakarya
     serbest: true
+    yalniz: sonraki
+    yon: KMO bağlantısı, Hendek yönü
     not: "Serbest geçiş noktası (OSM ref 'TopAğaç (SGS)'): Kuzey Marmara'nın TEM Akyazı gişesinden O-4'e (Hendek yönü) inen bağlantıda. Önceki kayıt kavşak konumuydu."
   - ad: Hendek
     konum: [40.75884, 30.71797]
@@ -388,7 +396,7 @@ avrupa-mahmutbey-edirne:
   - ad: Küçükılıçlı
     konum: null
     il: İstanbul
-    not: Konumu belirlenemedi (tarifede Kınalı'ya 0 km).
+    not: "Konumu belirlenemedi (tarifede Kınalı'ya 0 km). OSM'de (Aralık 2026) Kınalı kavşağında yalnız iki 'Kınalı Gişeleri' var; ikisi de kayıtta (O-3 ve Kuzey Marmara Kınalı)."
   - ad: Çerkezköy
     konum: [41.19840, 28.08370]
     il: İstanbul
@@ -417,11 +425,15 @@ gebze-orhangazi-izmir-gebze-bursa:
   - ad: Osmangazi Köprüsü (İzmir Yönü)
     konum: [40.71643, 29.50047]
     il: Yalova
-    not: Köprünün Hersek yakasındaki gişeler; iki yön aynı yerde.
+    yalniz: sonraki
+    yon: güneye giriş
+    not: Köprünün Hersek yakasındaki gişeler; iki yön aynı yerde. Güneye giden araç köprü ücretini burada öder.
   - ad: Osmangazi Köprüsü (İstanbul Yönü)
     konum: [40.71643, 29.50047]
     il: Yalova
-    not: Köprünün Hersek yakasındaki gişeler; iki yön aynı yerde.
+    yalniz: sonraki
+    yon: kuzeye çıkış
+    not: Köprünün Hersek yakasındaki gişeler; iki yön aynı yerde. İzmir Yönü → İstanbul Yönü hücresi U dönüşü cezasıdır.
   - ad: Altınova
     konum: [40.69643, 29.47541]
     il: Yalova
@@ -453,11 +465,15 @@ gebze-orhangazi-izmir-bursa-izmir:
   - ad: Karacabey - Mustafakemalpaşa - 1
     konum: [40.19292, 28.35179]
     il: Bursa
-    not: İki gişe aynı kavşakta (Karacabey Köprülü Kavşağı); tek noktada gösterilir.
+    yalniz: onceki
+    yon: Bursa yönü
+    not: "İki gişe aynı kavşakta (Karacabey Köprülü Kavşağı); tek noktada gösterilir. 1 numara Bursa tarafının kollarıdır: tarifede yalnız Bursa Batı ve Teknosab ile gerçek ücret var; güneyle hücreler U dönüşü cezası (1.110 TL / en uzak mesafe)."
   - ad: Karacabey - Mustafakemalpaşa - 2
     konum: [40.19292, 28.35179]
     il: Bursa
-    not: İki gişe aynı kavşakta (Karacabey Köprülü Kavşağı); tek noktada gösterilir.
+    yalniz: sonraki
+    yon: İzmir yönü
+    not: "İki gişe aynı kavşakta (Karacabey Köprülü Kavşağı); tek noktada gösterilir. 2 numara İzmir tarafının kollarıdır: kuzeyle hücreler U dönüşü cezası."
   - ad: Susurluk
     konum: [39.96200, 28.16495]
     il: Balıkesir
@@ -501,7 +517,7 @@ yss-kuzey-cevre:
   - ad: Ağaçlı
     konum: null
     il: İstanbul
-    not: Konumu belirlenemedi.
+    not: "Konumu belirlenemedi. OSM'de (Aralık 2026) bu adla gişe yok; Işıklar–Odayeri arasında adı olmayan gişe de bulunamadı."
   - ad: Odayeri
     konum: [41.23794, 28.82095]
     il: İstanbul
@@ -723,11 +739,15 @@ aydin-denizli:
   - ad: Kumkısık-A
     konum: [37.86617, 29.00716]
     il: Denizli
-    not: Kumkısık A ve B aynı kavşakta; tek noktada gösterilir.
+    yalniz: onceki
+    yon: Aydın yönü
+    not: "Kumkısık A ve B aynı kavşakta; tek noktada gösterilir. A, Aydın tarafının kollarıdır; doğuyla hücreler PDF lejantında 'U dönüşü' renkli ceza hücreleridir."
   - ad: Kumkısık-B
     konum: [37.86617, 29.00716]
     il: Denizli
-    not: Kumkısık A ve B aynı kavşakta; tek noktada gösterilir.
+    yalniz: sonraki
+    yon: Pamukkale yönü
+    not: "Kumkısık A ve B aynı kavşakta; tek noktada gösterilir. B, Pamukkale–Kocabaş tarafının kollarıdır; batıyla hücreler U dönüşü cezası."
   - ad: Pamukkale
     konum: [37.85901, 29.14647]
     il: Denizli
@@ -890,8 +910,10 @@ serbest_gecis:
 # Kasım 2026'da bir kez denetlendi: iki noktanın kayıttaki konumları, OSM yol ağında aradaki otoyol
 # (motorway) bağlantısı ve yol üzerindeki bütün gişe/serbest geçiş noktaları. Aynı adlı ama farklı yerdeki
 # gişeler bağlanmadı (Avrupa ve KMO'nun Silivri/Çatalca gişeleri; TEM Akyazı – KMO Akyazı arası D-140
-# devlet yoludur). Doğrulanamayanlar eklenmedi (Gaziantep Batı – Gaziantep Doğu: OSM'de Gaziantep Batı
-# gişesi ana hatta değil, kolda görünüyor; şehir çevre yolları üzerinden geçişler).
+# devlet yoludur). Aralık 2026'da KMO ↔ O-5 (Mermerciler ↔ Osmangazi), Gaziantep geçişi, İzmir çevre yolu
+# (O-5 İzmir / O-32 Seferihisar ↔ O-31 Işıkkent) ve Ankara çevre yolu (Akıncı ↔ Ankara Alın) eklendi.
+# Eklenmeyenler: Menemen (O-33) ↔ çevre yolu (OSM yol ağında ölçüm alın gişesinin kuzeyinden dolaşıyor,
+# 65 km'nin üstünde) ve O-5 İzmir ↔ Seferihisar (iki çevre yolu bağlantısının toplamı, 80 km'nin üstünde).
 baglantilar:
   # --- İstanbul Anadolu yakası
   - a: {otoyol: yss-kuzey-cevre, ad: Kurnaköy}
@@ -939,17 +961,31 @@ baglantilar:
     ara_serbest:
       ab: [{otoyol: kmo-kurtkoy-akyazi, ad: D100 B, yon: Güney - Kuzey}, {otoyol: kmo-kurtkoy-akyazi, ad: Demirciler B, yon: Güney - Kuzey}, {otoyol: kmo-kurtkoy-akyazi, ad: Mermerciler B, yon: Güney - Kuzey}]
       ba: [{otoyol: kmo-kurtkoy-akyazi, ad: Mermerciler A, yon: Kuzey - Güney}, {otoyol: kmo-kurtkoy-akyazi, ad: Demirciler A, yon: Kuzey - Güney}, {otoyol: kmo-kurtkoy-akyazi, ad: D100 A, yon: Kuzey - Güney}]
-    not: Muallimköy kavşağı (O-4/O-5) ile KMO Mermerciler arasındaki bağlantı yolu (O-7); yolda üç serbest geçiş noktası. Muallimköy'den O-5'e de geçilir (aşağıdaki iki bağlantı); KMO'dan O-5'e giderken TEM'e girilmez.
+    not: Muallimköy kavşağı (O-4/O-5) ile KMO Mermerciler arasındaki bağlantı yolu (O-7); yolda üç serbest geçiş noktası. Muallimköy'den O-5'e de geçilir (aşağıdaki iki bağlantı); KMO'dan O-5'e giderken TEM'e girilmez (Mermerciler ↔ Osmangazi bağlantıları).
   - a: {otoyol: anadolu-camlica-akinci, ad: Muallimköy}
     b: {otoyol: gebze-orhangazi-izmir-gebze-bursa, ad: Osmangazi Köprüsü (İzmir Yönü)}
     yol_km: 9.3
     tek_yon: true
-    not: "Muallimköy kavşağından O-5 ile Osmangazi Köprüsü'nün Hersek gişelerine (güneye). Köprü ücreti bu tablodadır: 'İzmir Yönü' istasyonunun köşegen (azami) değeri. O-5'te kavşağın hemen güneyinde OSM'de adsız bir serbest geçiş noktası var; hiçbir tarifede karşılığı bulunamadı."
+    not: "Muallimköy kavşağından O-5 ile Osmangazi Köprüsü'nün Hersek gişelerine (güneye). Köprü ücreti bu tablodadır: PDF'te 'İzmir Yönü' istasyonunun köşegeni; üretici onu bu istasyondan girişli ücretlere ekler (radar/ucret_tablosu.py, KOPRU_GIRISI). O-5'te kavşağın hemen güneyinde OSM'de adsız bir serbest geçiş noktası var; hiçbir tarifede karşılığı bulunamadı."
   - a: {otoyol: gebze-orhangazi-izmir-gebze-bursa, ad: Osmangazi Köprüsü (İstanbul Yönü)}
     b: {otoyol: anadolu-camlica-akinci, ad: Muallimköy}
     yol_km: 9.3
     tek_yon: true
     not: "Osmangazi Köprüsü'nden kuzeye, O-5 ile Muallimköy kavşağına. Kuzeye giderken köprü ücreti 'İstanbul Yönü' çıkışının ücretine dahildir. O-5'teki adsız serbest geçiş noktası için yukarıdaki nota bakın."
+  - a: {otoyol: kmo-kurtkoy-akyazi, ad: Mermerciler}
+    b: {otoyol: gebze-orhangazi-izmir-gebze-bursa, ad: Osmangazi Köprüsü (İzmir Yönü)}
+    yol_km: 22.0
+    tek_yon: true
+    ara_serbest:
+      ab: [{otoyol: kmo-kurtkoy-akyazi, ad: Mermerciler A, yon: Kuzey - Güney}, {otoyol: kmo-kurtkoy-akyazi, ad: Demirciler A, yon: Kuzey - Güney}, {otoyol: kmo-kurtkoy-akyazi, ad: D100 A, yon: Kuzey - Güney}]
+    not: "KMO Mermerciler kavşağından bağlantı yolu (O-7) ve Muallimköy kavşağı üzerinden O-5 ile Osmangazi Köprüsü'ne (güneye); TEM'e girilmez. Aralık 2026'da OSM yol ağıyla (OSRM) ölçüldü: güzergâh sırasıyla Mermerciler (2,2 km), Demirciler (7,5 km) ve D100 (9,5 km) serbest geçiş noktalarından geçer; D100 noktası Muallimköy ayrımından önce, bağlantı yolundadır. TEM gişelerine (Gebze, Dilovası) en az 900 m uzak kalır. O-5'teki adsız serbest geçiş noktası (13,0 km) için yukarıdaki nota bakın."
+  - a: {otoyol: gebze-orhangazi-izmir-gebze-bursa, ad: Osmangazi Köprüsü (İstanbul Yönü)}
+    b: {otoyol: kmo-kurtkoy-akyazi, ad: Mermerciler}
+    yol_km: 22.0
+    tek_yon: true
+    ara_serbest:
+      ab: [{otoyol: kmo-kurtkoy-akyazi, ad: D100 B, yon: Güney - Kuzey}, {otoyol: kmo-kurtkoy-akyazi, ad: Demirciler B, yon: Güney - Kuzey}, {otoyol: kmo-kurtkoy-akyazi, ad: Mermerciler B, yon: Güney - Kuzey}]
+    not: "Osmangazi Köprüsü'nden kuzeye, O-5 ve Muallimköy kavşağından bağlantı yolu (O-7) ile KMO Mermerciler kavşağına; TEM'e girilmez. Köprü ücreti 'İstanbul Yönü' çıkışının ücretine dahildir. Uzunluk ters yöndeki ölçümle aynı alındı (OSRM bu yönde kavşak içinde dolaşan, ≈25 km'lik bir güzergâh veriyor); güzergâh sırasıyla adsız O-5 noktası, D100 ve Demirciler serbest geçiş noktalarından ve Mermerciler noktasından geçer."
   # --- Ara kesimi ücretsiz aynı otoyol
   - a: {otoyol: gebze-orhangazi-izmir-gebze-bursa, ad: Bursa Kuzey}
     b: {otoyol: gebze-orhangazi-izmir-bursa-izmir, ad: Bursa Batı}
@@ -971,3 +1007,19 @@ baglantilar:
     b: {otoyol: cesmeli-kizkalesi, ad: Çeşmeli}
     yol_km: 29.6
     not: O-51 Mersin geçişi; Mersin alın gişesinden Çeşmeli gişesine 30 km'de gişe yok.
+  - a: {otoyol: cukurova-adana-gaziantep, ad: Gaziantep Batı Alın}
+    b: {otoyol: cukurova-gaziantep-sanliurfa, ad: Gaziantep Doğu}
+    yol_km: 34.2
+    not: "O-52 Gaziantep geçişi (Aralık 2026'da OSM yol ağıyla ölçüldü). Ana hat Gaziantep Batı'dan Gaziantep Doğu gişesine kesintisiz otoyoldur ve iki tarifede de ara istasyon yoktur. Belirsizlik: OSM'de Gaziantep Batı gişesi ana hatta değil, kavşağın şehre inen kolunda; Gaziantep Kuzey kavşağının kolunda da hiçbir tarifede olmayan bir 'Gaziantep Kuzey Gişeleri' var. Ana hattan devam eden araçtan Batı ucunda nasıl ücret alındığı belgelerde yazmıyor; panel iki tablonun ücretini ayrı ayrı toplar."
+  - a: {otoyol: gebze-orhangazi-izmir-bursa-izmir, ad: İzmir}
+    b: {otoyol: izmir-aydin, ad: Işıkkent}
+    yol_km: 38.4
+    not: "İzmir çevre yolu (ücretsiz): O-5'in İzmir ana hat gişesinden O-31'in Işıkkent ücret noktasına. Aralık 2026'da OSM yol ağıyla ölçüldü; aradaki 38 km'de gişe ya da serbest geçiş noktası yok."
+  - a: {otoyol: izmir-cesme, ad: Seferihisar (Güzelbahçe)}
+    b: {otoyol: izmir-aydin, ad: Işıkkent}
+    yol_km: 40.3
+    not: "İzmir çevre yolu (ücretsiz): O-32'nin Seferihisar (Güzelbahçe) ücret noktasından O-31'in Işıkkent ücret noktasına. Aralık 2026'da OSM yol ağıyla ölçüldü; aradaki 40 km'de gişe ya da serbest geçiş noktası yok."
+  - a: {otoyol: anadolu-camlica-akinci, ad: Akıncı}
+    b: {otoyol: ankara-nigde, ad: Ankara Alın}
+    yol_km: 68.2
+    not: "Ankara çevre yolu (O-20, ücretsiz): O-4'ün Akıncı gişesinden Ankara–Niğde Otoyolu'nun Ankara alın gişesine. Aralık 2026'da OSM yol ağıyla ölçüldü; aradaki 68 km'de gişe ya da serbest geçiş noktası yok."

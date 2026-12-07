@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCE_TYPES = {"tarife_listesi", "liste", "rss", "sayfa", "avrasya_ucret"}
 TIERS = {"resmi", "haber"}
 CROSSING_KINDS = {"kopru", "tunel", "otoyol"}
+CLASS_IDS = {"1", "2", "3", "4", "5", "6"}
 
 
 class ConfigError(Exception):
@@ -44,6 +45,9 @@ class CrossingCfg:
     kind: str = "kopru"
     location: tuple[float, float] | None = None
     provinces: list[int] = field(default_factory=list)  # plaka kodları
+    # Bu geçişi kullanamayan araç sınıfları ("1".."6"); tarifede fiyatları yazılı olsa da panel "geçemez" gösterir.
+    no_pass_classes: list[str] = field(default_factory=list)
+    restriction_note: str | None = None
 
 
 @dataclass
@@ -185,6 +189,15 @@ def _crossing(c: dict) -> CrossingCfg:
         if plaka is None:
             raise ConfigError(f"{cid}: bilinmeyen il '{name}'")
         provinces.append(plaka)
+    raw_no = c.get("gecemez_siniflar") or []
+    if not isinstance(raw_no, list):
+        raise ConfigError(f"{cid}: gecemez_siniflar sınıf listesi olmalı (ör. [\"3\", \"4\"])")
+    no_pass = [str(k).strip() for k in raw_no]
+    if any(k not in CLASS_IDS for k in no_pass) or len(set(no_pass)) != len(no_pass):
+        raise ConfigError(f"{cid}: gecemez_siniflar yalnız 1-6 arası sınıflardan oluşmalı, tekrarsız")
+    note = c.get("kisit_notu")
+    if note is not None and (not isinstance(note, str) or not note.strip()):
+        raise ConfigError(f"{cid}: kisit_notu kısa bir metin olmalı")
     return CrossingCfg(
         id=cid,
         name=str(c["name"]),
@@ -196,6 +209,8 @@ def _crossing(c: dict) -> CrossingCfg:
         kind=kind,
         location=location,
         provinces=provinces,
+        no_pass_classes=sorted(no_pass),
+        restriction_note=note.strip() if note else None,
     )
 
 

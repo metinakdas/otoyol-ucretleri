@@ -1,0 +1,133 @@
+"use strict";
+/*
+ * panel/hesap.js rota ve ücret hesabının regresyon testi (Node ile çalışır; tests/test_hesap_js.py çağırır).
+ * Gerçek data/ucret-tablosu.json ile çalışır; fiyatlar değiştikçe bozulmasın diye sabit tutar değil,
+ * tarifeden bağımsız kurallar sınanır. Kullanım: node tests/hesap_test.js [depo kökü]
+ */
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+
+const repo = process.argv[2] || path.join(__dirname, "..");
+const src = fs.readFileSync(path.join(repo, "panel/hesap.js"), "utf8");
+const ctx = { window: { matchMedia: () => ({ matches: false }) }, document: { querySelector: () => null }, Intl, Math, Number, String, Array, Object, Map, Set, JSON };
+vm.createContext(ctx);
+vm.runInContext(src, ctx, { filename: "hesap.js" });
+const T = ctx.window.RadarHesap._test;
+const table = JSON.parse(fs.readFileSync(path.join(repo, "data/ucret-tablosu.json"), "utf8"));
+let crossings = [];
+try { crossings = JSON.parse(fs.readFileSync(path.join(repo, "data/panel.json"), "utf8")).crossings || []; } catch (e) { /* örnek veri yok */ }
+T.load(table, crossings);
+
+const CLS = ["1", "2", "3", "4", "5", "6"];
+const fails = [];
+let checks = 0;
+const ok = (cond, msg) => { checks++; if (!cond) fails.push(msg); };
+const st = (road, ad) => T.stations().find((s) => s.road.id === road && s.nameKey === T.fold(ad));
+const fmt = (p) => p.legs.map((l) => (l.link ? "~" : l.sgs ? "s:" + l.ad : `${l.a.ad}>${l.b.ad}`)).join(" ");
+const best = (a, b, cls) => { const r = T.routes(a, b, cls); return r.length ? r[0] : null; };
+
+// 1. Osmangazi: güneye giderken köprü ücreti de alınır. Aynı gişe çifti için güney (İzmir Yönü → k) ile
+//    kuzey (k → İstanbul Yönü) ücreti KGM tarifesinde eşittir (köprü + aynı mesafe).
+const GB = table.otoyollar.find((o) => o.id === "gebze-orhangazi-izmir-gebze-bursa");
+if (GB) {
+  const south = T.stations().find((s) => s.road.id === GB.id && s.i === 0);
+  const north = T.stations().find((s) => s.road.id === GB.id && s.i === 1);
+  T.stations().filter((s) => s.road.id === GB.id && s.i >= 2).forEach((k) => CLS.forEach((c) => {
+    const go = best(south, k, c), back = best(k, north, c);
+    ok(go && back && T.planFare(go, c) === T.planFare(back, c),
+      `Osmangazi ${c}. sınıf: ${south.ad} → ${k.ad} = ${go && T.planFare(go, c)}, ${k.ad} → ${north.ad} = ${back && T.planFare(back, c)}`);
+  }));
+  // İzmir Yönü → İstanbul Yönü (U dönüşü) gerçek bir yolculuk değildir.
+  ok(!T.routes(south, north, "1").length, `${south.ad} → ${north.ad} rota olarak sunulmamalı`);
+}
+
+// 2. Bildirilen hata: Kurnaköy → Akhisar köprü ücretini içerir; en ucuz seçenek iki yönde aynı tutardır.
+//    (Doğrudan rota Kuzey Marmara – Mermerciler bağlantısından geçebilir; oradaki serbest geçiş ücretleri KGM
+//    tarifesinde yöne göre farklıdır, ör. D100 A 16,5 / D100 B 12 TL. Bu yüzden en ucuz rotalar karşılaştırılır.)
+const cheapest = (a, b, cls) => T.routes(a, b, cls).reduce((m, p) => (!m || T.planFare(p, cls) < T.planFare(m, cls) ? p : m), null);
+const kur = st("yss-kuzey-cevre", "Kurnaköy"), akh = st("gebze-orhangazi-izmir-bursa-izmir", "Akhisar");
+if (kur && akh) CLS.forEach((c) => {
+  const go = cheapest(kur, akh, c), back = cheapest(akh, kur, c);
+  ok(go && back && T.planFare(go, c) === T.planFare(back, c),
+    `Kurnaköy ↔ Akhisar ${c}. sınıf: gidiş ${go && T.planFare(go, c)}, dönüş ${back && T.planFare(back, c)}`);
+});
+
+// 3. Bağlantı ucundaki bir gişeden yola çıkılabilir (ilk adım bağlantı).
+const linkStart = [
+  ["gebze-orhangazi-izmir-gebze-bursa", "Bursa Kuzey", "gebze-orhangazi-izmir-bursa-izmir", "Akhisar", 1],
+  ["izmir-aydin", "Aydın Batı", "aydin-denizli", "Nazilli", 1],
+  ["gebze-orhangazi-izmir-bursa-izmir", "Bursa Batı", "gebze-orhangazi-izmir-gebze-bursa", "Gemlik", 1],
+];
+linkStart.forEach(([r1, n1, r2, n2, trips]) => {
+  const a = st(r1, n1), b = st(r2, n2);
+  if (!a || !b) return;
+  const p = best(a, b, "1");
+  ok(p && p.trips.length === trips, `${n1} → ${n2}: ${p ? trips + " kalem beklenirdi, rota: " + fmt(p) : "rota yok"}`);
+});
+
+// 4. Kuzey Marmara'dan O-5'e TEM'e girmeden geçilir (Mermerciler bağlantısı).
+const mer = st("kmo-kurtkoy-akyazi", "Mermerciler"), bk = st("gebze-orhangazi-izmir-gebze-bursa", "Bursa Kuzey");
+if (mer && bk && table.baglantilar.some((l) => l.a.otoyol === "kmo-kurtkoy-akyazi" && l.b.otoyol === "gebze-orhangazi-izmir-gebze-bursa")) {
+  const p = best(mer, bk, "1");
+  ok(p && p.trips.length === 1, `Mermerciler → Bursa Kuzey tek kalem olmalı: ${p ? fmt(p) : "rota yok"}`);
+}
+
+// 5. Bütün çiftler: bir tarifeye ikinci kez girilmez; "en ucuz" seçeneği o sınıf için gerçekten daha ucuzdur;
+//    kalemlerin hepsi ücretliyse toplam vardır.
+let pairs = 0, multi = 0;
+const S_ = T.stations();
+S_.forEach((a) => S_.forEach((b) => {
+  if (a.key === b.key) return;
+  CLS.forEach((c) => {
+    const rs = T.routes(a, b, c);
+    if (!rs.length) return;
+    if (c === "1") pairs++;
+    rs.forEach((p) => {
+      const roads = p.trips.map((l) => l.a.road.id);
+      if (new Set(roads).size !== roads.length) fails.push(`${a.ad} → ${b.ad}: aynı tarifeye yeniden giriş: ${fmt(p)}`);
+      const parts = p.legs.filter((l) => !l.link).map((l) => (l.f ? l.f[Number(c) - 1] : null));
+      if (parts.every((x) => typeof x === "number") && T.planFare(p, c) == null) fails.push(`${a.ad} → ${b.ad} ${c}: toplam eksik`);
+    });
+    if (rs.length > 1) {
+      multi++;
+      if (!(T.planFare(rs[1], c) < T.planFare(rs[0], c))) fails.push(`${a.ad} → ${b.ad} ${c}. sınıf: "en ucuz" ${T.planFare(rs[1], c)} ≥ doğrudan ${T.planFare(rs[0], c)}`);
+    }
+  });
+}));
+checks += pairs;
+ok(pairs > 1000, `beklenenden az rota: ${pairs}`);
+
+// 6. Köprü/tünel uyarıları: İstanbul'daki bir geçiş Ankara rotasının uzağında sayılır.
+const avr = T.extras().find((c) => c.id === "avrasya-tuneli");
+const ank = st("ankara-nigde", "Ankara Alın"), aci = T.stations().find((s) => s.road.id === "ankara-nigde" && s.i === 3);
+if (avr && ank && aci) ok(T.offRoute(avr, best(ank, aci, "1")), "Avrasya Tüneli Ankara rotasında uzak sayılmalı");
+
+// 7. Yarım kavşak gişeleri ters rolde kullanılamaz: yalnız çıkış olan gişeden yola çıkılmaz, yalnız giriş olan
+//    gişede yolculuk bitmez (Osmangazi: aksi hâlde bağlantı üzerinden köprü ücreti atlanıyordu).
+S_.forEach((s) => {
+  if (s.canEnter === false) ok(S_.every((b) => b.key === s.key || !T.routes(s, b, "1").length), `${s.ad} (yalnız çıkış) başlangıç olmamalı`);
+  if (s.canExit === false) ok(S_.every((a) => a.key === s.key || !T.routes(a, s, "1").length), `${s.ad} (yalnız giriş) varış olmamalı`);
+});
+// 8. Fiziken yapılamayan hareketler (yapilamaz_hareketler: U dönüşü / en uzak mesafe cezası) rota kalemi olamaz.
+table.otoyollar.forEach((o) => (o.yapilamaz_hareketler || []).forEach((h) => {
+  const a = st(o.id, h.giris), b = st(o.id, h.cikis);
+  if (a && b) ok(!T.routes(a, b, "1").some((p) => p.trips.length === 1), `${o.id}: ${h.giris} → ${h.cikis} yapılamaz hareket rota olarak sunuluyor`);
+}));
+
+// 9. Çeşme yolundan O-5'e iki ücretsiz bağlantı art arda kullanılabilir (İzmir çevre yolu).
+const ces = st("izmir-cesme", "Çeşme");
+if (ces && akh) ok(T.routes(ces, akh, "1").length > 0, "Çeşme → Akhisar rotası bulunmalı");
+
+if (GB) {
+  const izmirYonu = T.stations().find((s) => s.road.id === GB.id && s.i === 0);
+  const istYonu = T.stations().find((s) => s.road.id === GB.id && s.i === 1);
+  ok(izmirYonu.canExit === false && istYonu.canEnter === false, "Osmangazi gişeleri yarım kavşak olarak tanınmalı");
+}
+
+if (fails.length) {
+  console.error(`${fails.length} hata (${checks} denetim):`);
+  fails.slice(0, 40).forEach((f) => console.error(" - " + f));
+  process.exit(1);
+}
+console.log(`tamam: ${checks} denetim, ${pairs} rotalı çift, ${multi} iki seçenekli durum`);

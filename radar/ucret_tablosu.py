@@ -50,6 +50,9 @@ from .timeutil import hours_since, to_iso
 log = logging.getLogger(__name__)
 
 SCHEMA = 1
+# Ayrıştırma kuralları (ör. köprü girişi, aşağıda) değişince artırılır: PDF'in özeti aynı olsa da belge
+# yeniden okunur, önceki kurallarla üretilmiş veri olduğu gibi kalmaz.
+SURUM = 2
 STATE_KEY = "_ucret_tablosu"
 DOSYA = "ucret-tablosu.json"
 KAYNAK = "KGM geçiş ücreti tarifeleri"
@@ -667,7 +670,8 @@ _AYRILMIS = {SERBEST_BOLUMU, BAGLANTI_BOLUMU}
 # Bu tabloyla hesaplanan yolculuğa köprü ücreti ayrıca eklenmemeli; yoksa köprü iki kez sayılır.
 #   yss-kuzey-cevre   : 13 numaralı PDF'in notu: "Köprü Geçiş Ücreti İçermektedir."
 #   gebze-…-bursa     : tablonun ilk iki istasyonu Osmangazi Köprüsü'dür (kuzeye giderken köprüye kadar ücret
-#                       köprüyü içerir; güneye giderken köprü ücreti "İzmir Yönü" istasyonunun köşegenidir)
+#                       köprüyü içerir; güneye giderken köprü ücreti PDF'te "İzmir Yönü" istasyonunun köşegenidir,
+#                       KOPRU_GIRISI ile o istasyondan girişli ücretlere eklenir)
 #   malkara-canakkale : belgenin adı "(1915 Çanakkale Köprüsü dahil)"; G-5 istasyonu köprüdür
 DAHIL_GECISLER = {
     "yss-kuzey-cevre": ["yavuz-sultan-selim"],
@@ -675,10 +679,136 @@ DAHIL_GECISLER = {
     "malkara-canakkale": ["1915-canakkale"],
 }
 
+# Köprü ücretinin giriş gişesinde ayrıca alındığı tablolar: otoyol kimliği → (giriş istasyonu, köprünün öbür
+# yöndeki istasyonu). Osmangazi Köprüsü'nde güneye giden araç köprü ücretini Hersek'teki "İzmir Yönü" gişesinde
+# öder (PDF'te o istasyonun köşegeni: 1.170 TL), çıkışta yalnızca mesafe ücreti alınır (Altınova 65 TL…).
+# Kuzeye giderken ise "İstanbul Yönü" çıkışının ücreti köprüyü içerir (Altınova → İstanbul Yönü 1.235 TL =
+# 1.170 + 65). Tablodaki "her çift köprüyü içerir" kuralının (DAHIL_GECISLER) iki yönde de doğru olması için
+# köşegen, giriş istasyonundan çıkılan bütün ücretlere sınıf sınıf eklenir. Köprünün öbür yöndeki istasyonuna
+# giden hücre (U dönüşü) değiştirilmez; o hücre gişe kaydındaki yön kısıtıyla zaten kaldırılır.
+KOPRU_GIRISI = {
+    "gebze-orhangazi-izmir-gebze-bursa": ("Osmangazi Köprüsü (İzmir Yönü)", "Osmangazi Köprüsü (İstanbul Yönü)"),
+}
+
 
 def _ad_anahtari(name: str | None) -> str:
     """Kayıt eşleşmesi için ad: büyük/küçük harf, Türkçe harf, boşluk ve noktalama farkı önemsiz."""
     return re.sub(r"[^a-z0-9]+", "", fold(name))
+
+
+def _hucre_yeri(o: dict, giris: int, cikis: int) -> tuple[str, int, int]:
+    """Giriş → çıkış ücretinin tablodaki yeri: (matris, satır, sütun). Yönsüz tabloda iki yön aynı hücredir."""
+    if giris < cikis:
+        return "ucret", cikis, giris
+    return ("ucret_geri" if o.get("yonlu") and o.get("ucret_geri") else "ucret"), giris, cikis
+
+
+def ucret_hucresi(o: dict, giris: int, cikis: int) -> list | None:
+    """Giriş istasyonundan girip çıkış istasyonundan çıkmanın ücreti (sınıf listesi) ya da None."""
+    if giris == cikis:
+        return None
+    m, i, j = _hucre_yeri(o, giris, cikis)
+    return (o.get(m) or [])[i][j]
+
+
+def _hucre_yaz(o: dict, giris: int, cikis: int, deger) -> None:
+    m, i, j = _hucre_yeri(o, giris, cikis)
+    o[m][i][j] = deger
+
+
+def kopru_girisi_uygula(o: dict) -> None:
+    """KOPRU_GIRISI'ndeki tabloda köprü ücretini (giriş istasyonunun köşegeni) girişli ücretlere ekler.
+
+    Ekleme yalnızca güney + köprü = kuzey (çıkış → köprünün öbür istasyonu) olan hücrelere yapılır; güney zaten
+    kuzeye eşitse (KGM köprüyü kendisi eklemişse ya da işlev ikinci kez çalıştıysa) hücreye dokunulmaz, ikisi de
+    tutmuyorsa hücre olduğu gibi kalır ve uyarı yazılır (KGM tablosunun yapısı değişmiş olabilir). Böylece köprü
+    ücreti hiçbir hücrede iki kez sayılmaz.
+    """
+    spec = KOPRU_GIRISI.get(o.get("id"))
+    if not spec:
+        return
+    adlar = [_ad_anahtari(s["ad"]) for s in o["istasyonlar"]]
+    try:
+        g, karsi = adlar.index(_ad_anahtari(spec[0])), adlar.index(_ad_anahtari(spec[1]))
+    except ValueError:
+        o.setdefault("uyarilar", []).append(f"{spec[0]}: köprü girişi istasyonu tabloda bulunamadı; köprü ücreti eklenmedi")
+        return
+    kopru = o["azami"][g] if g < len(o.get("azami") or []) else None
+    if not kopru or any(v is None for v in kopru):
+        o.setdefault("uyarilar", []).append(f"{spec[0]}: köprü ücreti (köşegen) okunamadı; girişli ücretlere eklenmedi")
+        return
+    tutarsiz, eklendi = [], 0
+    for c in range(len(adlar)):
+        if c in (g, karsi):
+            continue
+        f = ucret_hucresi(o, g, c)
+        if f is None:
+            continue
+        kuzey = ucret_hucresi(o, c, karsi)
+        if kuzey is not None and f == kuzey:
+            continue   # köprü zaten içinde
+        yeni = [None if v is None else _sayi(v + k) for v, k in zip(f, kopru)]
+        if kuzey is not None and kuzey != yeni:
+            tutarsiz.append(o["istasyonlar"][c]["ad"])
+            continue
+        _hucre_yaz(o, g, c, yeni)
+        eklendi += 1
+    if eklendi:
+        o.setdefault("uyarilar", []).append(
+            f"{o['istasyonlar'][g]['ad']}: köprü ücreti (köşegen {kopru[0]} TL, 1. sınıf) bu istasyondan girişli "
+            "ücretlere eklendi; her ücret köprüyü içerir")
+    if tutarsiz:
+        o.setdefault("uyarilar", []).append(
+            "Köprü ücreti eklenemedi; güney ve kuzey yönü ücretleri tutmuyor: " + ", ".join(tutarsiz))
+
+
+# Yön kısıtı: gişe kaydında bir istasyonun "yalniz" alanı. Yarım kavşak gişeleri (ör. Karacabey –
+# Mustafakemalpaşa 1/2, Kumkısık A/B, Topağaç) yalnızca tablodaki önceki ya da sonraki istasyonlarla
+# kullanılabilir; öbür yöndeki hücreler KGM'nin "U dönüşü / en uzak mesafe" ceza ücretidir, gerçek yolculuk
+# değildir. Bu hücreler ücret matrisinden çıkarılır (None) ve "yapilamaz_hareketler" listesinde saklanır.
+YALNIZ = {"onceki", "sonraki"}
+
+
+def yasak_ciftler(o: dict, kurallar: dict[str, str]) -> set[tuple[str, str]]:
+    """Yön kısıtlarından (ad anahtarı → "onceki" | "sonraki") yapılamaz (giriş adı, çıkış adı) çiftleri."""
+    adlar = [s["ad"] for s in o["istasyonlar"]]
+    out: set[tuple[str, str]] = set()
+    for s, ad in enumerate(adlar):
+        kural = kurallar.get(_ad_anahtari(ad))
+        if kural not in YALNIZ:
+            continue
+        for t, ad2 in enumerate(adlar):
+            if t != s and ((kural == "onceki" and t > s) or (kural == "sonraki" and t < s)):
+                out |= {(ad, ad2), (ad2, ad)}
+    return out
+
+
+def yapilamaz_uygula(o: dict, ciftler: set[tuple[str, str]]) -> None:
+    """Yapılamaz hareketlerin hücrelerini boşaltır; değerleri "yapilamaz_hareketler"de saklar.
+
+    Önce önceki turda çıkarılmış hücreler geri konur (kural kaldırıldıysa ücret geri gelir), sonra güncel
+    kurallar uygulanır; iki kez çağrılması sonucu değiştirmez.
+    """
+    adlar = [_ad_anahtari(s["ad"]) for s in o["istasyonlar"]]
+    idx = {a: k for k, a in enumerate(adlar)}
+    for e in o.pop("yapilamaz_hareketler", None) or []:
+        g, c = idx.get(_ad_anahtari(e.get("giris"))), idx.get(_ad_anahtari(e.get("cikis")))
+        if g is not None and c is not None and g != c and ucret_hucresi(o, g, c) is None:
+            _hucre_yaz(o, g, c, e.get("ucret"))
+    cikan, gorulen = [], set()
+    for g, c in sorted((idx[_ad_anahtari(a)], idx[_ad_anahtari(b)]) for a, b in ciftler
+                       if _ad_anahtari(a) in idx and _ad_anahtari(b) in idx):
+        if g == c:
+            continue
+        yer = _hucre_yeri(o, g, c)
+        if yer in gorulen:
+            continue
+        gorulen.add(yer)
+        f = ucret_hucresi(o, g, c)
+        if f is not None:
+            cikan.append({"giris": o["istasyonlar"][g]["ad"], "cikis": o["istasyonlar"][c]["ad"], "ucret": f})
+            _hucre_yaz(o, g, c, None)
+    o["yapilamaz_hareketler"] = cikan
 
 
 def _kayit_yaml(path) -> dict | None:
@@ -729,7 +859,11 @@ def _ogeler(oid, items, ne: str) -> list[tuple[str, dict]]:
 
 
 def gise_kaydi_oku(path) -> dict[str, dict[str, dict]]:
-    """config/giseler.yaml → {otoyol kimliği: {ad anahtarı: {ad, lat, lon, il, bolge, serbest}}}.
+    """config/giseler.yaml → {otoyol kimliği: {ad anahtarı: {ad, lat, lon, il, bolge, serbest, yalniz, yon}}}.
+
+    İsteğe bağlı alanlar: "yalniz" ("onceki" | "sonraki": yarım kavşak gişesi yalnızca tablodaki önceki ya da
+    sonraki istasyonlarla kullanılır, öbür yöndeki ceza hücreleri kaldırılır) ve "yon" (panelde gösterilen kısa
+    yön ipucu, ör. "Bursa yönü"; üretilen istasyon kaydına "yon" olarak yazılır).
 
     "serbest_gecis" ve "baglantilar" bölümleri burada okunmaz (serbest_kaydi_oku, baglanti_kaydi_oku).
     Biçim hatası GiseKaydiHatasi verir; dosya yoksa boş kayıt döner (tüm gişeler "kayıtsız" sayılır).
@@ -749,7 +883,14 @@ def gise_kaydi_oku(path) -> dict[str, dict[str, dict]]:
                 raise GiseKaydiHatasi(f"giseler.yaml: {yer} iki kez yazılmış")
             if not isinstance(item.get("serbest", False), bool):
                 raise GiseKaydiHatasi(f"giseler.yaml: {yer}: serbest true ya da false olmalı")
-            gises[key] = {"ad": ad, **_nokta(item, yer), "serbest": bool(item.get("serbest"))}
+            yalniz = item.get("yalniz")
+            if yalniz is not None and yalniz not in YALNIZ:
+                raise GiseKaydiHatasi(f"giseler.yaml: {yer}: yalniz 'onceki' ya da 'sonraki' olmalı")
+            yon = item.get("yon")
+            if yon is not None and (not isinstance(yon, str) or not yon.strip()):
+                raise GiseKaydiHatasi(f"giseler.yaml: {yer}: yon kısa bir metin olmalı")
+            gises[key] = {"ad": ad, **_nokta(item, yer), "serbest": bool(item.get("serbest")),
+                          "yalniz": yalniz, "yon": clean_spaces(yon) if yon else None}
         out[str(oid)] = gises
     return out
 
@@ -854,8 +995,11 @@ def konumlari_uygula(otoyollar: list[dict], kayit: dict[str, dict[str, dict]],
             lat, lon = (g["lat"], g["lon"]) if g else (None, None)
             s.update(lat=_yuvarla(lat), lon=_yuvarla(lon), il=g["il"] if g else None, bolge=g["bolge"] if g else None)
             s.pop("serbest", None)
+            s.pop("yon", None)
             if g and g.get("serbest"):
                 s["serbest"] = True
+            if g and g.get("yon"):
+                s["yon"] = g["yon"]
             if g is None:
                 kayitsiz.append({"otoyol": o["id"], "otoyol_adi": o.get("ad") or o["id"], "ad": s["ad"]})
         if serbest is None:
@@ -941,9 +1085,19 @@ def kayitlari_yansit(data: dict, cfg: Config, existing: dict | None = None) -> t
     except GiseKaydiHatasi as exc:
         kayit, serbest = _kayit_tablodan(existing)
         kayitsiz = konumlari_uygula(data["otoyollar"], kayit, serbest)
+        # Yön kısıtları da önceki tablodaki gibi kalır
+        onceki = {o["id"]: o for o in (existing or {}).get("otoyollar") or []}
+        for o in data["otoyollar"]:
+            eski = onceki.get(o["id"]) or {}
+            yapilamaz_uygula(o, {(e["giris"], e["cikis"]) for e in eski.get("yapilamaz_hareketler") or []}
+                             | {(e["cikis"], e["giris"]) for e in eski.get("yapilamaz_hareketler") or []
+                                if not o.get("yonlu")})
         data["baglantilar"] = list((existing or {}).get("baglantilar") or [])
         return kayitsiz, [], str(exc)
     kayitsiz = konumlari_uygula(data["otoyollar"], kayit, serbest)
+    for o in data["otoyollar"]:
+        kurallar = {k: g["yalniz"] for k, g in (kayit.get(o["id"]) or {}).items() if g.get("yalniz")}
+        yapilamaz_uygula(o, yasak_ciftler(o, kurallar))
     data["baglantilar"], eksik = baglantilari_coz(data["otoyollar"], baglantilar)
     return kayitsiz, eksik, None
 
@@ -997,8 +1151,9 @@ def otoyol_kayitlari(tablolar: list[dict], url: str, link_text: str) -> list[dic
             "azami": t["azami"],
             "serbest_gecis": t.get("serbest_gecis") or [],
             "notlar": t.get("notlar") or [],
-            "uyarilar": t.get("uyarilar") or [],
+            "uyarilar": list(t.get("uyarilar") or []),
         })
+        kopru_girisi_uygula(out[-1])
     return out
 
 
@@ -1019,6 +1174,10 @@ def needs_refresh(cfg: Config, state: dict, existing: dict | None, now: datetime
     if not existing or not existing.get("otoyollar"):
         return hours_since(st.get("son_deneme"), now) >= TEKRAR_DENEME_SAAT
     if st.get("imza") != _imza(state, cfg) and hours_since(st.get("son_deneme"), now) >= 1:
+        return True
+    # Üreteç kuralları değiştiyse (SURUM) belgeler bir sonraki turda yeniden okunur, 24 saat beklenmez.
+    belgeler = st.get("belgeler") or {}
+    if any(b.get("surum") != SURUM for b in belgeler.values() if b.get("otoyollar")) and hours_since(st.get("son_deneme"), now) >= 1:
         return True
     return hours_since(st.get("son_deneme"), now) >= YENILEME_SAAT
 
@@ -1071,9 +1230,10 @@ def refresh(cfg: Config, store: Store, state: dict, now: datetime, *, force: boo
                 belgeler[key] = entry
                 kept = [old_by_id[i] for i in prev.get("otoyollar") or [] if i in old_by_id]
                 try:
-                    same_url = prev.get("url") == link.url
-                    r = fetcher.get(link.url, etag=prev.get("etag") if same_url and kept else None,
-                                    last_modified=prev.get("last_modified") if same_url and kept else None)
+                    # Önceki veri bu sürümün kurallarıyla üretildiyse yeniden okunmasına gerek yok
+                    gecerli = prev.get("url") == link.url and prev.get("surum") == SURUM
+                    r = fetcher.get(link.url, etag=prev.get("etag") if gecerli and kept else None,
+                                    last_modified=prev.get("last_modified") if gecerli and kept else None)
                     if r.not_modified:
                         otoyollar += kept
                         continue
@@ -1081,12 +1241,14 @@ def refresh(cfg: Config, store: Store, state: dict, now: datetime, *, force: boo
                         raise UcretTablosuHatasi("bağlantı PDF döndürmedi")
                     digest = hashlib.sha256(r.content).hexdigest()[:32]
                     entry.update(etag=r.headers.get("etag"), last_modified=r.headers.get("last-modified"))
-                    if digest == prev.get("sha256") and not prev.get("hata") and (kept or prev.get("matris") is False):
+                    if (digest == prev.get("sha256") and prev.get("surum") == SURUM and not prev.get("hata")
+                            and (kept or prev.get("matris") is False)):
                         otoyollar += kept
                         continue
                     tablolar = parse_matrix_pdf(r.content, ref=now)
                     kayitlar = otoyol_kayitlari(tablolar, link.url, link.text)
-                    entry.update(sha256=digest, matris=bool(kayitlar), otoyollar=[k["id"] for k in kayitlar], hata=None)
+                    entry.update(sha256=digest, surum=SURUM, matris=bool(kayitlar),
+                                 otoyollar=[k["id"] for k in kayitlar], hata=None)
                     otoyollar += kayitlar
                 except Exception as exc:
                     log.debug("Ücret tablosu okunamadı: %s", link.url, exc_info=True)
@@ -1156,7 +1318,8 @@ def _kayit_tablodan(existing: dict | None) -> tuple[dict[str, dict[str, dict]], 
     for o in (existing or {}).get("otoyollar") or []:
         gises[o["id"]] = {_ad_anahtari(s["ad"]): {"ad": s["ad"], "lat": s.get("lat"), "lon": s.get("lon"),
                                                   "il": s.get("il"), "bolge": s.get("bolge"),
-                                                  "serbest": bool(s.get("serbest"))} for s in o["istasyonlar"]}
+                                                  "serbest": bool(s.get("serbest")), "yalniz": None,
+                                                  "yon": s.get("yon")} for s in o["istasyonlar"]}
         serbest[o["id"]] = {_ad_anahtari(r["ad"]): {"ad": r["ad"], "lat": r.get("lat"), "lon": r.get("lon"),
                                                     "il": r.get("il"), "bolge": r.get("bolge")}
                             for r in o.get("serbest_gecis") or [] if "lat" in r}

@@ -50,6 +50,10 @@ def test_gecis_konumlari_yapilandirmadan(cfg):
     ("    il: Atlantis\n", "bilinmeyen il"),
     ("    konum: [48.85, 2.35]\n", "Türkiye sınırları dışında"),
     ("    tur: feribot\n", "tur"),
+    ("    gecemez_siniflar: [\"7\"]\n", "gecemez_siniflar"),
+    ("    gecemez_siniflar: \"3\"\n", "gecemez_siniflar"),
+    ("    gecemez_siniflar: [\"3\", \"3\"]\n", "tekrarsız"),
+    ("    kisit_notu: \"\"\n", "kisit_notu"),
 ])
 def test_yanlis_konum_ayari_yakalanir(tmp_path, ek, hata):
     shutil.copytree(ROOT / "config", tmp_path / "config")
@@ -60,6 +64,21 @@ def test_yanlis_konum_ayari_yakalanir(tmp_path, ek, hata):
     path.write_text(text, encoding="utf-8")
     with pytest.raises(ConfigError, match=hata):
         load_config(tmp_path)
+
+
+def test_gecis_kisitlari_yapilandirmadan_panele(cfg):
+    """Sınıf kısıtları (gecemez_siniflar, kisit_notu) panel verisine aynı adlarla geçer; fiyatlar değişmez."""
+    from radar.panel import crossing_place
+    beklenen = {"15-temmuz-sehitler": ["2", "3", "4", "5"], "fatih-sultan-mehmet": ["3", "4", "5"],
+                "avrasya-tuneli": ["3", "4", "5"], "yavuz-sultan-selim": [], "osmangazi": []}
+    for cid, siniflar in beklenen.items():
+        yer = crossing_place(cfg.crossing(cid))
+        assert yer["gecemez_siniflar"] == siniflar, cid
+        assert bool(yer["kisit_notu"]) == bool(siniflar), cid
+    panel = json.loads((ROOT / "data" / "panel.json").read_text(encoding="utf-8"))
+    for c in panel["crossings"]:
+        assert c["gecemez_siniflar"] == beklenen.get(c["id"], []), c["id"]
+        assert c["current"]["classes"].get("3") is not None or c["id"] == "avrasya-tuneli"
 
 
 # ------------------------------------------------------------------ gerçek kayıt
@@ -156,6 +175,9 @@ izmir-aydin:
     ("a:\n  - konum: null\n", "adı olmayan"),
     ("a: X\n", "gişe listesi"),
     ("a: [\n", "okunamadı"),
+    ("a:\n  - ad: X\n    yalniz: ileri\n", "yalniz 'onceki' ya da 'sonraki'"),
+    ("a:\n  - ad: X\n    yon: \"\"\n", "yon kısa bir metin"),
+    ("a:\n  - ad: X\n    yon: [a]\n", "yon kısa bir metin"),
 ])
 def test_bozuk_kayit_yakalanir(tmp_path, text, hata):
     with pytest.raises(ut.GiseKaydiHatasi, match=hata):
@@ -221,7 +243,7 @@ def test_baglantilar_kayitta_gecerli_ve_yakin():
     """Bağlantının iki ucu tarifede var, farklı tablolarda; kuş uçuşu uzaklık yol km'sini aşmaz.
 
     Kavşak bağlantıları (yol_km ≤ 5) birkaç km içindedir; daha uzun olanlar ara kesimi gişesiz aynı
-    otoyoldur ve 60 km'yi geçmez.
+    otoyoldur ve 70 km'yi geçmez (en uzunu Ankara çevre yolu, 68 km).
     """
     kayit = ut.gise_kaydi_oku(KAYIT)
     baglantilar = ut.baglanti_kaydi_oku(KAYIT)
@@ -235,7 +257,7 @@ def test_baglantilar_kayitta_gecerli_ve_yakin():
             assert ut._ad_anahtari(u["ad"]) in adlar, u
             uclar.append(kayit[u["otoyol"]][ut._ad_anahtari(u["ad"])])
         assert b["a"]["otoyol"] != b["b"]["otoyol"]
-        assert b["not"] and 0 < b["yol_km"] <= 60
+        assert b["not"] and 0 < b["yol_km"] <= 70
         assert uclar[0]["lat"] is not None and uclar[1]["lat"] is not None, b
         d = _km(*uclar)
         assert d <= b["yol_km"] + 1, (b["a"]["ad"], b["b"]["ad"], d)
@@ -344,3 +366,33 @@ yss:
                         "ba": [{"otoyol": "kmo", "j": 1, "ad": "24 (Kargo B)", "yon": "Güney - Kuzey"}]},
     }]
     assert eksik == ["Fatih ↔ Yok: tabloda yok: yss / Yok"]
+
+
+def test_yon_ipucu_ve_yon_kisiti_kayittan_tabloya():
+    """Yarım kavşak gişeleri: kayıttaki "yon" istasyona yazılır, "yalniz" ceza hücrelerini kaldırır."""
+    kayit = ut.gise_kaydi_oku(KAYIT)
+    yarim = {(oid, g["ad"]): (g["yalniz"], g["yon"]) for oid, gs in kayit.items() for g in gs.values() if g["yalniz"]}
+    assert yarim[("gebze-orhangazi-izmir-bursa-izmir", "Karacabey - Mustafakemalpaşa - 1")] == ("onceki", "Bursa yönü")
+    assert yarim[("aydin-denizli", "Kumkısık-B")][0] == "sonraki"
+    assert all(yon for _, yon in yarim.values())
+    tablo = {o["id"]: o for o in _tablo()["otoyollar"]}
+    for (oid, ad), (_, yon) in yarim.items():
+        st = next(s for s in tablo[oid]["istasyonlar"] if ut._ad_anahtari(s["ad"]) == ut._ad_anahtari(ad))
+        assert st["yon"] == yon, ad
+    for o in tablo.values():
+        assert isinstance(o["yapilamaz_hareketler"], list), o["id"]
+        ad = [s["ad"] for s in o["istasyonlar"]]
+        for e in o["yapilamaz_hareketler"]:
+            g, c = ad.index(e["giris"]), ad.index(e["cikis"])
+            assert ut.ucret_hucresi(o, g, c) is None and e["ucret"], (o["id"], e)
+
+
+def test_yayimlanan_tabloda_osmangazi_kopru_ucreti_iki_yonde():
+    """Hersek'ten (İzmir Yönü) güneye her ücret köprüyü içerir: kuzey yönündeki ücretin aynısı."""
+    o = next(o for o in _tablo()["otoyollar"] if o["id"] == "gebze-orhangazi-izmir-gebze-bursa")
+    ad = [s["ad"] for s in o["istasyonlar"]]
+    g, k = ad.index("Osmangazi Köprüsü (İzmir Yönü)"), ad.index("Osmangazi Köprüsü (İstanbul Yönü)")
+    assert ut.ucret_hucresi(o, g, k) is None                         # köprüde U dönüşü
+    for c in range(len(ad)):
+        if c not in (g, k):
+            assert ut.ucret_hucresi(o, g, c) == ut.ucret_hucresi(o, c, k) is not None, ad[c]

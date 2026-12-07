@@ -487,6 +487,8 @@ details[open] > summary .chev { transform: rotate(180deg); }
 .ad-row.is-bad { border-radius: var(--r-md); padding: 0 8px; margin: 0 -8px; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--danger) 9%, transparent) 0 6px, transparent 6px 12px); }
 .ad-row.is-bad .ad-ic { background: var(--danger-soft); color: var(--danger); }
 .ad-row.is-bad .ad-t b { text-decoration: line-through; text-decoration-color: var(--danger); }
+.ad-row.is-warn .ad-ic { background: var(--warn-soft); color: var(--warn-ink); }
+.ad-row.is-warn .ad-t span { color: var(--warn-ink); }
 .no-tag { font: 700 12px "Inter", sans-serif; color: var(--danger-ink); padding: 2px 8px; border: 1px solid var(--danger-line); border-radius: var(--r-sm); white-space: nowrap; }
 
 /* Engelleyici uyarı (seçili sınıf bir geçişi kullanamaz) */

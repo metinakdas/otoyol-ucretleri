@@ -45,13 +45,16 @@ def _event_summary(cfg: Config, ev: dict) -> dict:
 
 
 def crossing_place(c) -> dict:
-    """Geçişin harita bilgisi: tür, konum, il(ler) ve bölge."""
+    """Geçişin harita bilgisi: tür, konum, il(ler), bölge ve kullanım kısıtı."""
     return {
         "tur": c.kind,
         "diger_adlar": [a for a in c.aliases if a != c.name],
         "konum": list(c.location) if c.location else None,
         "iller": [bolgeler.il_adi(p) for p in c.provinces],
         "bolge": bolgeler.bolge(c.provinces[0]) if c.provinces else None,
+        # Kullanım kısıtı: bu sınıflar geçemez (tarifede fiyatları yazılı olsa da). Fiyat verisi değişmez.
+        "gecemez_siniflar": list(getattr(c, "no_pass_classes", []) or []),
+        "kisit_notu": getattr(c, "restriction_note", None),
     }
 
 

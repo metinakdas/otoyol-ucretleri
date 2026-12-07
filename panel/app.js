@@ -31,10 +31,28 @@
     x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   };
   // Köprü listesinde ad yanındaki kısa not (ücretin nasıl alındığı)
+  // (15 Temmuz ve FSM'den 2022'den beri iki yönde de ücret alınır.)
   const NOTE = {
-    "15-temmuz-sehitler": "yalnız Avrupa → Asya", "fatih-sultan-mehmet": "yalnız Avrupa → Asya",
-    "yavuz-sultan-selim": "KMO tarifesinde", "osmangazi": "Gebze–Bursa tarifesinde", "1915-canakkale": "Malkara–Çanakkale",
+    "yavuz-sultan-selim": "Kuzey Çevre tarifesinde", "osmangazi": "Gebze–Bursa tarifesinde", "1915-canakkale": "Malkara–Çanakkale",
   };
+  // Ücreti otoyol gişe tarifesine dahil olan geçişler; hesap açıksa tablodaki dahil_gecisler esas alınır,
+  // bu liste yalnızca tablo yüklenemezse kullanılır.
+  const INCLUDED = new Set(["yavuz-sultan-selim", "osmangazi", "1915-canakkale"]);
+
+  // Bir sınıfın geçemediği geçişler (config/crossings.yaml → gecemez_siniflar): KGM ücret tablosunda o sınıfa
+  // fiyat yazılı olsa da panelin her yerinde (köprü listesi, harita, hesap) "Geçemez" gösterilir.
+  // Yalnızca tarayıcıdaki kopya değişir; kaynak veri ve fiyat değişikliği bildirimleri etkilenmez.
+  function applyRestrictions(data) {
+    (data.crossings || []).forEach((c) => {
+      const no = Array.isArray(c.gecemez_siniflar) ? c.gecemez_siniflar.map(String) : [];
+      if (!no.length) return;
+      [c.current, c.current && c.current.gece, c.upcoming].forEach((t) => {
+        if (!t || !t.classes) return;
+        t.classes = Object.assign({}, t.classes);
+        no.forEach((k) => { t.classes[k] = null; });
+      });
+    });
+  }
 
   let data_ = null, now_ = new Date(), cls_ = "1";
 
@@ -273,10 +291,11 @@
       set, state: () => CLS[cur()] };
   }
 
-  // Sınıf seçimi hesap, köprü listesi ve harita arasında ortaktır.
-  function setClassEverywhere(cls, from) {
+  // Sınıf seçimi hesap, köprü listesi ve harita arasında ortaktır. temp: paylaşım bağlantısı ya da hazır
+  // örnek sınıfı yalnızca bu oturum için değiştirir; kullanıcının kayıtlı araç sınıfı korunur.
+  function setClassEverywhere(cls, from, temp) {
     cls_ = cls;
-    store("radar.sinif", cls);
+    if (!temp) store("radar.sinif", cls);
     renderCrossings(data_, now_);
     if (from !== "hesap" && hesapApi()) hesapApi().setClass(cls);
     if (window.RadarMap) window.RadarMap.setClass(cls);
@@ -802,14 +821,17 @@
         ${gece ? `<td>${gece.classes[k] != null ? esc(fmtMoney.format(Number(gece.classes[k]))) : "—"}</td>` : ""}${up ? `<td>${up.classes[k] != null ? esc(fmtMoney.format(Number(up.classes[k]))) : "—"}</td>` : ""}</tr>`);
     }
     const H = hesapApi();
-    const canAdd = H && H.canAddExtra(c.id);
+    // Bu sınıfın geçemediği geçiş rotaya eklenmez (eklenmişse "Rotada ✓" kalır, hesap engeli gösterir).
+    const canAdd = H && H.canAddExtra(c.id) && (cur[cls_] != null || H.hasExtra(c.id));
     const acts = [];
     if (canAdd) acts.push(H.hasExtra(c.id) ? `<button type="button" class="btn primary" data-goto-rota="1">Rotada ✓</button>` : `<button type="button" class="btn primary" data-add-extra="${esc(c.id)}">Rotaya ekle</button>`);
     if (c.konum) acts.push(`<button type="button" class="btn" data-map-focus="${esc(c.id)}">Haritada göster</button>`);
     if (c.current && safeUrl(c.current.source_url)) acts.push(`<a class="btn" href="${esc(safeUrl(c.current.source_url))}" target="_blank" rel="noopener noreferrer">Tarife ↗</a>`);
-    const included = !canAdd && NOTE[c.id] && !/Avrupa/.test(NOTE[c.id]) ? `<p class="cr-note">Ücret otoyol gişe tarifesine dahildir; rotada otomatik hesaplanır.</p>` : "";
+    const included = H ? H.isIncluded(c.id) : INCLUDED.has(c.id);
+    const includedNote = included ? `<p class="cr-note">Ücret otoyol gişe tarifesine dahildir; rotada otomatik hesaplanır.</p>` : "";
+    const limit = c.kisit_notu ? `<p class="cr-note">${esc(c.kisit_notu)}</p>` : "";
     return `<div class="cr-detail">
-      <table class="cr-table"><thead>${head}</thead><tbody>${rows.join("")}</tbody></table>${included}
+      <table class="cr-table"><thead>${head}</thead><tbody>${rows.join("")}</tbody></table>${includedNote}${limit}
       <div class="cr-acts n${acts.length || 1}">${acts.join("")}</div></div>`;
   }
 
@@ -1046,6 +1068,7 @@
       $("#status").textContent = "Veri yok";
       return;
     }
+    applyRestrictions(data);
     data_ = data;
     now_ = new Date();
     const saved = store("radar.sinif");
@@ -1072,7 +1095,7 @@
     if (hesap) {
       try {
         const r = hesap.init({ table, crossings: data.crossings, helpers, cls: cls_, map: window.RadarMap,
-          onClass: (c) => setClassEverywhere(c, "hesap"), onChange: (st) => onHint(st) });
+          onClass: (c, temp) => setClassEverywhere(c, "hesap", temp), onChange: (st) => onHint(st) });
         if (r.fromHash) selectTab("rota");
       } catch (e) { console.error("Ücret hesabı açılamadı", e); }
     }
@@ -1096,7 +1119,7 @@
     }
     $("#m-back").addEventListener("click", () => { if (hesap) hesap.reset(); });
     // Paylaşılan bir hesap bağlantısı aynı sekmede açılırsa (yalnızca # değişir) hesap yenilenir.
-    window.addEventListener("hashchange", () => { if (hesap) { hesap.reload(); selectTab("rota"); } });
+    window.addEventListener("hashchange", () => { if (hesap && hesap.reload()) selectTab("rota"); });
   }
 
   main();
