@@ -410,6 +410,16 @@ window.RadarHesap = (function () {
         <span class="x-n">${esc(c.name)}${note ? `<small>${esc(note)}</small>` : ""}</span>
         ${v != null ? `<span class="x-v">${esc(tl(v))}</span>` : `<span class="tag no">${esc(S.cls)}. sınıf geçemez</span>`}</label>`;
     }).join("");
+    // Otoyol ücretine dahil geçişler listede yok: neden olmadıkları not olarak yazılır.
+    const note = $("#extras-note");
+    if (note) {
+      const ns = (S.included || []).map((c) => c.name.replace(/\s+Köprüsü$/, ""));
+      note.hidden = !ns.length;
+      if (ns.length) {
+        const list = ns.length > 1 ? `${ns.slice(0, -1).join(", ")} ve ${ns[ns.length - 1]}` : ns[0];
+        note.innerHTML = `${I.info}<span><b>${esc(list)}</b> ${ns.length > 1 ? "köprüleri" : "köprüsü"} otoyol ücretine dahildir. Rotanız geçerse özette kendiliğinden görünür, ayrıca eklenmez.</span>`;
+      }
+    }
     const xs = picked(), t = xTotal(S.cls);
     const sum = $("#extras-sum");
     if (sum) {

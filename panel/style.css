@@ -458,6 +458,14 @@ details[open] > summary .chev { transform: rotate(180deg); }
 .x-row.is-off:hover { background: none; }
 .x-row.is-off .x-n { color: var(--muted); }
 .x-row.is-off .x-box { opacity: 0.45; }
+/* Dahil köprüler notu: listenin altında, ince bilgi satırı */
+.x-note {
+  display: flex; gap: 8px; margin: 0 6px; padding: 10px 8px 12px; border-top: 1px solid var(--line);
+  font-size: 12px; line-height: 17px; color: var(--muted);
+}
+.x-note[hidden] { display: none; }
+.x-note svg { flex: none; width: 16px; height: 16px; margin-top: 1px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.x-note b { font-weight: 600; color: var(--text-2); }
 
 /* Hızlı başla / son rotalar */
 .quick { display: flex; flex-direction: column; gap: 8px; }
