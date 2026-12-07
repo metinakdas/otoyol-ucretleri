@@ -648,7 +648,9 @@ window.RadarHesap = (function () {
         <button type="button" class="f-clear" data-stop-remove="${n}" aria-label="${n + 1}. durağı (${esc(s.ad)}) çıkar">${I.x}</button></div>`).join("");
       const cd = $("#combo-durak"), ts = $("#trip-stops"), di = $("#trip-durak");
       if (cd) cd.hidden = !S.addStop;
-      if (ts) ts.hidden = !S.stops.length && !S.addStop;
+      if (ts) ts.hidden = !(S.entry && S.exit) && !S.stops.length;
+      const sa = $("#stop-add");
+      if (sa) sa.hidden = S.addStop || !(S.entry && S.exit) || S.stops.length >= MAX_STOPS;
       if (di && !S.addStop && document.activeElement !== di) di.value = "";
     }
     const sc = $("#stop-chip");
@@ -1381,13 +1383,15 @@ window.RadarHesap = (function () {
     if (S.table) { combo("giris"); combo("cikis"); combo("durak"); }
     else { $("#trip-giris").disabled = true; $("#trip-cikis").disabled = true; }
     $("#trip-swap").addEventListener("click", swap);
-    if ($("#stop-chip") && $("#trip-stops")) $("#stop-chip").addEventListener("click", () => {
+    const openStop = () => {
       S.addStop = true; S.vehOpen = false; S.xOpen = false;
       update(true);
       // Telefonda sonuç varken alanlar gizlidir: durak araması tam ekran açılır.
       if (narrow()) { $("#panel").classList.add("is-search"); $("#combo-durak").classList.add("is-active"); }
       $("#trip-durak").focus();
-    });
+    };
+    // Geniş ekranda "Durak ekle" rota kutusunun içinde, B'nin hemen üstünde; telefonda çip satırında.
+    if ($("#trip-stops")) ["#stop-chip", "#stop-add"].forEach((id) => { if ($(id)) $(id).addEventListener("click", openStop); });
     if ($("#trip-stops")) $("#trip-stops").addEventListener("click", (e) => {
       const r = e.target.closest("[data-stop-remove]");
       if (!r) return;
