@@ -637,7 +637,8 @@
       "2a8e951f8edc",
       "5b196e0fa491",
       "e6a067da24bd",
-      "f81486eb7ca4"
+      "f81486eb7ca4",
+      "317912433290"
     ],
     "last_items": [
       {
@@ -647,6 +648,10 @@
       {
         "title": "Karayolları Genel Müdürlüğü Şu anda seçili",
         "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Root/default.aspx"
+      },
+      {
+        "title": "Duyurular.aspx?utm_source=chatgpt",
+        "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Root/Duyurular.aspx?utm%255Fsource=chatgpt%2Ecom"
       },
       {
         "title": "Genel Müdür Yardımcılarımız",
@@ -667,10 +672,6 @@
       {
         "title": "Kurumsal Mali Durum ve Beklentiler Raporu",
         "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/MerkezBirimler/Kurumsal/MaliDurum/malidurum.pdf"
-      },
-      {
-        "title": "Uluslararası Karayolu Güzergahları",
-        "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Kurumsal/GlobalProjeler.aspx"
       }
     ]
   },
