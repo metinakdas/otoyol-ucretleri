@@ -439,9 +439,10 @@ GitHub'a her gönderimde de otomatik çalışır.
   `python -m radar kaynak-testi` sorunu gösterir.
 - Bayram tarihleri yaklaşık girilmiştir (yukarıdaki Ayarlar bölümüne bakın).
 - **Haritadaki gişeler** KGM tarifesinden, konumları `config/giseler.yaml` kaydından gelir. Kayıt Kasım
-  2026'da tarifedeki sıra ve km'lerle tek tek denetlenerek hazırlandı (201 gişeden 198'i konumlu). Konumu
-  belirlenemeyen 3 gişe (Liman, Küçükılıçlı, Ağaçlı) haritada görünmez ama hesapta seçilebilir; yanlış yere
-  işaret koymaktansa hiç konmaz.
+  2026'da tarifedeki sıra ve km'lerle tek tek denetlenerek hazırlandı; Aralık 2026'dan beri 201 gişenin hepsi
+  konumlu. OSM'de gişe binası bulunamayan 3 gişenin (Liman, Küçükılıçlı, Ağaçlı) konumu tahminidir; kayıtta
+  notları "Tahmini konum" diye başlar ve gerekçeyi yazar. Konumsuz gişe haritada görünmez; testler buna izin
+  vermez.
 - **Harita altlığı** OpenStreetMap'in ücretsiz karo sunucusundan gelir. Birkaç kişilik bir ekip paneli için
   uygundur; paneli çok sayıda kullanıcıya açarsanız OpenStreetMap'in kullanım koşulları gereği başka bir
   karo sağlayıcısına geçmek gerekir.
