@@ -341,3 +341,23 @@ def test_uclar_en_distaki_giselere_kirpilir():
     hat = [dogu(*a, -2000), a, dogu(*a, 10000), dogu(*a, 12000)]
     cizgi, n = yg.uclari_kirp(hat, [1, None, 2])
     assert cizgi == [a, dogu(*a, 10000)] and n == [0, None, 1]
+
+
+def test_bogaz_baglantisi_her_gecis_icin_yonlu_cizgi(tmp_path):
+    """gecisler'li bağlantı her geçiş için ayrı çizgi üretir; OSRM'e geçişin konumu ara nokta, araç yönü
+    (bearings) bütün noktalarda aynı (doğuya) verilir. Konumu bilinmeyen geçiş hata olarak raporlanır."""
+    lat0, lon0 = 40.0, 30.0
+    sahte = SahteOsrm(lat0, lon0, 50)
+    tablo = _tablo(lat0, lon0)
+    tablo["baglantilar"][0]["gecisler"] = {"g1": {"yol_km": 10.0}, "g2": {"yol_km": 10.0}}
+    (tmp_path / "ucret-tablosu.json").write_text(json.dumps(tablo), encoding="utf-8")
+    konum = dogu(lat0, lon0, 35000)
+    yg.calistir(tmp_path, adres="http://osrm.test", transport=httpx.MockTransport(sahte.handler), bekleme=0,
+                yazdir=lambda _m: None, gecis_konumlari={"g1": konum})
+    veri = json.loads((tmp_path / "yol-geometri.json").read_text(encoding="utf-8"))
+    gecisli = [b for b in veri["baglantilar"] if b.get("gecis")]
+    assert [b["gecis"] for b in gecisli] == ["g1"]               # g2'nin konumu yok: yazılmaz
+    assert gecisli[0]["a"]["ad"] == "Doğu" and abs(gecisli[0]["km"] - 10.0) < 0.5
+    yonlu = [r for r in sahte.istekler if "bearings" in r.url.params]
+    assert len(yonlu) == 1 and yonlu[0].url.params["bearings"] == "90,60;90,60;90,60"
+    assert len(yonlu[0].url.path.split("/driving/")[1].split(";")) == 3

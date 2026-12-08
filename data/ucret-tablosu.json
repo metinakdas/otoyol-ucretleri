@@ -21241,6 +21241,38 @@
     },
     {
       "a": {
+        "otoyol": "avrupa-mahmutbey-edirne",
+        "i": 0,
+        "ad": "Mahmutbey"
+      },
+      "b": {
+        "otoyol": "anadolu-camlica-akinci",
+        "i": 0,
+        "ad": "Anadolu (Çamlıca)"
+      },
+      "tek_yon": false,
+      "yol_km": 38.3,
+      "uzaklik_km": 32.1,
+      "ara_serbest": {
+        "ab": [],
+        "ba": []
+      },
+      "ucretlendirme": "ayri",
+      "not": "Avrupa Otoyolu'nun şehir tarafı ucu (Mahmutbey) ile Anadolu Otoyolu'nun şehir tarafı ucu (Çamlıca) arası ücretsiz şehir yolları; yalnız seçilen Boğaz geçişinin ücreti ödenir. FSM: O-3 → Mahmutbey kavşağı → O-2 → FSM → Kavacık → Çamlıca. 15 Temmuz: O-3 → Vatan Caddesi → O-1 → köprü → O-1–O-2 Çamlıca bağlantısı. Avrasya: O-3 → Vatan Caddesi → Kennedy Caddesi → tünel → Uzunçayır → Çamlıca bağlantısı. Aralık 2026'da OSM yol ağıyla (OSRM, araç yönü zorlanarak) ölçüldü; ters yön 0,2–1 km kısa. Güzergâhlar kayıtlı hiçbir gişe ya da serbest geçiş noktasının 60 m yakınından geçmez. YSS bu bağlantıda yoktur: Kuzey Çevre tablosuna dahildir.",
+      "gecisler": {
+        "fatih-sultan-mehmet": {
+          "yol_km": 42.1
+        },
+        "15-temmuz-sehitler": {
+          "yol_km": 39.3
+        },
+        "avrasya-tuneli": {
+          "yol_km": 38.3
+        }
+      }
+    },
+    {
+      "a": {
         "otoyol": "kmo-kinali-odayeri",
         "i": 6,
         "ad": "Fatih"

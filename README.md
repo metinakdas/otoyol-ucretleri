@@ -33,6 +33,12 @@ GitHub Pages (panel), Telegram, WhatsApp (isteğe bağlı) ve e-posta (bildirim)
   Giriş ile çıkış arasına ara durak eklenebilir: durakta çıkılıp yeniden girilir, parçaların ücretleri toplanır.
   Ücretine köprü dahil kalemlerde (Osmangazi, Yavuz Sultan Selim, 1915 Çanakkale) köprü ücreti ayrı satırda
   gösterilir; toplam değişmez.
+  Avrupa ↔ Asya yolculuğunda Boğaz'ı nereden geçeceğini kullanıcı seçer: YSS (Kuzey Çevre / Kuzey Marmara
+  tablosuna dahil) ya da şehir içinden FSM, 15 Temmuz veya Avrasya Tüneli (Mahmutbey ↔ Anadolu (Çamlıca)
+  bağlantısı; geçiş ücreti ayrı kalem olarak eklenir, şehir içi seçildiğinde YSS'den geçen kalem kullanılmaz).
+  Seçilmediyse sınıfın geçebildiği seçenekler arasında en az tarifeli, sonra en az bağlantılı olan önerilir;
+  eşitlikte giriş Kuzey Marmara / Kuzey Çevre'deyse YSS, değilse FSM. Ücret karşılaştırılmaz. Seçim paylaşım
+  bağlantısına ve kayıtlı rotalara yazılır; giriş ya da çıkış değişince öneriye döner.
 - **Harita:** Sayfanın merkezindedir. Köprü, tünel ve **yalnızca KGM tarifesinde bulunan** otoyol gişeleri
   gösterilir. Gişe konumları bizim tuttuğumuz `config/giseler.yaml` kaydından gelir; radar dışarıdan
   gişe verisi almaz, harita karoları yalnızca arka plandır. Serbest geçiş (SGS) noktaları ayrı katmandadır.

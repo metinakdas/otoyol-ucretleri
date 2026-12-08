@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "olusturma": "2026-12-07T22:33:52+03:00",
+  "olusturma": "2026-12-08T01:56:31+03:00",
   "kaynak": "OpenStreetMap katkıcıları (ODbL), OSRM ile",
   "otoyollar": {
     "anadolu-camlica-akinci": {
@@ -377,6 +377,45 @@
       },
       "cizgi": "yj}xFek|qDJU_S_MrCjD",
       "km": 0.5
+    },
+    {
+      "a": {
+        "otoyol": "avrupa-mahmutbey-edirne",
+        "ad": "Mahmutbey"
+      },
+      "b": {
+        "otoyol": "anadolu-camlica-akinci",
+        "ad": "Anadolu (Çamlıca)"
+      },
+      "cizgi": "easyFiaxnDPFnFga@r@}_@kAqUiL}cA{Aci@nCmZfLga@HwMeVok@sSgx@kMgZuV}Ymi@k[kOeNiS}Z{Mw`@gEeV}Bc\\EiXpAsd@k@_XaE{ZqK}c@gC_^`@kZxOmaABuXoBmOuEaO{Um[wFcLsD}NmA_PeAg~AmCuw@eFom@Mg]|Eug@pm@amCpFq_@vDsd@~A}t@mHszEl@yUvF_W`NkSjIgFf^aM`PqJdmBipB|UqOpYqKhf@cFpyCtB`iA_F|\\pB|]pLdJe@dGgDxF}IdCeOIeIsFoj@L{WdLkqA~A}uAvB}QbGwXQI",
+      "km": 42.0,
+      "gecis": "fatih-sultan-mehmet"
+    },
+    {
+      "a": {
+        "otoyol": "avrupa-mahmutbey-edirne",
+        "ad": "Mahmutbey"
+      },
+      "b": {
+        "otoyol": "anadolu-camlica-akinci",
+        "ad": "Anadolu (Çamlıca)"
+      },
+      "cizgi": "easyFiaxnDPFnFga@v@c\\}@_VqHgl@gEej@]_YhBsUtLi_@vT_\\nIwSrE}UzGi}@bF_\\xGkT~Toe@xGsUbDwUbEum@rS{aAjFkv@dDyQtE_LxHiJnIcFxd@oPjDgEr@{Ek@gE}AaBeN[gFuEeM_Yu]sk@_p@og@gNsNkJ{PuRqm@uMoYyPmUi`@k\\{HwN}BiLc@aOnD{_CgAqr@\\u^pCoKnFmGn[mHhHgEvb@{x@vaBseB`XyLti@kElXoJ~RqQfc@{o@lEgDnR{GhG}GdDeHfDqMnAqLPq]wBwRiPwn@cB}TVsPzC}TxGuS`MkThf@er@zHeR`F{V~@o]{FwfAD}]dLkqA~A}uAvB}QbGwXQI",
+      "km": 39.2,
+      "gecis": "15-temmuz-sehitler"
+    },
+    {
+      "a": {
+        "otoyol": "avrupa-mahmutbey-edirne",
+        "ad": "Mahmutbey"
+      },
+      "b": {
+        "otoyol": "anadolu-camlica-akinci",
+        "ad": "Anadolu (Çamlıca)"
+      },
+      "cizgi": "easyFiaxnDPFnFga@v@c\\}@_VqHgl@gEej@]_YvAiSfMsa@vT_\\nIwSrE}UzGi}@bF_\\xGkT~Toe@xGsUbDwUbEum@rS{aAjFkv@~D}SbGaM`IgIjYiK|IeHxh@gt@~ByAda@{p@_@c@zIkNaCqBcNeWrO_PjI{S|H}Dn]u@p_@mv@zAkf@bF__@W_SmF{i@wPkfAoBaTVs]vEcpAgEgj@nRqmB`Mk_AsLko@kT}JaDsEQwH`DkO|AoPBsYwBwRiPwn@aBg\\lCo[|HmW`MkThf@er@zHeR`F{V~@o]{FwfAD}]dLkqA~A}uAvB}QbGwXQI",
+      "km": 35.5,
+      "gecis": "avrasya-tuneli"
     },
     {
       "a": {

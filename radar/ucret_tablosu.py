@@ -955,7 +955,9 @@ def _uc(v, yer: str) -> dict:
 
 def baglanti_kaydi_oku(path) -> list[dict]:
     """giseler.yaml'ın "baglantilar" bölümü: farklı tarife tabloları arasında otoyoldan çıkmadan geçilen
-    gişe çiftleri. Her öğe: a, b ({otoyol, ad}), yol_km, not; isteğe bağlı tek_yon ve ara_serbest."""
+    gişe çiftleri. Her öğe: a, b ({otoyol, ad}), yol_km, not; isteğe bağlı tek_yon, ara_serbest ve gecisler
+    (Boğaz bağlantısı: kullanıcının seçtiği ücretli geçiş → {yol_km})."""
+    dahil = {g for ids in DAHIL_GECISLER.values() for g in ids}
     raw = _kayit_yaml(path)
     items = (raw or {}).get(BAGLANTI_BOLUMU) or []
     if not isinstance(items, list):
@@ -994,8 +996,25 @@ def baglanti_kaydi_oku(path) -> list[dict]:
                 u = _uc(r, f"{yer} ara_serbest.{yon}")
                 u["yon"] = clean_spaces(str(r.get("yon") or "")) or None
                 ara[yon].append(u)
-        out.append({"a": a, "b": b, "yol_km": yol_km, "tek_yon": bool(item.get("tek_yon")),
-                    "ara_serbest": ara, "not": notu})
+        row = {"a": a, "b": b, "yol_km": yol_km, "tek_yon": bool(item.get("tek_yon")),
+               "ara_serbest": ara, "not": notu}
+        gec_raw = item.get("gecisler")
+        if gec_raw is not None:
+            if not isinstance(gec_raw, dict) or not gec_raw:
+                raise GiseKaydiHatasi(f"giseler.yaml: {yer}: gecisler, geçiş kimliği → {{yol_km}} eşlemesi olmalı")
+            if row["tek_yon"]:
+                raise GiseKaydiHatasi(f"giseler.yaml: {yer}: gecisler tek_yon ile birlikte yazılmaz")
+            gec = {}
+            for gid, v in gec_raw.items():
+                gid = str(gid)
+                if gid in dahil:
+                    raise GiseKaydiHatasi(f"giseler.yaml: {yer}: {gid} bir tablonun ücretine dahil; bağlantıya yazılmaz")
+                try:
+                    gec[gid] = {"yol_km": float((v or {})["yol_km"])}
+                except (KeyError, TypeError, ValueError):
+                    raise GiseKaydiHatasi(f"giseler.yaml: {yer}: gecisler.{gid}.yol_km sayı olmalı") from None
+            row["gecisler"] = gec
+        out.append(row)
     return out
 
 
@@ -1089,8 +1108,11 @@ def baglantilari_coz(otoyollar: list[dict], baglantilar: list[dict]) -> tuple[li
         uz = None
         if None not in (sa.get("lat"), sa.get("lon"), sb.get("lat"), sb.get("lon")):
             uz = round(_uzaklik((sa["lat"], sa["lon"]), (sb["lat"], sb["lon"])), 1)
-        out.append({"a": a_, "b": b_, "tek_yon": b["tek_yon"], "yol_km": b["yol_km"], "uzaklik_km": uz,
-                    "ara_serbest": ara, "ucretlendirme": "ayri", "not": b["not"]})
+        row = {"a": a_, "b": b_, "tek_yon": b["tek_yon"], "yol_km": b["yol_km"], "uzaklik_km": uz,
+               "ara_serbest": ara, "ucretlendirme": "ayri", "not": b["not"]}
+        if b.get("gecisler"):
+            row["gecisler"] = b["gecisler"]
+        out.append(row)
     return out, eksik
 
 

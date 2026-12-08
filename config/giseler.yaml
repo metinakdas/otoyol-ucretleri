@@ -911,6 +911,10 @@ serbest_gecis:
 #                 ücretsizse (ör. şehir geçişi) bu uzunlukta ücret alınmaz.
 #   tek_yon     : true ise yalnızca a'dan b'ye geçilir (yöne göre ayrı istasyonlu tablolar için)
 #   ara_serbest : a→b (ab) ve b→a (ba) yönünde arada geçilen serbest geçiş satırları {otoyol, ad, yon}
+#   gecisler    : yalnız Boğaz bağlantısında: kullanıcının seçebildiği ücretli geçişler (config/crossings.yaml
+#                 kimliği → {yol_km}). Bağlantı yalnızca seçilen geçişle kullanılır ve o geçişin ücreti
+#                 (data/panel.json) ayrı kalem olarak eklenir. Kimlik bir tablonun dahil_gecisler'inde olamaz
+#                 (YSS gibi tabloya dahil geçişler zaten tablodan gelir); tek_yon ile birlikte yazılmaz.
 #   not         : neden bağlantı olduğu
 #
 # Kasım 2026'da bir kez denetlendi: iki noktanın kayıttaki konumları, OSM yol ağında aradaki otoyol
@@ -930,6 +934,15 @@ baglantilar:
     b: {otoyol: yss-kuzey-cevre, ad: Mecidiye}
     yol_km: 0.3
     not: O-4 ile O-7 arasındaki Mecidiye kavşak kolu; KGM'nin ve YSS'nin Mecidiye gişeleri aynı kolda arka arkaya.
+  # --- İstanbul Boğaz geçişi (şehir içi; kullanıcı seçer)
+  - a: {otoyol: avrupa-mahmutbey-edirne, ad: Mahmutbey}
+    b: {otoyol: anadolu-camlica-akinci, ad: Anadolu (Çamlıca)}
+    yol_km: 38.3
+    gecisler:
+      fatih-sultan-mehmet: {yol_km: 42.1}
+      15-temmuz-sehitler: {yol_km: 39.3}
+      avrasya-tuneli: {yol_km: 38.3}
+    not: "Avrupa Otoyolu'nun şehir tarafı ucu (Mahmutbey) ile Anadolu Otoyolu'nun şehir tarafı ucu (Çamlıca) arası ücretsiz şehir yolları; yalnız seçilen Boğaz geçişinin ücreti ödenir. FSM: O-3 → Mahmutbey kavşağı → O-2 → FSM → Kavacık → Çamlıca. 15 Temmuz: O-3 → Vatan Caddesi → O-1 → köprü → O-1–O-2 Çamlıca bağlantısı. Avrasya: O-3 → Vatan Caddesi → Kennedy Caddesi → tünel → Uzunçayır → Çamlıca bağlantısı. Aralık 2026'da OSM yol ağıyla (OSRM, araç yönü zorlanarak) ölçüldü; ters yön 0,2–1 km kısa. Güzergâhlar kayıtlı hiçbir gişe ya da serbest geçiş noktasının 60 m yakınından geçmez. YSS bu bağlantıda yoktur: Kuzey Çevre tablosuna dahildir."
   # --- İstanbul Avrupa yakası
   - a: {otoyol: kmo-kinali-odayeri, ad: Fatih}
     b: {otoyol: yss-kuzey-cevre, ad: Odayeri}

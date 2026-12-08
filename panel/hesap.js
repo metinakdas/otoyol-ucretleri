@@ -17,7 +17,7 @@ window.RadarHesap = (function () {
   };
   const S = {
     h: null, table: null, roads: [], stations: [], byKey: new Map(), entry: null, exit: null, cls: "1", onClass: null, onChange: null, map: null,
-    links: new Map(), linkKeys: [], planCache: new Map(), alt: 0, stops: [], addStop: false,
+    links: new Map(), linkKeys: [], planCache: new Map(), bzCache: new Map(), alt: 0, stops: [], addStop: false, bz: null, gxId: null,
     extras: [], extra: new Set(), reg: "", vehOpen: false, xOpen: false, more: "", view: "main", days: 5,
   };
   const $ = (sel) => document.querySelector(sel);
@@ -87,6 +87,7 @@ window.RadarHesap = (function () {
     // Tarifeler arası bağlantılar (aynı kavşakta bir ücret sisteminden diğerine geçiş): config/giseler.yaml → baglantilar
     S.links.clear();
     S.planCache.clear();
+    S.bzCache.clear();
     const find = (end) => {
       const oi = S.roads.findIndex((o) => o.id === (end && end.otoyol));
       if (oi < 0) return null;
@@ -95,7 +96,8 @@ window.RadarHesap = (function () {
       return s || null;
     };
     // Bağlantı arasında geçilen serbest geçiş noktalarının (ara_serbest) ücretleri toplama eklenir;
-    // tek_yon bağlantılar yalnızca a → b yönünde kullanılır.
+    // tek_yon bağlantılar yalnızca a → b yönünde kullanılır. gecisler: Boğaz bağlantısı (Mahmutbey ↔ Çamlıca); şehir
+    // içinden geçilir, hangi köprü/tünelden geçileceğini kullanıcı seçer (planWith → bz), geçiş ücreti ayrıca eklenir.
     const sgsRow = (r) => {
       const o = S.roads.find((x) => x.id === (r && r.otoyol));
       const row = o && (o.serbest_gecis || [])[r.j];
@@ -111,7 +113,8 @@ window.RadarHesap = (function () {
       dirs.forEach(([x, y, rows]) => {
         const sgs = (rows || []).map(sgsRow).filter(Boolean);
         if (!S.links.has(x.key)) S.links.set(x.key, []);
-        if (!S.links.get(x.key).some((e) => e.to === y.key)) S.links.get(x.key).push({ to: y.key, sgs, km: typeof l.yol_km === "number" ? l.yol_km : null });
+        if (!S.links.get(x.key).some((e) => e.to === y.key)) S.links.get(x.key).push({ to: y.key, sgs, km: typeof l.yol_km === "number" ? l.yol_km : null,
+          gecis: l.gecisler && typeof l.gecisler === "object" && !Array.isArray(l.gecisler) ? l.gecisler : null });
       });
       [a, b].forEach((s) => { if (!S.links.has(s.key)) S.links.set(s.key, []); });
     });
@@ -154,20 +157,27 @@ window.RadarHesap = (function () {
   // Kalem maliyeti: sınıfın ücreti; o sınıf için tarifede ücret yoksa yol bulunsun diye 1. sınıf ücreti
   // (toplam yine o sınıf için hesaplanamaz ve öyle gösterilir).
   const legCost = (f, cls) => (f ? (typeof f[Number(cls) - 1] === "number" ? f[Number(cls) - 1] : typeof f[0] === "number" ? f[0] : null) : null);
-  function planWith(a, b, penalty, cls) {
+  // bz: Boğaz'ın şehir içinden geçildiği geçiş (FSM, 15 Temmuz, Avrasya). Verilirse Boğaz bağlantısı o geçişle
+  // kullanılır (ücreti "gx" kalemi olarak eklenir) ve YSS'den geçen tarife kalemleri kapanır; verilmezse (ya da YSS)
+  // Boğaz bağlantısı kullanılmaz, Boğaz YSS'den (Kuzey Çevre / Kuzey Marmara tablosu) geçilir.
+  function planWith(a, b, penalty, cls, bz) {
     if (!a || !b || a.key === b.key || a.canEnter === false || b.canExit === false) return null;
     cls = CLASSES[cls] ? cls : "1";
-    const id = a.key + ">" + b.key + "@" + penalty + "#" + cls;
+    bz = bz && bz !== YSS && BOSPHORUS.has(bz) ? bz : "";
+    const id = a.key + ">" + b.key + "@" + penalty + "#" + cls + "~" + bz;
     if (S.planCache.has(id)) return S.planCache.get(id);
+    const gf = bz ? gxFares(bz) : null;
+    const shut = (x, y) => !!bz && bridgesOf({ a: x, b: y }).some((c) => BOSPHORUS.has(c.id));
     let legs = null;
-    if (a.oi === b.oi) {
+    if (a.oi === b.oi && !shut(a, b)) {
       legs = fares(a, b) ? [{ a, b }] : null;
     } else if (S.linkKeys.length) {
       // Durumlu en kısa yol. Durum: düğüm | varış biçimi | kullanılan tarifeler (sıralı otoyol sıraları,
       // nokta ayrımlı). Bir düğüme ya bir tarife yolculuğuyla ("L") ya da bağlantı geçişiyle ("T") varılır.
       // Yolculuk yalnızca "T" durumundan başlar (aynı tarifede arka arkaya iki kalem olmaz); bağlantılar art
       // arda açılabilir. Bir tarifeye ikinci kez girilmez (çıkıp yeniden girme döngüleri).
-      // Maliyet: kalemlerin seçili sınıf ücreti + kalem başına ceza.
+      // Maliyet: kalemlerin seçili sınıf ücreti + kalem başına ceza. Boğaz bağlantısından ("G" varışı) sonra yolculuk
+      // başlayabilir ya da rota bitebilir; sıkı aramada bile ilk adım olabilir (Mahmutbey'den girip FSM'den geçmek).
       // Seçilen gişeler yolculuğun geçtiği gişelerdir: rota giriş gişesinin tarifesinde başlar ve çıkış
       // gişesinin tarifesinde biter (ör. Kuzey Marmara'nın Kınalı gişesinden giren, bağlantı yolundan TEM'in
       // Kınalı gişesine geçmez; Kuzey Çevre'nin Kurnaköy gişesinden giren Kuzey Marmara'nın Kurnaköy 2
@@ -189,13 +199,13 @@ window.RadarHesap = (function () {
         dist.forEach((c, st) => { if (!done.has(st) && c < du) { du = c; u = st; } });
         if (u === null) break;
         const [key, mode, ms] = u.split("|");
-        if (key === b.key && (loose || mode === "L")) { goal = u; break; }
+        if (key === b.key && (loose || mode !== "T")) { goal = u; break; }
         done.add(u);
         const su = S.byKey.get(key);
-        if (mode === "T") {
+        if (mode !== "L") {
           if (used(ms, su.oi)) continue;
           nodes.forEach((v) => {
-            if (v.oi !== su.oi || v.key === su.key) return;
+            if (v.oi !== su.oi || v.key === su.key || shut(su, v)) return;
             const f = legCost(fares(su, v), cls);
             if (f != null) set(v.key + "|L|" + addRoad(ms, su.oi), du + f + pen, { from: u, leg: true });
           });
@@ -203,12 +213,13 @@ window.RadarHesap = (function () {
         // Bağlantılar art arda da kullanılabilir (ör. Çeşme yolu → İzmir çevre yolu → Işıkkent → O-5); yalnızca
         // az önce gelinen bağlantıdan geri dönülmez (aynı kavşakta U dönüşü).
         const pu = prev.get(u);
-        if (!pu && !loose) continue;
+        const start = !pu && !loose;
         const back = pu && pu.link ? pu.from.split("|")[0] : null;
         (S.links.get(key) || []).forEach((e) => {
-          if (e.to === back) return;
-          const c = du + e.sgs.reduce((t, g) => t + (legCost(g.f, cls) || 0), 0);
-          set(e.to + "|T|" + ms, c, { from: u, leg: false, link: e });
+          if (e.to === back || (start && !e.gecis)) return;
+          if (e.gecis && !(gf && e.gecis[bz])) return;
+          const c = du + e.sgs.reduce((t, g) => t + (legCost(g.f, cls) || 0), 0) + (e.gecis ? legCost(gf, cls) : 0);
+          set(e.to + (e.gecis ? "|G|" : "|T|") + ms, c, { from: u, leg: false, link: e });
         });
       }
       if (!goal) return null;
@@ -232,24 +243,30 @@ window.RadarHesap = (function () {
           if (p.leg) legs.unshift({ a: from, b: to });
           else {
             [...p.link.sgs].reverse().forEach((g) => legs.unshift({ sgs: true, road: g.road, ad: g.ad, yon: g.yon, f: g.f, km: null, lat: g.lat, lon: g.lon, il: g.il }));
-            legs.unshift({ link: true, km: p.link.km, from, to });
+            if (p.link.gecis) {
+              const c = S.extras.find((x) => x.id === bz);
+              const at = Array.isArray(c.konum) ? { lat: Number(c.konum[0]), lon: Number(c.konum[1]) } : {};
+              legs.unshift(Object.assign({ gx: true, c, id: bz, ad: c.name, f: gf, km: null }, at));
+            }
+            legs.unshift({ link: true, gecis: p.link.gecis ? bz : null, km: p.link.gecis ? p.link.gecis[bz].yol_km : p.link.km, from, to });
           }
         }
-        if (!legs.some((l) => !l.sgs && !l.link)) legs = null;
+        if (!legs.some((l) => (!l.sgs && !l.link) || l.gx)) legs = null;
       }
     }
     const result = legs && legs.length ? {
-      legs: legs.map((l) => (l.sgs || l.link ? l : Object.assign(l, { f: fares(l.a, l.b), km: km(l.a, l.b) }))),
+      legs: legs.map((l) => (l.sgs || l.link || l.gx ? l : Object.assign(l, { f: fares(l.a, l.b), km: km(l.a, l.b) }))),
     } : null;
     if (result) {
       const paid = result.legs.filter((l) => !l.link);
-      result.trips = result.legs.filter((l) => !l.sgs && !l.link);
+      result.trips = result.legs.filter((l) => !l.sgs && !l.link && !l.gx);
+      result.gx = result.legs.filter((l) => l.gx);
       result.sgs = result.legs.filter((l) => l.sgs);
       result.total = Object.keys(CLASSES).map((k) => {
         const parts = paid.map((l) => (l.f ? l.f[k - 1] : null));
         return parts.every((x) => typeof x === "number") ? Math.round(parts.reduce((t, x) => t + x, 0) * 100) / 100 : null;
       });
-      const kms = result.legs.filter((l) => !l.sgs).map((l) => l.km);
+      const kms = result.legs.filter((l) => !l.sgs && !l.gx).map((l) => l.km);
       result.km = kms.every((x) => typeof x === "number") ? kms.reduce((t, x) => t + x, 0) : null;
     }
     S.planCache.set(id, result);
@@ -260,11 +277,10 @@ window.RadarHesap = (function () {
   // Güzergâh seçenekleri: "doğrudan" (en az kalem, eşitlikte en ucuz) ve varsa farklı bir "en ucuz" yol.
   // İkisi de verilen sınıfa göre seçilir; "en ucuz" yalnızca o sınıf için gerçekten daha ucuzsa sunulur.
   const DIRECT = 1e5, CHEAP = 15;
-  const sig = (p) => p.legs.map((l) => (l.sgs ? "s:" + l.ad : l.link ? "" : l.a.key + ">" + l.b.key)).join(",");
-  function plan(a, b, cls) { return planWith(a, b, DIRECT, cls || S.cls); }
-  function routes(a, b, cls) {
+  const sig = (p) => p.legs.map((l) => (l.gx ? "x:" + l.id : l.sgs ? "s:" + l.ad : l.link ? "" : l.a.key + ">" + l.b.key)).join(",");
+  function routes(a, b, cls, bz) {
     cls = cls || S.cls;
-    const d = planWith(a, b, DIRECT, cls), c = a && b && a.oi !== b.oi ? planWith(a, b, CHEAP, cls) : null;
+    const d = planWith(a, b, DIRECT, cls, bz), c = a && b && a.oi !== b.oi ? planWith(a, b, CHEAP, cls, bz) : null;
     if (!d) return c ? [c] : [];
     if (!c || sig(c) === sig(d) || !(planFare(c, cls) < planFare(d, cls))) return [d];
     return [d, c];
@@ -280,18 +296,18 @@ window.RadarHesap = (function () {
     const sum = (f) => (ps.every((p) => typeof f(p) === "number") ? Math.round(ps.reduce((t, p) => t + f(p), 0) * 100) / 100 : null);
     return {
       legs, segs: ps,
-      trips: ps.flatMap((p) => p.trips), sgs: ps.flatMap((p) => p.sgs),
+      trips: ps.flatMap((p) => p.trips), sgs: ps.flatMap((p) => p.sgs), gx: ps.flatMap((p) => p.gx || []),
       total: Object.keys(CLASSES).map((k, n) => sum((p) => p.total[n])),
       km: sum((p) => p.km),
     };
   }
-  function routesVia(pts, cls) {
+  function routesVia(pts, cls, bz) {
     cls = cls || S.cls;
     if (pts.length < 2 || pts.some((x) => !x)) return [];
-    if (pts.length === 2) return routes(pts[0], pts[1], cls);
+    if (pts.length === 2) return routes(pts[0], pts[1], cls, bz);
     const segs = [];
     for (let k = 1; k < pts.length; k++) {
-      const r = pts[k - 1].key === pts[k].key ? [] : routes(pts[k - 1], pts[k], cls);
+      const r = pts[k - 1].key === pts[k].key ? [] : routes(pts[k - 1], pts[k], cls, bz);
       if (!r.length) return [];
       segs.push(r);
     }
@@ -302,7 +318,76 @@ window.RadarHesap = (function () {
     return planFare(c, cls) < planFare(d, cls) ? [d, c] : [d];
   }
   const tripPoints = () => [S.entry, ...S.stops, S.exit];
-  const tripRoutes = (cls) => (S.entry && S.exit ? routesVia(tripPoints(), cls) : []);
+
+  // ------------------------------------------------------------ Boğaz geçişi
+  // Avrupa ↔ Asya yolculuğunda Boğaz ya YSS'den (Kuzey Çevre / Kuzey Marmara tablosu, ücrete dahil) ya da şehir
+  // içinden (FSM, 15 Temmuz, Avrasya; Mahmutbey ↔ Çamlıca bağlantısı, ücreti ayrıca) geçilir. Rota giriş ve çıkış
+  // gişesine göre kurulur; geçişi kullanıcı seçer (S.bz). Seçmediyse: sınıfının geçebildiği seçenekler arasında
+  // en az tarifeli, sonra en az bağlantılı olan; eşitlikte giriş Kuzey Marmara / Kuzey Çevre'deyse YSS, değilse FSM.
+  // Ücret karşılaştırılmaz (en ucuz seçilmez).
+  const YSS = "yavuz-sultan-selim";
+  const BZ_ORDER = [YSS, "fatih-sultan-mehmet", "15-temmuz-sehitler", "avrasya-tuneli"];
+  const BZ_SHORT = { [YSS]: "YSS", "fatih-sultan-mehmet": "FSM", "15-temmuz-sehitler": "15 Temmuz", "avrasya-tuneli": "Avrasya" };
+  const BZ_FROM = { [YSS]: "YSS'den", "fatih-sultan-mehmet": "FSM'den", "15-temmuz-sehitler": "15 Temmuz'dan", "avrasya-tuneli": "Avrasya'dan" };
+  // Geçişin sınıf ücretleri; geçemeyen sınıf boş (gecemez_siniflar). Hiçbir sınıf için ücret yoksa kullanılmaz.
+  function gxFares(id) {
+    const c = (S.extras || []).find((x) => x.id === id);
+    if (!c) return null;
+    const no = (c.gecemez_siniflar || []).map(String);
+    const f = Object.keys(CLASSES).map((k) => (no.includes(k) ? null : xFare(c, k)));
+    return f.some((v) => typeof v === "number") ? f : null;
+  }
+  const crossesYss = (p) => !!p && p.trips.some((l) => bridgesOf(l).some((c) => c.id === YSS));
+  // Rotanın Boğaz seçenekleri: [{ id, c, rs }] (rs: o geçişle rota seçenekleri). Boğaz'ı geçmeyen yolculukta boş.
+  function bzOptions(pts, cls) {
+    cls = cls || S.cls;
+    if (pts.length < 2 || pts.some((x) => !x)) return [];
+    const id = pts.map((s) => s.key).join(",") + "#" + cls;
+    if (S.bzCache.has(id)) return S.bzCache.get(id);
+    const out = [];
+    const base = routesVia(pts, cls);
+    if (!base.length || crossesYss(base[0])) {
+      BZ_ORDER.forEach((bz) => {
+        if (bz === YSS) {
+          const c = (S.included || []).find((x) => x.id === YSS) || { id: YSS, name: "Yavuz Sultan Selim Köprüsü" };
+          if (base.length) out.push({ id: YSS, c, rs: base });
+          return;
+        }
+        const c = S.extras.find((x) => x.id === bz);
+        if (!c) return;
+        const rs = routesVia(pts, cls, bz);
+        if (rs.length && rs[0].gx.length) out.push({ id: bz, c, rs });
+      });
+    }
+    S.bzCache.set(id, out);
+    return out;
+  }
+  function autoBz(opts, cls, entry) {
+    const ok = opts.filter((o) => planFare(o.rs[0], cls) != null);
+    let c = ok.length ? ok : opts;
+    const links = (p) => p.legs.filter((l) => l.link).length;
+    const mt = Math.min(...c.map((o) => o.rs[0].trips.length));
+    c = c.filter((o) => o.rs[0].trips.length === mt);
+    const ml = Math.min(...c.map((o) => links(o.rs[0])));
+    c = c.filter((o) => links(o.rs[0]) === ml);
+    const north = entry && /^(kmo-|yss-kuzey-cevre)/.test(entry.road.id || "");
+    return (c.find((o) => o.id === (north ? YSS : "fatih-sultan-mehmet")) || c.find((o) => o.id !== YSS) || c[0]).id;
+  }
+  // Yolculuğun geçişi: istenen (want; verilmezse kullanıcının seçimi) seçeneklerdeyse o, değilse otomatik.
+  function tripBz(pts, cls, want) {
+    cls = cls || S.cls;
+    const opts = bzOptions(pts, cls);
+    if (!opts.length) return { opts, bz: null };
+    want = want === undefined ? S.bz : want;
+    return { opts, bz: want && opts.some((o) => o.id === want) ? want : autoBz(opts, cls, pts[0]) };
+  }
+  function optRoutes(pts, cls, want) {
+    const { opts, bz } = tripBz(pts, cls, want);
+    const o = bz && opts.find((x) => x.id === bz);
+    return o ? o.rs : routesVia(pts, cls);
+  }
+  const plan = (a, b, cls) => optRoutes([a, b], cls)[0] || null;
+  const tripRoutes = (cls) => (S.entry && S.exit ? optRoutes(tripPoints(), cls) : []);
 
   // ------------------------------------------------------------ köprü ve tüneller
   // KGM gişe tablolarına dahil olmayan geçişler (Avrasya Tüneli, Boğaz köprüleri) rotaya ayrıca eklenir.
@@ -314,6 +399,8 @@ window.RadarHesap = (function () {
     ((table && table.otoyollar) || []).forEach((o) => (o.dahil_gecisler || []).forEach((id) => inTable.add(id)));
     S.extras = (crossings || []).filter((c) => !inTable.has(c.id) && c.current && c.current.classes);
     S.included = (crossings || []).filter((c) => inTable.has(c.id));
+    S.planCache.clear();   // Boğaz geçişi ücretleri planın parçası
+    S.bzCache.clear();
   }
   // Geçiş seçilen rotanın uzağındaysa (ör. İstanbul'daki tünel Ankara rotasında) uyarı verilir.
   const FAR_KM = 30;
@@ -322,7 +409,7 @@ window.RadarHesap = (function () {
     if (!p) return pts;
     p.legs.forEach((l) => {
       if (l.link || l.stop) return;
-      if (l.sgs) { if (hasPos(l)) pts.push(l); return; }
+      if (l.sgs || l.gx) { if (hasPos(l)) pts.push(l); return; }
       const step = l.a.i < l.b.i ? 1 : -1;
       for (let i = l.a.i; i !== l.b.i + step; i += step) { const st = l.a.road.istasyonlar[i]; if (hasPos(st)) pts.push(st); }
     });
@@ -341,7 +428,7 @@ window.RadarHesap = (function () {
     const pts = [];
     p.legs.forEach((l) => {
       if (l.link || l.stop) return;
-      if (l.sgs) { if (hasPos(l)) pts.push([l.lat, l.lon]); return; }
+      if (l.sgs || l.gx) { if (hasPos(l)) pts.push([l.lat, l.lon]); return; }
       if (hasPos(l.a) && hasPos(l.b)) routePath(l.a, l.b).forEach((x) => pts.push(x));
     });
     let path = 0;
@@ -387,7 +474,11 @@ window.RadarHesap = (function () {
     return Math.round(t * 100) / 100;
   }
   const addFare = (base, cls) => { const x = xTotal(cls); return base == null || x == null ? null : Math.round((base + x) * 100) / 100; };
-  const blockedBy = (cls) => picked().filter((c) => xFare(c, cls) == null);
+  // Geçilemeyenler: eklenen köprü/tüneller ve rotanın Boğaz geçişi (sınıf değişince seçili geçiş geçilemez olabilir).
+  const blockedBy = (cls) => {
+    const gx = S.gxId ? S.extras.find((c) => c.id === S.gxId) : null;
+    return picked().concat(gx ? [gx] : []).filter((c) => xFare(c, cls) == null);
+  };
   const xNote = (c) => (c.current && c.current.gece && c.current.gece.classes && c.current.gece.classes[S.cls] != null
     ? `Gece ${c.current.gece.saat || ""}: ${tl(Number(c.current.gece.classes[S.cls]))}` : c.operator || "");
   const xIcon = (c, no) => (no ? I.tunnelNo : c.tur === "tunel" ? I.tunnel : I.bridge);
@@ -400,7 +491,12 @@ window.RadarHesap = (function () {
 
   function toggleExtra(id, on) {
     if (on === undefined) on = !S.extra.has(id);
-    if (on) S.extra.add(id); else S.extra.delete(id);
+    // Boğaz'ı geçen rotada şehir içi geçiş eklenmez, rotanın Boğaz geçişi olarak seçilir (iki kez sayılmaz).
+    const tb = S.entry && S.exit ? tripBz(tripPoints()) : null;
+    if (tb && tb.opts.some((o) => o.id === id)) {
+      if (on) { S.bz = id; S.alt = 0; }
+      S.extra.delete(id);
+    } else if (on) S.extra.add(id); else S.extra.delete(id);
     renderExtras();
     update(true);
   }
@@ -409,12 +505,13 @@ window.RadarHesap = (function () {
     const box = $("#trip-extras");
     if (!box) return;
     box.innerHTML = S.extras.map((c) => {
-      const v = xFare(c, S.cls), on = S.extra.has(c.id);
-      const note = v != null && c.kisit_notu ? c.kisit_notu : "";
-      return `<label class="x-row${v == null ? " is-off" : ""}">
-        <input type="checkbox" data-extra="${esc(c.id)}" ${on ? "checked" : ""} ${v == null && !on ? "disabled" : ""}><span class="x-box" aria-hidden="true">${I.check}</span>
+      const v = xFare(c, S.cls), route = c.id === S.gxId, on = S.extra.has(c.id) || route;
+      const opt = !route && (S.bzIds || []).includes(c.id);
+      const note = route ? "Rotanın Boğaz geçişi" : opt && v != null ? "Seçersen Boğaz buradan geçilir" : v != null && c.kisit_notu ? c.kisit_notu : "";
+      return `<label class="x-row${v == null ? " is-off" : ""}${route ? " is-route" : ""}">
+        <input type="checkbox" data-extra="${esc(c.id)}" ${on ? "checked" : ""} ${route || (v == null && !on) ? "disabled" : ""}><span class="x-box" aria-hidden="true">${I.check}</span>
         <span class="x-n">${esc(c.name)}${note ? `<small>${esc(note)}</small>` : ""}</span>
-        ${v != null ? `<span class="x-v">${esc(tl(v))}</span>` : `<span class="tag no">${esc(S.cls)}. sınıf geçemez</span>`}</label>`;
+        ${route && v != null ? `<span class="tag ok">Rotada</span>` : v != null ? `<span class="x-v">${esc(tl(v))}</span>` : `<span class="tag no">${esc(S.cls)}. sınıf geçemez</span>`}</label>`;
     }).join("");
     // Otoyol ücretine dahil geçişler listede yok: neden olmadıkları not olarak yazılır.
     const note = $("#extras-note");
@@ -423,7 +520,7 @@ window.RadarHesap = (function () {
       note.hidden = !ns.length;
       if (ns.length) {
         const list = ns.length > 1 ? `${ns.slice(0, -1).join(", ")} ve ${ns[ns.length - 1]}` : ns[0];
-        note.innerHTML = `${I.info}<span><b>${esc(list)}</b> ${ns.length > 1 ? "köprüleri" : "köprüsü"} otoyol ücretine dahildir. Rotanız geçerse özette kendiliğinden görünür, ayrıca eklenmez.</span>`;
+        note.innerHTML = `${I.info}<span><b>${esc(list)}</b> ${ns.length > 1 ? "köprüleri" : "köprüsü"} otoyol ücretine dahildir. Rotanız geçerse özette kendiliğinden görünür, ayrıca eklenmez. Avrupa ↔ Asya rotalarında Boğaz'ı nereden geçeceğini sonuçtan seçersin.</span>`;
       }
     }
     const xs = picked(), t = xTotal(S.cls);
@@ -492,7 +589,7 @@ window.RadarHesap = (function () {
       // Ara durak: son noktadan (giriş ya da son durak) ulaşılan ve çıkışa devam edilebilen gişeler; fiyat yeni toplam.
       const pts = tripPoints(), prev = pts[pts.length - 2], b = S.exit;
       if (!prev || !b) return items.concat({ note: "Önce giriş ve çıkış gişesini seç" });
-      const before = pts.length > 2 ? routesVia(pts.slice(0, -1)) : null;
+      const before = pts.length > 2 ? optRoutes(pts.slice(0, -1)) : null;
       const base = before ? (before.length ? planFare(before[0], S.cls) : null) : 0;
       const pool = S.stations.filter((s) => s.key !== prev.key && s.key !== b.key && inReg(s) && s.canEnter !== false && s.canExit !== false
         && (!tokens.length || tokens.every((t) => s.search.includes(t))));
@@ -527,14 +624,14 @@ window.RadarHesap = (function () {
       const near = S.stops.length ? (role === "cikis" ? S.stops[S.stops.length - 1] : S.stops[0]) : other;
       const pool = S.stations.filter((s) => s.key !== other.key && s.key !== near.key && inReg(s) && (!tokens.length || tokens.every((t) => s.search.includes(t))));
       const via = (s) => (role === "cikis" ? [other, ...S.stops, s] : [s, ...S.stops, other]);
-      const rows = pool.map((s) => ({ s, p: S.stops.length ? routesVia(via(s), S.cls)[0] : role === "cikis" ? plan(other, s) : plan(s, other) })).filter((x) => x.p);
+      const rows = pool.map((s) => ({ s, p: optRoutes(via(s), S.cls)[0] })).filter((x) => x.p);
       if (tokens.length) rows.sort((x, y) => rank(x.s) - rank(y.s) || (x.s.oi !== other.oi) - (y.s.oi !== other.oi));
       else rows.sort((x, y) => (x.s.oi !== other.oi) - (y.s.oi !== other.oi) || x.s.oi - y.s.oi || x.s.i - y.s.i);
       let last = -1;
       rows.forEach(({ s, p }) => {
         if (!tokens.length && s.oi !== last) { items.push(head(s.road)); last = s.oi; }
         const f = addFare(planFare(p, S.cls), S.cls);
-        const ts = p.trips.length > 1 ? `${p.trips.length} tarife` : "";
+        const ts = [p.trips.length > 1 ? `${p.trips.length} tarife` : "", p.gx.length ? BZ_FROM[p.gx[0].id] : ""].filter(Boolean).join(" · ");
         items.push({ key: s.key, name: s.ad, current: current && current.key === s.key,
           sub: [s.yon, tokens.length ? roadShort(s.road) : s.il, p.km != null ? fmtKm.format(p.km) + " km" : "", ts].filter(Boolean).join(" · "),
           price: S.stops.length ? "Toplam " + tl(f) : tl(f) });
@@ -702,6 +799,8 @@ window.RadarHesap = (function () {
     if (other && !S.stops.length && (other.key === s.key || !(role === "giris" ? plan(s, other) : plan(other, s)))) {
       if (role === "giris") S.exit = null; else S.entry = null;
     }
+    // Yeni uç yeni yolculuktur: Boğaz geçişi seçimi otomatiğe döner (önceki rotanın seçimi taşınmaz).
+    if ((role === "giris" ? S.entry : S.exit) !== s) S.bz = null;
     if (role === "giris") S.entry = s; else S.exit = s;
     S.alt = 0; S.more = ""; S.view = "main";
     update();
@@ -711,7 +810,7 @@ window.RadarHesap = (function () {
   }
   function swap() { [S.entry, S.exit] = [S.exit, S.entry]; S.stops.reverse(); S.alt = 0; update(); }
   // Yeni hesap: rota ve eklenen köprü/tüneller birlikte temizlenir (eski geçiş yeni rotaya taşınmasın).
-  function reset() { S.entry = null; S.exit = null; S.stops = []; S.addStop = false; S.extra.clear(); S.alt = 0; S.more = ""; S.view = "main"; S.vehOpen = false; S.xOpen = false; update(); }
+  function reset() { S.entry = null; S.exit = null; S.stops = []; S.addStop = false; S.extra.clear(); S.bz = null; S.alt = 0; S.more = ""; S.view = "main"; S.vehOpen = false; S.xOpen = false; update(); }
   function setClass(cls, silent) {
     if (!CLASSES[cls]) return;
     S.cls = cls;
@@ -725,14 +824,15 @@ window.RadarHesap = (function () {
 
   // ------------------------------------------------------------ son rotalar (yalnızca bu cihazda)
 
-  // Kayıt biçimi: { ga, gi, gn, ca, ci, cn, cls, alt, x, pin, d }. d: ara duraklar [{ a, i, n }] (otoyol, sıra, ad). gn/cn gişe adının katlanmış hâlidir: tablo
+  // Kayıt biçimi: { ga, gi, gn, ca, ci, cn, cls, alt, x, pin, d, bz }. d: ara duraklar [{ a, i, n }] (otoyol, sıra, ad);
+  // bz: kullanıcının seçtiği Boğaz geçişi (yoksa otomatik). gn/cn gişe adının katlanmış hâlidir: tablo
   // değişip sıra kayarsa gişe adla yeniden bulunur, bulunamazsa kayıt yok sayılır (yanlış gişe gösterilmez).
   const MAX_RECENT = 8, MAX_PINNED = 5;   // ana ekran sabitlenmişlerin hepsini gösterir
   const validRecent = (r) => r && typeof r === "object" && !Array.isArray(r)
     && typeof r.ga === "string" && typeof r.ca === "string" && Number.isInteger(r.gi) && Number.isInteger(r.ci)
     && typeof r.cls === "string" && !!CLASSES[r.cls]
     && (r.x === undefined || (Array.isArray(r.x) && r.x.every((id) => typeof id === "string")))
-    && (r.alt === undefined || Number.isInteger(r.alt))
+    && (r.alt === undefined || Number.isInteger(r.alt)) && (r.bz === undefined || typeof r.bz === "string")
     && (r.d === undefined || (Array.isArray(r.d) && r.d.every((x) => x && typeof x.a === "string" && Number.isInteger(x.i))));
   // Sabitlenmiş (Rotalarıma kaydet) kayıtlar önce gelir.
   function recents() {
@@ -766,6 +866,7 @@ window.RadarHesap = (function () {
     const r = { ga: S.entry.road.id, gi: S.entry.i, gn: S.entry.nameKey, ca: S.exit.road.id, ci: S.exit.i, cn: S.exit.nameKey,
       cls: S.cls, alt: S.alt, x: [...S.extra], pin: pin === undefined ? false : !!pin };
     if (S.stops.length) r.d = curStops();
+    if (S.bz) r.bz = S.bz;
     const old = recents();
     const prev = old.find((x) => sameRoute(x, r));
     if (pin === undefined && prev && prev.pin) r.pin = true;   // otomatik kayıt sabitlemeyi kaldırmaz
@@ -790,7 +891,7 @@ window.RadarHesap = (function () {
   function recentPlan(r) {
     const a = stationOf(r.ga, r.gi, r.gn), b = stationOf(r.ca, r.ci, r.cn), ds = recentStops(r);
     if (!a || !b || a.key === b.key || !ds.every(Boolean)) return null;
-    const all = routesVia([a, ...ds, b], r.cls);
+    const all = optRoutes([a, ...ds, b], r.cls, r.bz || null);
     const p = all[Math.min(r.alt || 0, all.length - 1)];
     if (!p) return null;
     let v = planFare(p, r.cls);
@@ -804,6 +905,7 @@ window.RadarHesap = (function () {
     const a = stationOf(r.ga, r.gi, r.gn), b = stationOf(r.ca, r.ci, r.cn), ds = recentStops(r);
     if (!a || !b || a.key === b.key || !ds.every(Boolean)) return;
     S.entry = a; S.exit = b; S.stops = ds; S.addStop = false; S.alt = r.alt || 0; S.more = ""; S.view = "main";
+    S.bz = r.bz && BOSPHORUS.has(r.bz) ? r.bz : null;
     S.extra = new Set((r.x || []).filter((id) => S.extras.some((c) => c.id === id)));
     if (CLASSES[r.cls] && r.cls !== S.cls) { S.cls = r.cls; if (S.onClass) S.onClass(r.cls, true); }
     renderClasses(); renderExtras(); update();
@@ -820,7 +922,7 @@ window.RadarHesap = (function () {
       const a = S.stations.find((s) => s.road.id === x.ga && s.nameKey === fold(x.gn));
       const b = S.stations.find((s) => s.road.id === x.ca && s.nameKey === fold(x.cn));
       if (!a || !b) return null;
-      const all = routes(a, b, x.cls);
+      const all = optRoutes([a, b], x.cls, null);
       const p = all[Math.min(x.alt, all.length - 1)];
       if (!p) return null;
       const alt = Math.min(x.alt, all.length - 1);
@@ -862,8 +964,14 @@ window.RadarHesap = (function () {
         started = false;
         return;
       }
+      if (l.gx) {
+        const v = l.f ? l.f[k] : null, tun = l.c.tur === "tunel";
+        rows.push(`<li class="st-br st-gx"><span class="br-ic" aria-hidden="true">${tun ? I.tunnel : I.bridge}</span><span class="st-road"><span><span class="nm">${esc(l.ad)}</span></span><span class="st-sub">Boğaz geçişi · ayrı ücret${tun ? " · gündüz tarifesi" : ""}</span></span><span class="st-p${typeof v === "number" ? "" : " na"}">${typeof v === "number" ? esc(tl(v)) : "Geçemez"}</span></li>`);
+        started = true;
+        return;
+      }
       if (l.link) {
-        if (started) rows.push(`<li class="st-x" title="${esc(l.from.ad)} → ${esc(l.to.ad)}${l.km != null ? " · " + esc(fmtKm.format(l.km)) + " km" : ""}"><span class="ring" aria-hidden="true"></span><span>Aktarma · ${esc(l.to.ad)}</span><span></span></li>`);
+        if (started && !l.gecis) rows.push(`<li class="st-x" title="${esc(l.from.ad)} → ${esc(l.to.ad)}${l.km != null ? " · " + esc(fmtKm.format(l.km)) + " km" : ""}"><span class="ring" aria-hidden="true"></span><span>Aktarma · ${esc(l.to.ad)}</span><span></span></li>`);
         return;
       }
       if (l.sgs) {
@@ -910,6 +1018,15 @@ window.RadarHesap = (function () {
     const bad = blockedBy(S.cls);
     if (!bad.length) return "";
     const c = bad[0];
+    if (c.id === S.gxId) {
+      // Rotanın Boğaz geçişi bu sınıfa kapalı: geçebildiği başka bir geçiş önerilir.
+      const alt = tripBz(tripPoints()).opts.find((o) => o.id !== c.id && planFare(o.rs[0], S.cls) != null);
+      return `<div class="block-alert" role="alert">
+      <div class="ba-top"><span class="ba-ic">${I.tunnelNo}</span><div><b>${esc(passName(c))} geçemezsin</b>
+        <p>${esc(allowedText(c))}. Toplam bu yüzden hesaplanmadı.</p></div></div>
+      <div class="ba-acts">${alt ? `<button type="button" class="btn primary" data-bz-go="${esc(alt.id)}">${esc(BZ_FROM[alt.id])} geç</button>` : ""}
+        <button type="button" class="btn" data-open-veh="1">Aracı değiştir</button></div></div>`;
+    }
     return `<div class="block-alert" role="alert">
       <div class="ba-top"><span class="ba-ic">${I.tunnelNo}</span><div><b>${esc(passName(c))} geçemezsin</b>
         <p>${esc(allowedText(c))}. Toplam bu yüzden hesaplanmadı.</p></div></div>
@@ -929,13 +1046,13 @@ window.RadarHesap = (function () {
     if (S.more === "cls") {
       return `<ul class="more" aria-label="Tüm sınıflar">${Object.keys(CLASSES).map((k) => {
         const t = p ? (typeof p.total[k - 1] === "number" ? addFare(p.total[k - 1], k) : null) : xTotal(k);
-        const no = picked().some((c) => xFare(c, k) == null);
+        const no = picked().some((c) => xFare(c, k) == null) || (p && p.gx.some((l) => !l.f || l.f[k - 1] == null));
         return `<li class="${k === S.cls ? "is-on" : ""}"><span class="ov">${k}</span><span class="grow">${esc(CLASSES[k].l)}</span><b>${t != null ? esc(tl(t)) : no ? "Geçemez" : "—"}</b></li>`;
       }).join("")}</ul>`;
     }
     if (S.more === "docs") {
       const links = roads.filter((r) => r.belge && /^https?:\/\//i.test(r.belge)).map((r) => `<li><a href="${esc(r.belge)}" target="_blank" rel="noopener noreferrer">${esc(r.yol ? r.yol + " · " : "")}${esc(roadShort(r))} ↗</a></li>`)
-        .concat(picked().filter((c) => c.current && c.current.source_url && /^https?:\/\//i.test(c.current.source_url)).map((c) => `<li><a href="${esc(c.current.source_url)}" target="_blank" rel="noopener noreferrer">${esc(c.name)} ↗</a></li>`));
+        .concat(picked().concat(p ? p.gx.map((l) => l.c) : []).filter((c) => c.current && c.current.source_url && /^https?:\/\//i.test(c.current.source_url)).map((c) => `<li><a href="${esc(c.current.source_url)}" target="_blank" rel="noopener noreferrer">${esc(c.name)} ↗</a></li>`));
       return `<ul class="more" aria-label="Tarife belgeleri">${links.join("") || `<li>Belge bağlantısı yok</li>`}</ul>`;
     }
     return "";
@@ -947,7 +1064,7 @@ window.RadarHesap = (function () {
     const p = all.length ? all[idx] : null;
     if (!p && S.stops.length) {
       const pts = tripPoints();
-      const bad = pts.findIndex((x, k) => k > 0 && (x.key === pts[k - 1].key || !routes(pts[k - 1], x).length));
+      const bad = pts.findIndex((x, k) => k > 0 && (x.key === pts[k - 1].key || !optRoutes([pts[k - 1], x]).length));
       return `<div class="result-empty"><strong>${esc(pts[bad - 1].ad)} → ${esc(pts[bad].ad)}</strong>Bu durak ile sonraki nokta arasında bağlantılı bir tarife bulunamadı. Durağı çıkar ya da başka bir gişe seç.</div>`;
     }
     if (!p) {
@@ -966,6 +1083,14 @@ window.RadarHesap = (function () {
       const t = r.trips.length - (r.segs ? r.segs.length : 1);
       return `${i === 0 ? "Doğrudan" : "En ucuz"}${t > 0 ? ` · ${t} aktarma` : ""}`;
     };
+    // Boğaz geçişi: Avrupa ↔ Asya yolculuğunda geçişi kullanıcı seçer; seçmediyse önerilen (en az aktarmalı) seçilidir.
+    const tb = tripBz(tripPoints());
+    const bzPick = tb.opts.length > 1 ? `<div class="bz-pick"><div class="bz-h">${I.bridge}<span>Boğaz'ı nereden geçiyorsun?</span>${S.bz ? "" : "<small>önerilen seçili</small>"}</div>
+      <div class="route-choice bz" role="radiogroup" aria-label="Boğaz geçişi">${tb.opts.map((o) => {
+        const t = addFare(planFare(o.rs[0], S.cls), S.cls), on = o.id === tb.bz;
+        const no = o.id !== YSS && xFare(o.c, S.cls) == null;
+        return `<button type="button" role="radio" data-bz="${esc(o.id)}" aria-checked="${on}" tabindex="${on ? 0 : -1}" title="${esc(o.c.name)}"${no && !on ? " disabled" : ""}><span class="rc-k">${esc(BZ_SHORT[o.id])}</span><span class="rc-v${no ? " na" : ""}">${no ? "Geçemez" : esc(tl(t))}</span></button>`;
+      }).join("")}</div></div>` : "";
     const chooser = all.length > 1 ? `<div class="route-choice" role="radiogroup" aria-label="Rota seçeneği">${all.map((r, i) => {
       const t = addFare(planFare(r, S.cls), S.cls);
       return `<button type="button" role="radio" data-route="${i}" aria-checked="${i === idx}"><span class="rc-k">${esc(label(r, i))}</span><span class="rc-v">${esc(tl(t))}</span></button>`;
@@ -973,7 +1098,7 @@ window.RadarHesap = (function () {
     // Plaka
     let side, note = "";
     if (all.length > 1) side = `<span class="o">tek yön · ${esc(CLASSES[S.cls].l.toLocaleLowerCase("tr"))}${xs.length ? " + köprü/tünel" : ""}</span>`;
-    else side = `${p.km != null ? `<span class="km">${esc(fmtKm.format(p.km))} km</span>` : ""}<span class="o">${S.stops.length ? S.stops.length + " durak · " : ""}${p.trips.length > 1 ? p.trips.length + " tarife" : "tek tarife"}${xs.length ? " + köprü/tünel" : ""}</span>`;
+    else side = `${p.km != null ? `<span class="km">${esc(fmtKm.format(p.km))} km</span>` : ""}<span class="o">${S.stops.length ? S.stops.length + " durak · " : ""}${p.trips.length > 1 ? p.trips.length + " tarife" : p.trips.length ? "tek tarife" : "yalnız Boğaz geçişi"}${p.trips.length && p.gx.length ? " + " + esc(BZ_SHORT[p.gx[0].id]) : ""}${xs.length ? " + köprü/tünel" : ""}</span>`;
     if (all.length > 1 && !blocked) {
       const d = all[0], c = all[1];
       const diff = (planFare(d, S.cls) != null && planFare(c, S.cls) != null) ? Math.round((planFare(d, S.cls) - planFare(c, S.cls)) * 100) / 100 : null;
@@ -985,7 +1110,7 @@ window.RadarHesap = (function () {
       }
     }
     const plate = blocked
-      ? `<div class="plate-off"><span class="plate-amount">— ₺</span><span class="plate-side">${esc(CLASSES[S.cls].l)} · tek yön<br>${esc(blockedBy(S.cls)[0].name)} çıkınca hesaplanır</span></div>`
+      ? `<div class="plate-off"><span class="plate-amount">— ₺</span><span class="plate-side">${esc(CLASSES[S.cls].l)} · tek yön<br>${esc(blockedBy(S.cls)[0].name)} ${blockedBy(S.cls)[0].id === S.gxId ? "değişince" : "çıkınca"} hesaplanır</span></div>`
       : `<div class="plate" aria-label="Toplam ücret"><div class="plate-in"><div class="plate-top"><span class="plate-amount">${v != null ? esc(fmtNum.format(v)) + " ₺" : "—"}</span><span class="plate-side">${side}</span></div>${note}</div></div>`;
     const noFare = !blocked && v == null ? `<div class="result-empty">Tarifede ${esc(S.cls)}. sınıf için ücret yazılmamış.</div>` : "";
     const far = S.stops.length ? null : detour(p, a, b);
@@ -993,13 +1118,14 @@ window.RadarHesap = (function () {
     // Seçilen gişe yalnızca bağlantının ucuysa (otoyola o gişeden girilmiyor / o gişeden çıkılmıyor) yazılır.
     const ends = [];
     (p.segs || [p]).forEach((q) => {
-      const first = q.legs[0], last = q.legs.filter((l) => !l.sgs).slice(-1)[0];
-      if (first && first.link) ends.push(`${first.from.ad} gişesinden otoyola girilmez: bağlantı yolundan ${first.to.ad} gişesine geçilir.`);
-      if (last && last.link) ends.push(`${last.to.ad} gişesinden çıkılmaz: ${last.from.ad} gişesinden çıkılıp bağlantı yolundan gelinir.`);
+      // Boğaz bağlantısı (gecis) bir geçiştir, girilmeyen gişe notu yazılmaz.
+      const first = q.legs[0], last = q.legs.filter((l) => !l.sgs && !l.gx).slice(-1)[0];
+      if (first && first.link && !first.gecis) ends.push(`${first.from.ad} gişesinden otoyola girilmez: bağlantı yolundan ${first.to.ad} gişesine geçilir.`);
+      if (last && last.link && !last.gecis) ends.push(`${last.to.ad} gişesinden çıkılmaz: ${last.from.ad} gişesinden çıkılıp bağlantı yolundan gelinir.`);
     });
     const endNote = ends.length ? `<div class="result-empty">${ends.map(esc).join("<br>")}</div>` : "";
     const noPos = tripPoints().some((s) => !hasPos(s)) ? `<div class="result-empty">Gişelerden birinin konumu kayıtlı değil; güzergâh haritada çizilemedi.</div>` : "";
-    return `${blockAlertHtml()}${chooser}${plate}${noFare}${detourNote}${endNote}${stripHtml(a, b, p)}${addedHtml(p)}${noPos}${actsHtml()}
+    return `${blockAlertHtml()}${bzPick}${chooser}${plate}${noFare}${detourNote}${endNote}${stripHtml(a, b, p)}${addedHtml(p)}${noPos}${actsHtml()}
       <div class="res-links"><button type="button" class="linkbtn" data-more="cls" aria-expanded="${S.more === "cls"}">Diğer sınıflar</button>
         <button type="button" class="linkbtn" data-more="docs" aria-expanded="${S.more === "docs"}">Tarife belgeleri ↗</button></div>
       ${moreHtml(p, roads)}`;
@@ -1030,7 +1156,8 @@ window.RadarHesap = (function () {
     const add = (go, back) => { if (go == null || back == null) ok = false; else { goT += go; backT += back; } };
     if (a && b) {
       // Dönüş ayrıca hesaplanır (yöne bağlı tarifeler); seçenek varsa gidişteki seçimle aynı tür (doğrudan / en ucuz).
-      const pts = tripPoints(), there = routesVia(pts), back = routesVia(pts.slice().reverse());
+      // Dönüşte de Boğaz aynı geçişten geçilir.
+      const pts = tripPoints(), there = optRoutes(pts), back = optRoutes(pts.slice().reverse(), S.cls, tripBz(pts).bz);
       const go = there.length ? there[Math.min(S.alt, there.length - 1)] : null;
       const pb = back.length ? back[Math.min(S.alt, back.length - 1)] : null;
       const vg = planFare(go, S.cls), vb = planFare(pb, S.cls);
@@ -1090,7 +1217,7 @@ window.RadarHesap = (function () {
     g.fillText(`${a.ad} → ${b.ad}${S.stops.length ? ` · ${S.stops.length} durak` : ""}`, 120, 380);
     g.font = '500 28px "Inter", sans-serif';
     g.globalAlpha = 0.9;
-    const meta = [p.trips.length > 1 ? `${p.trips.length} tarife` : "tek tarife", p.sgs.length ? `${p.sgs.length} serbest geçiş` : "", picked().length ? `${picked().length} köprü/tünel` : "", p.km != null ? fmtKm.format(p.km) + " km" : ""].filter(Boolean).join(" · ");
+    const meta = [p.trips.length > 1 ? `${p.trips.length} tarife` : p.trips.length ? "tek tarife" : "", p.gx.length ? p.gx[0].ad : "", p.sgs.length ? `${p.sgs.length} serbest geçiş` : "", picked().length ? `${picked().length} köprü/tünel` : "", p.km != null ? fmtKm.format(p.km) + " km" : ""].filter(Boolean).join(" · ");
     g.fillText(meta, 120, 420);
     g.globalAlpha = 1;
     g.fillStyle = "#33443e";
@@ -1131,6 +1258,21 @@ window.RadarHesap = (function () {
   function update(keepView) {
     syncInputs();
     const hasResult = !!(S.entry && S.exit);
+    // Boğaz geçişi: rota Boğaz'ı geçiyorsa önceden eklenmiş şehir içi geçiş (eski bağlantı/kayıt) rotanın seçimine
+    // taşınır; rotadaki şehir içi geçiş S.gxId (köprü/tünel listesinde "Rotada"), seçenekler S.bzIds.
+    S.gxId = null; S.bzIds = []; S.bzEff = null;
+    if (hasResult) {
+      let tb = tripBz(tripPoints());
+      const moved = tb.opts.filter((o) => o.id !== YSS && S.extra.has(o.id));
+      if (moved.length) {
+        if (!S.bz) S.bz = moved[0].id;
+        moved.forEach((o) => S.extra.delete(o.id));
+        tb = tripBz(tripPoints());
+      }
+      S.bzIds = tb.opts.map((o) => o.id);
+      S.bzEff = tb.bz;
+      S.gxId = tb.bz && tb.bz !== YSS ? tb.bz : null;
+    }
     const panel = $("#panel");
     if (hasResult && !keepView && window.RadarSheet) window.RadarSheet.open();  // kapatılmışsa sonucu göster
     $("#route-fields").classList.toggle("is-compact", hasResult);
@@ -1159,7 +1301,8 @@ window.RadarHesap = (function () {
     panel.classList.toggle("has-trip", hasResult);
     $("#m-res-head").hidden = !hasResult;
     if (hasResult) {
-      $("#m-res-title").innerHTML = `<span class="m-t">${esc(S.entry.ad)} → ${esc(S.exit.ad)}</span>${S.stops.length ? `<span class="m-sub">${S.stops.length} ara durak</span>` : ""}`;
+      const sub = [S.stops.length ? `${S.stops.length} ara durak` : "", S.bzIds.length > 1 && S.bzEff ? `Boğaz: ${BZ_SHORT[S.bzEff]}` : ""].filter(Boolean).join(" · ");
+      $("#m-res-title").innerHTML = `<span class="m-t">${esc(S.entry.ad)} → ${esc(S.exit.ad)}</span>${sub ? `<span class="m-sub">${esc(sub)}</span>` : ""}`;
       const mc = $("#m-veh-chip");
       mc.innerHTML = clsChipHtml(S.cls);
       mc.setAttribute("aria-expanded", String(S.vehOpen));
@@ -1216,7 +1359,8 @@ window.RadarHesap = (function () {
         const a = find(l.a), b = find(l.b);
         if (!a || !b || typeof l.cizgi !== "string") return;
         const pts = decodePolyline(l.cizgi);
-        if (pts.length > 1) S.geoLinks.set(a.key + ">" + b.key, pts);
+        // Boğaz bağlantısının her geçiş için ayrı çizgisi vardır: anahtar "a>b#geçiş".
+        if (pts.length > 1) S.geoLinks.set(a.key + ">" + b.key + (typeof l.gecis === "string" ? "#" + l.gecis : ""), pts);
       });
     } catch (e) { S.geoRoads.clear(); S.geoLinks.clear(); }   // bozuk dosya: düz çizime dön
   }
@@ -1263,12 +1407,13 @@ window.RadarHesap = (function () {
     return pts.map((p) => [p.lat, p.lon]);
   }
   // Bağlantı yolu: geometri dosyasındaki çizgi (ters yönde ters çevrilir); yoksa gişeden serbest geçiş noktalarından
-  // geçerek öbür gişeye düz çizgi.
-  function linkPath(from, to, sgs) {
-    const fw = S.geoLinks && S.geoLinks.get(from.key + ">" + to.key);
-    const bw = !fw && S.geoLinks && S.geoLinks.get(to.key + ">" + from.key);
+  // (Boğaz bağlantısında seçilen geçişten) geçerek öbür gişeye düz çizgi.
+  function linkPath(from, to, sgs, gx) {
+    const tag = gx ? "#" + gx.id : "";
+    const fw = S.geoLinks && S.geoLinks.get(from.key + ">" + to.key + tag);
+    const bw = !fw && S.geoLinks && S.geoLinks.get(to.key + ">" + from.key + tag);
     if (fw || bw) return withEnds(from, fw || bw.slice().reverse(), to);
-    return [from].concat(sgs, [to]).filter(hasPos).map((x) => [x.lat, x.lon]);
+    return [from].concat(sgs, gx ? [gx] : [], [to]).filter(hasPos).map((x) => [x.lat, x.lon]);
   }
   // Rota parçaları: tarife yolculukları (sedir) ve bağlantılar; bağlantıda serbest geçiş varsa mor kesik çizgi.
   // Rota bir bağlantıyla başlayıp bitebilir (ör. Bursa Kuzey → Bursa Batı → Akhisar); o parça da çizilir.
@@ -1277,14 +1422,15 @@ window.RadarHesap = (function () {
     let link = null, trips = 0;
     const flush = () => {
       if (!link) return;
-      const path = linkPath(link.from, link.to, link.sgs);
+      const path = linkPath(link.from, link.to, link.sgs, link.gx);
       if (path.length >= 2) segments.push({ path, kind: link.sgs.length ? "sgs" : "trip" });
       keys.push(link.from.key, link.to.key);
       link = null;
     };
     p.legs.forEach((l) => {
       if (l.stop) { flush(); trips = 0; return; }
-      if (l.link) { flush(); link = { from: l.from, to: l.to, sgs: [] }; return; }
+      if (l.link) { flush(); link = { from: l.from, to: l.to, sgs: [], gx: null }; return; }
+      if (l.gx) { if (link) link.gx = l; return; }
       if (l.sgs) { if (link) link.sgs.push(l); return; }
       flush();
       const path = hasPos(l.a) && hasPos(l.b) ? routePath(l.a, l.b) : [];
@@ -1328,7 +1474,7 @@ window.RadarHesap = (function () {
 
   // Rota adres çubuğunda tutulmaz (sayfa açılınca alanlar boş gelsin); paylaşım bağlantısı kopyalanırken üretilir.
   function shareHash() {
-    // Biçim: #hesap=<giriş otoyolu>/<giriş sırası>~<ad>/<çıkış otoyolu>/<çıkış sırası>~<ad>/<sınıf>[/<köprü,tünel>[/<seçenek>[/<duraklar>]]]
+    // Biçim: #hesap=<giriş otoyolu>/<giriş sırası>~<ad>/<çıkış otoyolu>/<çıkış sırası>~<ad>/<sınıf>[/<köprü,tünel>[/<seçenek>[/<duraklar>[/<Boğaz geçişi>]]]]
     // Ad (katlanmış, tireli) tablo değişip sıra kayarsa gişeyi doğrulamak içindir. Seçenek: 1 = "en ucuz".
     // Duraklar: <otoyol>:<sıra>~<ad>, virgülle ayrılır.
     const a = S.entry, b = S.exit, x = picked().map((c) => encodeURIComponent(c.id)).join(",");
@@ -1336,7 +1482,11 @@ window.RadarHesap = (function () {
     const end = (s) => (s ? `${encodeURIComponent(s.road.id || "")}/${key(s)}` : "/");
     const ds = a && b ? S.stops.map((s) => `${encodeURIComponent(s.road.id)}:${key(s)}`).join(",") : "";
     const altN = a && b && S.alt > 0 && tripRoutes().length > 1 ? S.alt : 0;
-    const tail = ds ? `/${x}/${altN}/${ds}` : `${x || altN ? "/" + x : ""}${altN ? "/" + altN : ""}`;
+    // Boğaz geçişi yalnızca kullanıcı seçtiyse yazılır (otomatik seçim açan tarafta yeniden yapılır).
+    const bz = a && b && S.bz && tripBz(tripPoints()).opts.some((o) => o.id === S.bz) ? encodeURIComponent(S.bz) : "";
+    const parts = [x, altN ? String(altN) : "", ds, bz];
+    while (parts.length && !parts[parts.length - 1]) parts.pop();
+    const tail = parts.map((v) => "/" + v).join("");
     return a || b || x ? `#hesap=${end(a)}/${end(b)}/${S.cls}${tail}` : "";
   }
   // Paylaşılan bağlantıyla gelindiyse rota okunduktan sonra adres temizlenir; yenileyince boş açılır.
@@ -1354,7 +1504,7 @@ window.RadarHesap = (function () {
     if (!m) return null;
     let parts;
     try { parts = m[1].split("/").map((x) => decodeURIComponent(x)); } catch (e) { return null; }
-    const [ga, gi, ca, ci, cls, xs, alt, ds] = parts.length === 4 ? [parts[0], parts[1], parts[0], parts[2], parts[3]] : parts;
+    const [ga, gi, ca, ci, cls, xs, alt, ds, bz] = parts.length === 4 ? [parts[0], parts[1], parts[0], parts[2], parts[3]] : parts;
     const get = (id, ref) => {
       if (ref === "" || ref == null) return null;
       const [i, name] = String(ref).split("~");
@@ -1362,6 +1512,7 @@ window.RadarHesap = (function () {
     };
     const st = { cls: CLASSES[cls] ? cls : null, entry: get(ga, gi), exit: get(ca, ci),
       extra: new Set((xs || "").split(",").filter((id) => S.extras.some((c) => c.id === id))), alt: /^\d$/.test(alt || "") ? Number(alt) : 0,
+      bz: BOSPHORUS.has(bz) ? bz : null,
       stops: (ds || "").split(",").filter(Boolean).map((t) => { const k = t.lastIndexOf(":"); return k > 0 ? get(t.slice(0, k), t.slice(k + 1)) : null; }) };
     if (st.entry && st.exit && st.entry.key === st.exit.key) st.exit = null;
     // Durak çözülemezse (tablo değişmiş) duraklar bırakılır: eksik duraklı bir rota yanlış ücret gösterir.
@@ -1373,7 +1524,7 @@ window.RadarHesap = (function () {
     if (!st) return false;
     const before = S.cls;
     if (st.cls) S.cls = st.cls;
-    S.entry = st.entry; S.exit = st.exit; S.extra = st.extra; S.stops = st.stops; S.addStop = false;
+    S.entry = st.entry; S.exit = st.exit; S.extra = st.extra; S.stops = st.stops; S.addStop = false; S.bz = st.bz;
     S.alt = st.alt; S.more = ""; S.view = "main"; S.vehOpen = false; S.xOpen = false;
     return { classChanged: S.cls !== before };
   }
@@ -1451,6 +1602,15 @@ window.RadarHesap = (function () {
       if (p && $("#quick")._rows) { const row = $("#quick")._rows[Number(p.dataset.preset)]; if (row) applyRecent(row.r); }
     });
     $("#trip-result").addEventListener("click", (e) => {
+      const z = e.target.closest("[data-bz], [data-bz-go]");
+      if (z) {
+        if (z.disabled) return;
+        S.bz = z.dataset.bz || z.dataset.bzGo; S.alt = 0; S.more = "";
+        update();
+        const f = $(`#trip-result [data-bz="${S.bz}"]`);
+        if (f && z.getAttribute("role") === "radio") f.focus();
+        return;
+      }
       const r = e.target.closest("[data-route]");
       if (r) { S.alt = Number(r.dataset.route) || 0; update(); return; }
       const sr = e.target.closest("[data-stop-remove]");
@@ -1476,6 +1636,7 @@ window.RadarHesap = (function () {
       if (a.dataset.ay === "back") { S.view = "main"; update(true); }
       else if (a.dataset.ay === "save") { remember(!isPinned()); update(true); }
     });
+    radioKeys($("#trip-result"), (k) => { S.bz = k; S.alt = 0; S.more = ""; update(); }, "data-bz");
     radioKeys($("#aylik"), (k) => { S.days = Number(k); store("radar.gun", k); update(true); }, "data-day");
     $("#trip").addEventListener("submit", (e) => e.preventDefault());
     update();   // adresteki hesap= (geçerli ya da bozuk) burada temizlenir
@@ -1507,11 +1668,12 @@ window.RadarHesap = (function () {
     canAddExtra: (id) => S.extras.some((c) => c.id === id),
     isIncluded: (id) => (S.included || []).some((c) => c.id === id),
     addExtra: (id) => { if (S.extras.some((c) => c.id === id)) { S.view = "main"; toggleExtra(id, true); } },
-    hasExtra: (id) => S.extra.has(id),
+    hasExtra: (id) => S.extra.has(id) || S.gxId === id,
     // Yalnızca testler için (tests/hesap_test.js): sayfa olmadan tabloyu yükleyip rota hesaplatır.
     _test: {
       load: (table, crossings, geo) => { S.table = table; index(table); indexExtras(crossings, table); indexGeometry(geo); },
       routes, routesVia, bridgesOf, planFare, fold, xFare, offRoute, crossesIncluded, detour, geometry, decodePolyline,
+      bzOptions, tripBz, optRoutes,
       stations: () => S.stations, extras: () => S.extras,
     },
   };

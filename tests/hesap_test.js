@@ -24,7 +24,7 @@ const fails = [];
 let checks = 0;
 const ok = (cond, msg) => { checks++; if (!cond) fails.push(msg); };
 const st = (road, ad) => T.stations().find((s) => s.road.id === road && s.nameKey === T.fold(ad));
-const fmt = (p) => p.legs.map((l) => (l.link ? "~" : l.sgs ? "s:" + l.ad : `${l.a.ad}>${l.b.ad}`)).join(" ");
+const fmt = (p) => p.legs.map((l) => (l.link ? "~" : l.gx ? "x:" + l.id : l.sgs ? "s:" + l.ad : `${l.a.ad}>${l.b.ad}`)).join(" ");
 const best = (a, b, cls) => { const r = T.routes(a, b, cls); return r.length ? r[0] : null; };
 
 // 1. Osmangazi: güneye giderken köprü ücreti de alınır. Aynı gişe çifti için güney (İzmir Yönü → k) ile
@@ -95,7 +95,7 @@ endsOn.forEach(([r1, n1, r2, n2]) => {
 table.baglantilar.forEach((l) => {
   const a = T.stations().find((s) => s.road.id === l.a.otoyol && s.i === l.a.i);
   const b = T.stations().find((s) => s.road.id === l.b.otoyol && s.i === l.b.i);
-  if (!a || !b) return;
+  if (!a || !b || l.gecisler) return;   // Boğaz bağlantısı: geçiş ücretli, aşağıda (10) sınanır
   CLS.forEach((c) => [[a, b], [b, a]].forEach(([x, y]) => {
     const r = T.routes(x, y, c);
     ok(!r.length, `${x.ad} (${x.road.id}) → ${y.ad} (${y.road.id}) ${c}. sınıf: doğrudan bağlantılı, rota olmamalı: ${r.map(fmt).join(" / ")}`);
@@ -249,6 +249,65 @@ if (GB) {
   const izmirYonu = T.stations().find((s) => s.road.id === GB.id && s.i === 0);
   const istYonu = T.stations().find((s) => s.road.id === GB.id && s.i === 1);
   ok(izmirYonu.canExit === false && istYonu.canEnter === false, "Osmangazi gişeleri yarım kavşak olarak tanınmalı");
+}
+
+// 10. Boğaz geçişi (Mahmutbey ↔ Çamlıca bağlantısı): Avrupa ↔ Asya yolculuğunda geçişi kullanıcı seçer
+//     (FSM / 15 Temmuz / Avrasya / YSS). Seçilmediyse en az tarifeli, sonra en az bağlantılı seçenek; eşitlikte
+//     Kuzey Marmara / Kuzey Çevre girişinde YSS, değilse FSM. Ücret karşılaştırılmaz.
+const mah = st("avrupa-mahmutbey-edirne", "Mahmutbey"), cam = st("anadolu-camlica-akinci", "Anadolu (Çamlıca)");
+const CITY = ["fatih-sultan-mehmet", "15-temmuz-sehitler", "avrasya-tuneli"];
+const gxById = new Map(T.extras().map((c) => [c.id, c]));
+const gxOk = (id, c) => !(gxById.get(id).gecemez_siniflar || []).map(String).includes(c) && T.xFare(gxById.get(id), c) != null;
+if (mah && cam && CITY.every((id) => gxById.has(id))) {
+  CITY.forEach((id) => CLS.forEach((c) => [[mah, cam], [cam, mah]].forEach(([x, y]) => {
+    const p = T.routes(x, y, c, id)[0];
+    ok(p && p.trips.length === 0 && p.gx.length === 1 && p.gx[0].id === id,
+      `${x.ad} → ${y.ad} ${id} ${c}. sınıf: yalnız Boğaz geçişi olmalı: ${p ? fmt(p) : "rota yok"}`);
+    if (p) ok(T.planFare(p, c) === (gxOk(id, c) ? T.xFare(gxById.get(id), c) : null),
+      `${x.ad} → ${y.ad} ${id} ${c}. sınıf: toplam ${T.planFare(p, c)} geçiş ücreti olmalı`);
+  })));
+  const opts = T.bzOptions([mah, cam], "1").map((o) => o.id);
+  ok(CITY.every((id) => opts.includes(id)), `Mahmutbey → Çamlıca seçenekleri: ${opts}`);
+  ok(T.tripBz([mah, cam], "1", null).bz === "fatih-sultan-mehmet", "Mahmutbey → Çamlıca varsayılanı FSM olmalı (YSS değil)");
+  // Geçemeyen sınıfa geçemediği geçiş varsayılan olmaz.
+  CLS.forEach((c) => {
+    const bz = T.tripBz([mah, cam], c, null).bz;
+    ok(bz === "yavuz-sultan-selim" || gxOk(bz, c), `Mahmutbey → Çamlıca ${c}. sınıf varsayılanı geçemediği ${bz}`);
+  });
+  // Edirne → Çamlıca (FSM) = Edirne → Mahmutbey + FSM.
+  const edi = st("avrupa-mahmutbey-edirne", "Edirne");
+  if (edi) {
+    const p = T.routes(edi, cam, "1", "fatih-sultan-mehmet")[0], q = best(edi, mah, "1");
+    ok(p && q && Math.abs(T.planFare(p, "1") - (T.planFare(q, "1") + T.xFare(gxById.get("fatih-sultan-mehmet"), "1"))) < 0.005,
+      `Edirne → Çamlıca (FSM) ${p && T.planFare(p, "1")} = Edirne → Mahmutbey ${q && T.planFare(q, "1")} + FSM olmalı`);
+  }
+  // TEM Avrupa → TEM Anadolu: seçenekler var, şehir içi geçişte hiçbir kalem YSS'den geçmez, varsayılan YSS değil.
+  const eu = T.stations().filter((s) => s.road.id === "avrupa-mahmutbey-edirne");
+  const as = T.stations().filter((s) => s.road.id === "anadolu-camlica-akinci");
+  let crossPairs = 0;
+  eu.forEach((x) => as.forEach((y) => [[x, y], [y, x]].forEach(([u, v]) => {
+    if (u.canEnter === false || v.canExit === false) return;
+    const tb = T.tripBz([u, v], "1", null);
+    if (!tb.opts.length) return;
+    crossPairs++;
+    ok(tb.bz !== "yavuz-sultan-selim", `${u.ad} → ${v.ad}: TEM yolculuğunda varsayılan YSS olmamalı`);
+    tb.opts.filter((o) => o.id !== "yavuz-sultan-selim").forEach((o) => o.rs.forEach((p) => {
+      ok(!p.trips.some((l) => T.bridgesOf(l).some((c) => c.id === "yavuz-sultan-selim")), `${u.ad} → ${v.ad} ${o.id}: YSS'den geçen kalem: ${fmt(p)}`);
+      ok(p.gx.length === 1 && p.legs[0] !== p.gx[0], `${u.ad} → ${v.ad} ${o.id}: tek Boğaz geçişi olmalı: ${fmt(p)}`);
+      const gl = p.legs.find((l) => l.gecis);
+      ok(gl && gl.gecis === o.id && gl.km > 20 && gl.km < 60, `${u.ad} → ${v.ad} ${o.id}: Boğaz bağlantısının km'si: ${gl && gl.km}`);
+    }));
+  })));
+  ok(crossPairs > 50, `TEM Avrupa ↔ Anadolu Boğaz seçenekli çift sayısı az: ${crossPairs}`);
+  // Kuzey Marmara girişinde (Kınalı → Kurnaköy 2) YSS varsayılan; Mahmutbey → Fenertepe (Avrupa → Avrupa) yine rotasız.
+  const kin = st("kmo-kinali-odayeri", "Kınalı"), kur2 = st("kmo-kurtkoy-akyazi", "Kurnaköy 2"), fen = st("yss-kuzey-cevre", "Fenertepe");
+  if (kin && kur2) ok(T.tripBz([kin, kur2], "1", null).bz === "yavuz-sultan-selim", `Kınalı (KMO) → Kurnaköy 2 varsayılanı YSS olmalı: ${T.tripBz([kin, kur2], "1", null).bz}`);
+  if (fen) ok(!T.optRoutes([mah, fen], "1", null).length, "Mahmutbey → Fenertepe rotasız kalmalı");
+  // Boğaz geçmeyen yolculukta seçenek yok (Edirne → Mahmutbey).
+  if (edi) ok(!T.bzOptions([edi, mah], "1").length, "Edirne → Mahmutbey Boğaz seçeneği göstermemeli");
+  // Harita: geometri yoksa geçiş çizgisi gişe – geçiş – gişe.
+  const g = T.geometry(T.routes(mah, cam, "1", "15-temmuz-sehitler")[0]);
+  ok(g.segments.length === 1 && g.segments[0].path.length >= 3, `Mahmutbey → Çamlıca çizgisi: ${JSON.stringify(g.segments.map((x) => x.path.length))}`);
 }
 
 if (fails.length) {

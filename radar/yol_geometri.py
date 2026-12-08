@@ -47,7 +47,8 @@ Dosya biçimi (panel buna göre okur):
      "otoyollar": {"<otoyol id>": {"cizgi": "<polyline5>", "istasyon_n": [int|null, ...], "km": 123.4,
                                    "kollar": {"<istasyon sırası>": {"n": int, "cizgi": "<polyline5>"}}}},
      ("kollar" isteğe bağlı; yalnızca kol gişesi varsa yazılır, o gişelerin istasyon_n'i null kalır)
-     "baglantilar": [{"a": {"otoyol", "ad"}, "b": {"otoyol", "ad"}, "cizgi": "<polyline5>", "km": 12.3}]}
+     "baglantilar": [{"a": {"otoyol", "ad"}, "b": {"otoyol", "ad"}, "cizgi": "<polyline5>", "km": 12.3,
+                      "gecis": "<Boğaz bağlantısında geçiş kimliği; yoksa alan yok>"}]}
 Polyline: Google algoritması, hassasiyet 5, koordinat sırası (enlem, boylam).
 """
 
@@ -380,8 +381,11 @@ class Osrm:
                 self.uyku(kalan)
         self._son = time.monotonic()
 
-    def rota(self, noktalar: list[Nokta]) -> list[Nokta]:
-        """Noktalardan sırayla geçen araç rotası; (enlem, boylam) listesi."""
+    def rota(self, noktalar: list[Nokta], yonler: list[int] | None = None) -> list[Nokta]:
+        """Noktalardan sırayla geçen araç rotası; (enlem, boylam) listesi.
+
+        yonler: her nokta için aracın gidiş yönü (derece, kuzeyden saat yönünde; ±60° kabul). Köprü gibi iki
+        yönlü yolda nokta karşı şeride oturmasın diye verilir (yoksa çizgi köprüyü birkaç kez geçebilir)."""
         if len(noktalar) < 2:
             raise YolGeometriHatasi("rota için en az iki nokta gerekli")
         koord = ";".join(f"{lon:.6f},{lat:.6f}" for lat, lon in noktalar)
@@ -389,6 +393,10 @@ class Osrm:
         # continue_straight=false: ara noktada geri dönülebilir (yoksa OSRM dönmek için sonraki kavşağa gider)
         params = {"overview": "full", "geometries": "geojson", "steps": "false",
                   "alternatives": "false", "continue_straight": "false"}
+        if yonler is not None:
+            if len(yonler) != len(noktalar):
+                raise YolGeometriHatasi("her nokta için bir yön verilmeli")
+            params["bearings"] = ";".join(f"{int(y) % 360},60" for y in yonler)
         r = None
         for deneme in range(4):
             self._bekle()
@@ -437,15 +445,15 @@ class HatSonucu:
     kol_atlanan: list[tuple[int, str]] = field(default_factory=list)          # (gişe sırası, neden)
 
 
-def _temiz_rota(osrm: Osrm, noktalar: list[Nokta]) -> tuple[list[Nokta], list[str]]:
-    """OSRM rotası; dikenleri temizlenmiş ve sadeleştirilmiş."""
+def _temiz_rota(osrm: Osrm, noktalar: list[Nokta], yon: int | None = None) -> tuple[list[Nokta], list[str]]:
+    """OSRM rotası; dikenleri temizlenmiş ve sadeleştirilmiş. yon verilirse bütün noktalarda araç o yöne gider."""
     wps: list[Nokta] = []
     for p in noktalar:                    # aynı yerdeki gişeler (ör. köprünün iki yön gişesi) tek ara nokta
         if not wps or mesafe(wps[-1], p) > 1.0:
             wps.append(p)
     if len(wps) < 2:
         raise YolGeometriHatasi("gişelerin hepsi aynı yerde")
-    ham = sadelestir(_tekrarsiz(osrm.rota(wps)), ON_SADE_M)
+    ham = sadelestir(_tekrarsiz(osrm.rota(wps, None if yon is None else [yon] * len(wps))), ON_SADE_M)
     pts, notlar = dikenleri_temizle(ham)
     return sadelestir(pts, SADE_M), notlar
 
@@ -721,8 +729,22 @@ def baglanti_cizgisi(b: dict, otoyollar: dict[str, dict], osrm: Osrm) -> list[No
     return pts
 
 
-def _baglanti_anahtari(b: dict) -> tuple:
-    return (b["a"]["otoyol"], b["a"]["ad"], b["b"]["otoyol"], b["b"]["ad"])
+def gecis_cizgisi(b: dict, otoyollar: dict[str, dict], osrm: Osrm, konum: Nokta) -> list[Nokta]:
+    """Boğaz bağlantısının bir geçiş seçeneği: a gişesinden geçişin konumundan (köprü/tünel ortası) b gişesine.
+
+    Araç bütün noktalarda a'dan b'ye doğru (doğu ya da batı) gider; köprüde karşı şeride oturmaz."""
+    a, bb = baglanti_noktalari(b, otoyollar)[0], baglanti_noktalari(b, otoyollar)[-1]
+    yon = 90 if bb[1] >= a[1] else 270
+    pts, _ = _temiz_rota(osrm, [a, konum, bb], yon)
+    if mesafe(pts[0], a) > 1.0:
+        pts.insert(0, a)
+    if mesafe(pts[-1], bb) > 1.0:
+        pts.append(bb)
+    return pts
+
+
+def _baglanti_anahtari(b: dict, gecis: str | None = None) -> tuple:
+    return (b["a"]["otoyol"], b["a"]["ad"], b["b"]["otoyol"], b["b"]["ad"], gecis or b.get("gecis"))
 
 
 # ---------------------------------------------------------------------------- üretim
@@ -748,8 +770,11 @@ def _tablo_km(o: dict) -> float | None:
 
 
 def olustur(tablo: dict, osrm: Osrm, *, yalniz: str | None = None, onceki: dict | None = None,
-            simdi=None, ilerleme: Callable[[str], None] | None = None) -> tuple[dict, Rapor]:
-    """Ücret tablosundan geometri dosyasının içeriği. `yalniz` verilirse `onceki`nin geri kalanı korunur."""
+            simdi=None, ilerleme: Callable[[str], None] | None = None,
+            gecis_konumlari: dict[str, Nokta] | None = None) -> tuple[dict, Rapor]:
+    """Ücret tablosundan geometri dosyasının içeriği. `yalniz` verilirse `onceki`nin geri kalanı korunur.
+
+    gecis_konumlari: Boğaz bağlantısı seçeneklerinin (gecisler) ara noktası, geçiş kimliği → (enlem, boylam)."""
     otoyollar = {o["id"]: o for o in tablo.get("otoyollar") or []}
     if yalniz is not None and yalniz not in otoyollar:
         raise YolGeometriHatasi(f"otoyol tabloda yok: {yalniz} (kimlikler: {', '.join(otoyollar)})")
@@ -785,26 +810,38 @@ def olustur(tablo: dict, osrm: Osrm, *, yalniz: str | None = None, onceki: dict 
         rapor.otoyollar.append(r)
 
     baglantilar: list[dict] = []
-    for b in tablo.get("baglantilar") or []:
-        key = _baglanti_anahtari(b)
+    # Boğaz bağlantısı her geçiş seçeneği için ayrı çizgidir (gecis alanıyla)
+    isler = [(b, g, (b.get("gecisler") or {}).get(g, {}).get("yol_km")) for b in tablo.get("baglantilar") or []
+             for g in (list(b["gecisler"]) if b.get("gecisler") else [None])]
+    for b, gecis, gecis_km in isler:
+        key = _baglanti_anahtari(b, gecis)
         if yalniz is not None and yalniz not in (b["a"]["otoyol"], b["b"]["otoyol"]):
             if key in eski_bag:
                 baglantilar.append(eski_bag[key])
             continue
-        ad = f"{b['a']['ad']} ({b['a']['otoyol']}) → {b['b']['ad']} ({b['b']['otoyol']})"
-        r = {"ad": ad, "yol_km": b.get("yol_km"), "km": None, "durum": None}
+        ad = f"{b['a']['ad']} ({b['a']['otoyol']}) → {b['b']['ad']} ({b['b']['otoyol']})" + (f" · {gecis}" if gecis else "")
+        r = {"ad": ad, "yol_km": gecis_km if gecis else b.get("yol_km"), "km": None, "durum": None}
         try:
-            pts = baglanti_cizgisi(b, otoyollar, osrm)
+            if gecis:
+                konum = (gecis_konumlari or {}).get(gecis)
+                if konum is None:
+                    raise YolGeometriHatasi(f"{gecis} geçişinin konumu yok (config/crossings.yaml)")
+                pts = gecis_cizgisi(b, otoyollar, osrm, konum)
+            else:
+                pts = baglanti_cizgisi(b, otoyollar, osrm)
             km = _km(uzunluk(pts))
-            yol_km = b.get("yol_km")
+            yol_km = r["yol_km"]
             if isinstance(yol_km, (int, float)) and km > max(3 * yol_km, yol_km + 20):
                 raise YolGeometriHatasi(f"çizgi {km} km, beklenen {yol_km} km; OSRM başka yoldan gitmiş")
             r["km"] = km
             if isinstance(yol_km, (int, float)) and yol_km >= 2 and not 0.6 <= km / yol_km <= 1.6:
                 r["durum"] = "uzunluk farkı büyük"
-            baglantilar.append({"a": {"otoyol": b["a"]["otoyol"], "ad": b["a"]["ad"]},
-                                "b": {"otoyol": b["b"]["otoyol"], "ad": b["b"]["ad"]},
-                                "cizgi": polyline_kodla(pts), "km": km})
+            item = {"a": {"otoyol": b["a"]["otoyol"], "ad": b["a"]["ad"]},
+                    "b": {"otoyol": b["b"]["otoyol"], "ad": b["b"]["ad"]},
+                    "cizgi": polyline_kodla(pts), "km": km}
+            if gecis:
+                item["gecis"] = gecis
+            baglantilar.append(item)
         except YolGeometriHatasi as exc:
             r["durum"] = f"atlandı: {exc}"
         rapor.baglantilar.append(r)
@@ -909,7 +946,7 @@ def dogrulama_satirlari(rapor: Rapor, boyut: int | None = None) -> list[str]:
 
 def calistir(data_dir, *, adres: str = OSRM_VARSAYILAN, yalniz: str | None = None,
              transport: httpx.BaseTransport | None = None, bekleme: float = BEKLEME_SN,
-             yazdir: Callable[[str], None] = print) -> int:
+             yazdir: Callable[[str], None] = print, gecis_konumlari: dict[str, Nokta] | None = None) -> int:
     """CLI girişi: tabloyu okur, geometriyi çeker, dosyayı yazar, doğrulamayı yazdırır."""
     store = Store(data_dir)
     tablo = store.read(TABLO, None)
@@ -920,7 +957,8 @@ def calistir(data_dir, *, adres: str = OSRM_VARSAYILAN, yalniz: str | None = Non
     yazdir(f"Yol geometrisi OSRM'den çekiliyor ({adres}){f', yalnızca {yalniz}' if yalniz else ''}…")
     try:
         with Osrm(adres, transport=transport, bekleme=bekleme) as osrm:
-            veri, rapor = olustur(tablo, osrm, yalniz=yalniz, onceki=onceki, ilerleme=yazdir)
+            veri, rapor = olustur(tablo, osrm, yalniz=yalniz, onceki=onceki, ilerleme=yazdir,
+                                  gecis_konumlari=gecis_konumlari)
             istek = osrm.istek_sayisi
     except YolGeometriHatasi as exc:
         yazdir(f"HATA: {exc}")

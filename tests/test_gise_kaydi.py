@@ -323,7 +323,7 @@ def test_yayimlanan_baglantilar_tabloyla_tutarli():
     tablo = {o["id"]: o for o in data["otoyollar"]}
     assert len(data["baglantilar"]) == len(ut.baglanti_kaydi_oku(KAYIT))
     for b in data["baglantilar"]:
-        assert set(b) == {"a", "b", "tek_yon", "yol_km", "uzaklik_km", "ara_serbest", "ucretlendirme", "not"}
+        assert set(b) - {"gecisler"} == {"a", "b", "tek_yon", "yol_km", "uzaklik_km", "ara_serbest", "ucretlendirme", "not"}
         for u in (b["a"], b["b"]):
             assert tablo[u["otoyol"]]["istasyonlar"][u["i"]]["ad"] == u["ad"]
         assert b["ucretlendirme"] == "ayri" and b["uzaklik_km"] is not None
@@ -335,6 +335,41 @@ def test_yayimlanan_baglantilar_tabloyla_tutarli():
     assert any({b["a"]["ad"], b["b"]["ad"]} == {"Kurnaköy", "Kurnaköy 2"} for b in data["baglantilar"])
     assert tablo["yss-kuzey-cevre"]["dahil_gecisler"] == ["yavuz-sultan-selim"]
     assert tablo["izmir-aydin"]["dahil_gecisler"] == []
+
+
+def test_bogaz_baglantisi_secilebilir_gecisler():
+    """Boğaz bağlantısı (Mahmutbey ↔ Çamlıca): seçenekleri crossings.yaml'daki, tabloya dahil olmayan geçişler;
+    YSS seçenek değildir (Kuzey Çevre tablosuna dahil)."""
+    import yaml
+    data = _tablo()
+    gecis_id = {c["id"] for c in yaml.safe_load((ROOT / "config" / "crossings.yaml").read_text(encoding="utf-8"))["crossings"]}
+    dahil = {g for o in data["otoyollar"] for g in o["dahil_gecisler"]}
+    bogaz = [b for b in data["baglantilar"] if b.get("gecisler")]
+    assert [(b["a"]["ad"], b["b"]["ad"]) for b in bogaz] == [("Mahmutbey", "Anadolu (Çamlıca)")]
+    g = bogaz[0]["gecisler"]
+    assert set(g) == {"fatih-sultan-mehmet", "15-temmuz-sehitler", "avrasya-tuneli"}
+    assert set(g) <= gecis_id and not set(g) & dahil
+    assert all(20 < v["yol_km"] < 60 for v in g.values()) and not bogaz[0]["tek_yon"]
+
+
+def test_bogaz_baglantisi_kayit_hatalari(tmp_path):
+    """gecisler: tabloya dahil geçiş, tek_yon ile birlikte, boş ve sayı olmayan yol_km reddedilir."""
+    taban = ["baglantilar:", "  - a: {otoyol: x, ad: A}", "    b: {otoyol: y, ad: B}", "    yol_km: 30",
+             "    not: deneme"]
+
+    def yaz(*ek):
+        p = tmp_path / "giseler.yaml"
+        p.write_text("\n".join(taban + list(ek)) + "\n", encoding="utf-8")
+        return p
+
+    assert ut.baglanti_kaydi_oku(yaz("    gecisler: {fatih-sultan-mehmet: {yol_km: 42}}"))[0]["gecisler"] == {
+        "fatih-sultan-mehmet": {"yol_km": 42.0}}
+    for ek in (["    gecisler: {yavuz-sultan-selim: {yol_km: 42}}"],
+               ["    tek_yon: true", "    gecisler: {fatih-sultan-mehmet: {yol_km: 42}}"],
+               ["    gecisler: {fatih-sultan-mehmet: {yol_km: x}}"],
+               ["    gecisler: {}"]):
+        with pytest.raises(ut.GiseKaydiHatasi):
+            ut.baglanti_kaydi_oku(yaz(*ek))
 
 
 def test_dahil_kopru_yerleri_tabloda_bulunur():

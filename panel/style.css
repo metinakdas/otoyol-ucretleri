@@ -458,6 +458,8 @@ details[open] > summary .chev { transform: rotate(180deg); }
 .x-row.is-off { cursor: default; }
 .x-row.is-off:hover { background: none; }
 .x-row.is-off .x-n { color: var(--muted); }
+.x-row.is-route { cursor: default; }
+.x-row.is-route:hover { background: var(--brand-soft); }
 .x-row.is-off .x-box { opacity: 0.45; }
 /* Dahil köprüler notu: listenin altında, ince bilgi satırı */
 .x-note {
@@ -503,6 +505,17 @@ details[open] > summary .chev { transform: rotate(180deg); }
 .route-choice button[aria-checked="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(14, 31, 26, 0.12); }
 .route-choice button[aria-checked="true"] .rc-k { color: var(--brand-ink); }
 [data-theme="dark"] .route-choice button[aria-checked="true"] { background: var(--surface-3); box-shadow: none; }
+/* Boğaz geçişi seçimi (Avrupa ↔ Asya): rota seçeneğiyle aynı dil, dört dar seçenek */
+.bz-pick { display: flex; flex-direction: column; gap: 6px; }
+.bz-h { display: flex; align-items: center; gap: 6px; padding: 0 2px; font-size: 13px; font-weight: 600; color: var(--text-2); }
+.bz-h svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bz-h small { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--muted); }
+.route-choice.bz { grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); }
+.route-choice.bz button { min-width: 0; min-height: 50px; padding: 6px 8px; }
+.route-choice.bz .rc-k { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.route-choice.bz .rc-v { font-size: 15px; white-space: nowrap; }
+.route-choice .rc-v.na { font: 700 12px/1.6 "Inter", sans-serif; color: var(--danger-ink); }
+.route-choice button:disabled { cursor: not-allowed; opacity: 0.75; }
 
 /* Toplam plakası: imza bileşen */
 .plate { border-radius: var(--r-lg); padding: 5px; background: var(--sign); color: #fff; }

@@ -63,7 +63,8 @@ crossings:
     tariff_match: []
     panel: true
     tur: tunel
-    konum: [41.0008, 28.9995]
+    # Tünelin deniz altı kesimi (yol ekseni); harita ve Boğaz bağlantısı çizimi bu noktadan geçer.
+    konum: [41.0060, 28.9994]
     il: İstanbul
     # İşletmecinin tarifesinde yalnız otomobil, minibüs ve motosiklet var.
     gecemez_siniflar: ["3", "4", "5"]

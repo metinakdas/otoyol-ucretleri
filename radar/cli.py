@@ -241,7 +241,8 @@ def cmd_ucret_tablosu(args, cfg) -> int:
 def cmd_yol_geometri(args, cfg) -> int:
     from .yol_geometri import calistir
 
-    return calistir(cfg.data_dir, adres=args.osrm, yalniz=args.yalniz)
+    konumlar = {c.id: c.location for c in cfg.crossings if c.location}
+    return calistir(cfg.data_dir, adres=args.osrm, yalniz=args.yalniz, gecis_konumlari=konumlar)
 
 
 def cmd_yayinla(args, cfg) -> int:
