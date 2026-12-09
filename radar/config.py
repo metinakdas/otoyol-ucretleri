@@ -11,7 +11,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 
-SOURCE_TYPES = {"tarife_listesi", "liste", "rss", "sayfa", "avrasya_ucret"}
+SOURCE_TYPES = {"tarife_listesi", "liste", "rss", "sayfa", "avrasya_ucret", "resmi_gazete"}
 TIERS = {"resmi", "haber"}
 CROSSING_KINDS = {"kopru", "tunel", "otoyol"}
 CLASS_IDS = {"1", "2", "3", "4", "5", "6"}
@@ -73,6 +73,9 @@ class Settings:
     run_interval_minutes: int = 30
     unusual_increase_pct: float = 100
     tz_watch: bool = True
+    denetim: bool = True          # KGM ücret sorgulamasıyla otomatik doğruluk denetimi
+    denetim_gun: float = 7
+    denetim_ornek: int = 10
     # .env'den gelenler
     telegram_token: str = ""
     telegram_chat_id: str = ""
@@ -276,6 +279,9 @@ def load_config(root: Path | None = None, data_dir: Path | None = None) -> Confi
         run_interval_minutes=int(raw_settings.get("calisma_araligi_dakika", 30)),
         unusual_increase_pct=float(raw_settings.get("olagan_disi_artis_yuzde", 100)),
         tz_watch=bool(raw_settings.get("saat_dilimi_izle", True)),
+        denetim=bool(raw_settings.get("dogruluk_denetimi", True)),
+        denetim_gun=float(raw_settings.get("dogruluk_denetimi_gun", 7)),
+        denetim_ornek=max(1, min(30, int(raw_settings.get("dogruluk_denetimi_ornek", 10)))),
         telegram_token=os.environ.get("TELEGRAM_BOT_TOKEN", "").strip(),
         telegram_chat_id=os.environ.get("TELEGRAM_CHAT_ID", "").strip(),
         telegram_tech_chat_id=os.environ.get("TELEGRAM_TECH_CHAT_ID", "").strip(),

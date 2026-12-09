@@ -70,7 +70,7 @@ def _strip_tags(s: str) -> str:
 
 def _link(url: str, label: str) -> str:
     url = safe_url(url)
-    return f'<a href="{esc(url)}">{esc(label)}</a>' if url else esc(label)
+    return f'<a href="{html.escape(url, quote=True)}">{esc(label)}</a>' if url else esc(label)
 
 
 def _change_lines(t: Text, cfg: Config, ev: dict) -> None:

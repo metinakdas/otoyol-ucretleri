@@ -8,7 +8,7 @@ GitHub Actions her değişikliği bir commit olarak saklar, böylece tüm geçmi
 | `crossings.json` | Geçişlerin tarihli ücret kayıtları (1–6. sınıf). Eski kayıt silinmez, bitiş tarihi doldurulur. |
 | `events/*.json` | Her değişiklik kaydı: durum, kanıtlar (kaynak bağlantısı ve alıntı), yürürlük tarihi, geçmiş. |
 | `rules/*.json` | Süreli ücretsiz geçiş kuralları (kapsam, başlangıç, bitiş). |
-| `state.json` | Kaynakların son durumu: görülen başlıklar, tarife PDF'lerinin özetleri. |
+| `state.json` | Kaynakların son durumu: görülen başlıklar, tarife PDF'lerinin özetleri, okunan Resmî Gazete sayıları (`resmi-gazete`) ve doğruluk denetiminin son sonucu (`_denetim`). |
 | `health.json` | Kaynak sağlığı: son başarılı okuma, hata. |
 | `notifications.json` | Gönderilen bildirimlerin listesi (aynı bildirim iki kez gitmesin diye). |
 | `panel.json` | Web panelinin okuduğu özet. |

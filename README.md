@@ -15,6 +15,19 @@ GitHub Pages (panel), Telegram, WhatsApp (isteğe bağlı) ve e-posta (bildirim)
 - **Duyuru ve haberler:** KGM duyuruları, Ulaştırma ve Altyapı Bakanlığı haber/duyuru/basın açıklamaları ve
   Avrasya Tüneli duyuruları. Ücret değişikliği ve ücretsiz geçiş haberlerini ayıklar, hangi geçişleri
   kapsadığını ve hangilerinin **hariç** tutulduğunu (ör. yap-işlet-devret köprüleri) çıkarır.
+- **Resmî Gazete:** Her günün ve varsa mükerrer sayıların içindekiler sayfası okunur. Başlığında otoyol,
+  köprü, tünel, geçiş ücreti, serbest geçiş ya da ücretle birlikte Karayolları Genel Müdürlüğü geçen maddeler
+  bildirilir. Başlıktan ücret değişikliği ya da ücretsiz geçiş kararı anlaşılıyorsa olağan kayıt açılır (Resmî
+  Gazete resmî kaynaktır, tek başına "karar" sayılır). Anlaşılmıyorsa (ör. özelleştirme kararı, yönetmelik
+  değişikliği) ya da başlık bir iptal/erteleme bildiriyorsa bilgi amaçlı `[RESMÎ GAZETE]` bildirimi gider; açık
+  bir kayıt kendiliğinden iptal edilmez. Acele kamulaştırma ve taşınmaz kararları ile ilan bölümü dışarıda kalır.
+- **Otomatik doğruluk denetimi:** Haftada bir, gişeden gişeye ücret tablosundan rastgele 10 gişe çifti ve
+  sınıf seçilir ve KGM'nin resmî ücret sorgulamasıyla (vatandas.kgm.gov.tr/Toll) karşılaştırılır. Farklı çıkan
+  çiftler 24 saat sonra yeniden sorulur; iki denetimde üst üste farklıysa teknik gruba `[DOĞRULUK DENETİMİ]`
+  uyarısı gider. Sonuç panelde Duyurular → Kaynaklar altında görünür. Resmî sorgulama yalnızca 7 KGM otoyolunu
+  kapsar. Yeni tarifesi henüz yürürlükte olmayan (ya da 2 günden kısa süredir yürürlükte olan) otoyollar
+  denetlenmez: KGM sorgusunun güncellenmesi beklenir. Bir denetim en fazla 3 dakika sürer; KGM yanıt vermezse
+  ertesi gün yeniden denenir.
 - **Bayram ve yılbaşı takvimi:** Bilinen dönemlerden 14–21 gün önce "izleme başladı" kaydı açar; karar
   gelince aynı kayıt karara dönüşür.
 - **Hatırlatmalar:** Karar çıktığında, yürürlükten 7 ve 1 gün önce, yürürlük günü ve ücretsiz geçiş
@@ -383,6 +396,9 @@ mesajı gelir. Kapatmak için `config/settings.yaml` içinde `saat_dilimi_izle: 
 | Karar geri çekildiğinde | Telegram + e-posta | `[İPTAL / ERTELENDİ]` |
 | Bayram/yılbaşı izleme penceresi açıldığında | Telegram | `[İZLEME BAŞLADI]` |
 | Bir ülkenin saat farkı ya da yaz saati değiştiğinde | Telegram + e-posta | `[SAAT DİLİMİ DEĞİŞTİ]` |
+| Resmî Gazete'de ilgili bir madde (karar değilse) | Telegram + e-posta | `[RESMÎ GAZETE]` |
+| Ücret tablosu iki denetimde üst üste KGM sorgulamasından farklı çıktığında | Teknik grup | `[DOĞRULUK DENETİMİ]` |
+| Doğruluk denetimi 14 günden uzun yapılamadığında | Teknik grup | `[DOĞRULUK DENETİMİ YAPILAMIYOR]` |
 | Bir kaynak 24 saatten uzun okunamadığında | Teknik grup | `[KAYNAK HATASI]` |
 | Her sabah 08:00'den sonra (anlatacak bir şey varsa) | E-posta | Günlük özet |
 | Pazartesi | E-posta | Haftalık özet |
@@ -404,6 +420,8 @@ bayram günleri varsayıldı; "Olağan dışı değişim": düşüş ya da %100'
   kontrol ettikten sonra `enabled: true` yapabilirsiniz. Haberler tek başına karar sayılmaz, aynı tarihi
   veren iki bağımsız haber gerekir.
 - **Hatırlatma günleri, özet saati, uyarı eşikleri:** `config/settings.yaml`.
+- **Doğruluk denetimi:** `config/settings.yaml` içinde `dogruluk_denetimi` (açık/kapalı), `dogruluk_denetimi_gun`
+  (sıklık) ve `dogruluk_denetimi_ornek` (her denetimde karşılaştırılan gişe çifti).
 - **Harita:** Köprü ve tünel konumları `config/crossings.yaml` içindeki `konum` ve `il` alanlarındadır
   (yaklaşık; gerekirse düzeltin). Otoyol gişeleri `config/giseler.yaml` kaydındadır: otoyol kimliği altında,
   tarifedeki adıyla `ad`, `konum: [enlem, boylam]` (bilinmiyorsa `null`), `il` ve isteğe bağlı `not`.
@@ -420,6 +438,7 @@ bayram günleri varsayıldı; "Olağan dışı değişim": düşüş ya da %100'
 | `python -m radar test-bildirim` | Telegram ve e-postaya deneme mesajı |
 | `python -m radar panel` | Paneli yerelde açar. `--ornek`: örnek veri; `--port 8080` |
 | `python -m radar ucret-tablosu` | KGM tarife PDF'lerindeki gişe-gişe ücret tablolarını hemen okur, konumları gişe kaydından ekler; otoyol, gişe ve konum sayılarını ve kayıtta olmayan gişeleri yazdırır |
+| `python -m radar denetim` | Ücret tablosunu KGM'nin resmî ücret sorgulamasıyla hemen karşılaştırır (kayıt yazmaz, bildirim göndermez). `--ornek 20`: örnek sayısı |
 | `python -m radar durum` | Güncel ücretler, açık kayıtlar ve kaynak durumu |
 | `python -m radar yayinla` | Güvenlik taramasından geçirip GitHub'da yayınlar. `--deneme`: yalnızca tarama; `--yalnizca-ayarlar`: anahtarları ve güvenlik ayarlarını yeniler; `--gizli`: gizli depo; `--depo ad`: depo adı |
 
@@ -442,6 +461,12 @@ GitHub'a her gönderimde de otomatik çalışır.
   (`radar/avrasya.py`). Tünelin sınıfları KGM'den farklıdır: otomobil 1., minibüs 2., motosiklet 6. sınıf;
   3–5. sınıf araçlar tünelden geçemez. Gece tarifesi (00:00–04:59) ayrıca kaydedilir. Sitede yürürlük
   tarihi yazmadığından değişiklik, görüldüğü an "kontrol et" etiketiyle bildirilir.
+- **Resmî Gazete** maddeleri yalnızca başlıktan seçilir. PDF olarak yayımlanan metinlerin çoğu yazı tipi
+  kodlaması yüzünden metne çevrilemez; bu maddelerde bildirimde alıntı olmaz, bağlantı verilir. Başlığında
+  ilgili ifade geçmeyen düzenlemeler (ör. torba kanunlardaki bir madde) yakalanmaz.
+- **Doğruluk denetimi** yalnızca resmî sorgulamanın kapsadığı 7 KGM otoyolunda yapılabilir; köprülü ve
+  yap-işlet-devret otoyollarının tabloları denetlenemez. KGM listesinde adı farklı yazılan gişeler (ör. serbest
+  geçiş noktaları) atlanır.
 - **Otoyol gişe tabloları** ücret hesabı için okunur, ancak otoyol ücret değişikliği bildirimi yine
   "belge değişti" düzeyindedir. Tablolardaki tuhaflıklar (ör. sütunu olmayan gişe) `uyarilar` alanına yazılır.
 - Gerçek dosyada doğrulanan PDF biçimi **15 Temmuz ve FSM** tarifesidir. YSS, Osmangazi ve 1915 Çanakkale

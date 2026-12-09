@@ -761,6 +761,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
 .sources li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; }
 .sources .when { color: var(--muted); white-space: nowrap; font-size: 12px; }
 .sources .err { grid-column: 2 / -1; color: var(--danger-ink); font-size: 12px; }
+.sources .note { grid-column: 2 / -1; color: var(--muted); font-size: 12px; }
 .documents li { display: flex; flex-direction: column; gap: 1px; }
 .documents .sub { color: var(--muted); font-size: 12px; }
 .documents .removed { opacity: 0.55; }

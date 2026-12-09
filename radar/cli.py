@@ -8,6 +8,7 @@
                                     (gişe konumları config/giseler.yaml kaydından gelir)
     python -m radar yol-geometri    Otoyolların gerçek yol çizgisini OSRM'den bir kez çekip data/yol-geometri.json'a
                                     yazar (elle çalıştırılır; radar turunda yok)
+    python -m radar denetim         Ücret tablosunu KGM'nin resmî ücret sorgulamasıyla hemen karşılaştırır
     python -m radar durum           Kayıtların ve ücretlerin özetini yazdırır
     python -m radar yayinla         Projeyi güvenlik taramasından geçirip GitHub'da yayınlar
 """
@@ -129,6 +130,17 @@ def cmd_kaynak_testi(args, cfg) -> int:
                     cls = matcher.classify(l.text, src.crossings)
                     mark = f"  ← ilgili ({cls.kind or 'iptal'})" if cls else ""
                     print(f"   - {l.text[:100]}{mark}")
+            elif src.type == "resmi_gazete":
+                from . import resmi_gazete as rg
+
+                gun = now.date()
+                r = f.get(rg.fihrist_adresi(gun))
+                liste = rg.maddeler(r.text, gun)
+                print(f"   Bugünkü sayı: {len(liste)} madde" + ("" if liste else " (henüz yayımlanmamış olabilir)"))
+                for m in liste[:12]:
+                    ifade = rg.eslesen(m.baslik)
+                    mark = f"  ← ilgili ({', '.join(ifade)})" if ifade else ""
+                    print(f"   - {m.baslik[:100]}{mark}")
             elif src.type == "rss":
                 import feedparser
 
@@ -297,6 +309,42 @@ def cmd_durum(args, cfg) -> int:
 
 # ---------------------------------------------------------------------------
 
+def cmd_denetim(args, cfg) -> int:
+    from . import denetim, ucret_tablosu
+    from .fetch import Fetcher
+    from .store import Store
+
+    store = Store(cfg.data_dir)
+    data = store.read(ucret_tablosu.DOSYA, None)
+    if not denetim.denetlenebilir(data):
+        print("Ücret tablosunda resmî sorgulamanın kapsadığı otoyol yok. Önce: python -m radar ucret-tablosu")
+        return 1
+    now = tz_now()
+    args.ornek = max(1, min(30, args.ornek))
+    erken = [o["ad"] for o in denetim.denetlenebilir(data) if not denetim.yururlukte(o, now)]
+    if erken:
+        print("Uyarı: bu otoyolların tablodaki tarifesi henüz yürürlükte değil ya da yeni girdi; KGM sorgusu eski "
+              "ücreti verebilir, farklar beklenir: " + ", ".join(erken))
+    print(f"KGM ücret sorgulamasıyla karşılaştırılıyor ({args.ornek} örnek, {denetim.SORGU})…")
+    try:
+        with Fetcher(cfg.settings.user_agent, min_delay=cfg.settings.request_delay) as f:
+            sonuc = denetim.denetle(data, f, now, args.ornek)
+    except Exception as exc:
+        print(f"Denetim yapılamadı: {exc}")
+        return 1
+    isaret = {"ayni": "aynı", "farkli": "FARKLI", "belirsiz": "belirsiz"}
+    for r in sonuc["ornekler"]:
+        ek = f" · KGM {r['kgm']}" if r.get("kgm") is not None and r["durum"] == "farkli" else ""
+        neden = f" ({r['neden']})" if r.get("neden") else ""
+        print(f"  [{isaret[r['durum']]}] {r['otoyol_adi']}: {r['giris']} → {r['cikis']} {r['sinif']}. sınıf · "
+              f"tablo {r.get('tablo')}{ek}{neden}")
+    if sonuc["eslesmeyen"]:
+        print("KGM listesinde adı bulunamayan gişeler (denetlenmez): " + ", ".join(sonuc["eslesmeyen"]))
+    print(f"Sonuç: {sonuc['ayni']}/{sonuc['toplam']} aynı, {len(sonuc['farkli'])} farklı, {sonuc['belirsiz']} belirsiz. "
+          "(Bu komut kayıt yazmaz ve bildirim göndermez.)")
+    return 1 if sonuc["farkli"] else 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="python -m radar", description="Tarife Radarı: geçiş ücreti değişikliklerini izler.")
     p.add_argument("--ayrinti", action="store_true", help="Ayrıntılı günlük")
@@ -330,6 +378,10 @@ def build_parser() -> argparse.ArgumentParser:
     g.add_argument("--osrm", default="https://router.project-osrm.org", help="OSRM sunucusunun adresi")
     g.add_argument("--yalniz", metavar="OTOYOL", help="Yalnızca bu otoyolu (ve ona değen bağlantıları) yenile")
     g.set_defaults(func=cmd_yol_geometri)
+
+    dn = sub.add_parser("denetim", help="Ücret tablosunu KGM'nin resmî ücret sorgulamasıyla hemen karşılaştırır")
+    dn.add_argument("--ornek", type=int, default=10, help="Karşılaştırılacak gişe çifti sayısı (varsayılan 10)")
+    dn.set_defaults(func=cmd_denetim)
 
     d = sub.add_parser("durum", help="Kayıtların özetini yazdırır")
     d.set_defaults(func=cmd_durum)

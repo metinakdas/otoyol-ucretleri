@@ -35,3 +35,10 @@ olagan_disi_artis_yuzde: 100
 # Dünya saat dilimi değişikliklerini izle (IANA tz veritabanı). Bir ülkenin saat farkı ya da yaz saati
 # değişince Telegram/WhatsApp/e-postayla bildirilir, panelde Duyurular > Saat dilimleri altında görünür.
 saat_dilimi_izle: true
+
+# Otomatik doğruluk denetimi: PDF'lerden okunan gişe ücretleri bu kadar günde bir, KGM'nin resmî ücret
+# sorgulamasıyla (vatandas.kgm.gov.tr/Toll) rastgele gişe çiftleri üzerinden karşılaştırılır. Fark çıkarsa
+# teknik gruba uyarı gider. Sorgulama yalnızca 7 KGM otoyolunu kapsar.
+dogruluk_denetimi: true
+dogruluk_denetimi_gun: 7
+dogruluk_denetimi_ornek: 10

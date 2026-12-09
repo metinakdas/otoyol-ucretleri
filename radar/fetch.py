@@ -120,19 +120,27 @@ class Fetcher:
 
     def get(self, url: str, *, etag: str | None = None, last_modified: str | None = None,
             headers: dict | None = None) -> FetchResult:
-        if not self.allowed(url):
-            raise FetchError(f"robots.txt bu adrese erişime izin vermiyor: {url}")
         headers = dict(headers or {})
         if etag:
             headers["If-None-Match"] = etag
         if last_modified:
             headers["If-Modified-Since"] = last_modified
+        return self._request("GET", url, headers=headers)
+
+    def post(self, url: str, data: dict, *, headers: dict | None = None) -> FetchResult:
+        """Form gönderimi (ör. KGM ücret sorgulama). Yalnızca sorgu yapan, bir şey değiştirmeyen formlar için;
+        GET ile aynı kurallar: robots.txt, site başına bekleme, sunucu hatasında yeniden deneme."""
+        return self._request("POST", url, headers=dict(headers or {}), data=data)
+
+    def _request(self, method: str, url: str, *, headers: dict, data: dict | None = None) -> FetchResult:
+        if not self.allowed(url):
+            raise FetchError(f"robots.txt bu adrese erişime izin vermiyor: {url}")
         host = urlparse(url).netloc
         last_exc: Exception | None = None
         for attempt in range(self.retries + 1):
             self._wait_turn(host)
             try:
-                resp = self.client.get(url, headers=headers)
+                resp = self.client.request(method, url, headers=headers, data=data)
             except httpx.HTTPError as exc:
                 last_exc = exc
                 log.debug("İstek hatası (%s, deneme %d): %s", url, attempt + 1, exc)

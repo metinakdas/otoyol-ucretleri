@@ -75,8 +75,15 @@ def collect(src: Source, st: dict, ctx: Context) -> CollectResult:
         "rss": collect_rss,
         "sayfa": collect_sayfa,
         "avrasya_ucret": collect_avrasya_ucret,
+        "resmi_gazete": _collect_resmi_gazete,
     }[src.type]
     return handler(src, st, ctx)
+
+
+def _collect_resmi_gazete(src: Source, st: dict, ctx: Context) -> CollectResult:
+    from .resmi_gazete import collect as rg_collect
+
+    return rg_collect(src, st, ctx)
 
 
 # ---------------------------------------------------------------------------

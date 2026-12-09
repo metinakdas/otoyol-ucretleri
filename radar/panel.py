@@ -11,7 +11,7 @@ import webbrowser
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from . import bolgeler, saat_dilimi
+from . import bolgeler, denetim, saat_dilimi
 from . import calendar as cal
 from . import prices as ledger
 from .config import Config
@@ -154,6 +154,7 @@ def build(cfg: Config, *, events: dict, rules: dict, crossings_data: dict, state
         "calendar": periods,
         "bolgeler": bolgeler.panel_listesi(),
         "saat_dilimi": saat_dilimi.panel_ozeti(state),
+        "denetim": denetim.panel_ozeti(state),
     }
 
 

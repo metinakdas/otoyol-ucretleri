@@ -74,6 +74,17 @@ sources:
     crossings: [avrasya-tuneli]
     enabled: true
 
+  # --- Resmi: Resmî Gazete ---
+  # Günlük ve mükerrer sayıların içindekiler sayfası (fihrist). Başlığında otoyol, köprü, tünel, geçiş ücreti,
+  # KGM ya da yap-işlet-devret geçen maddeler bildirilir; ücret/ücretsiz geçiş kararıysa kayıt açılır.
+  # Ayrıntı: radar/resmi_gazete.py. Adres 9 Aralık 2026'da doğrulandı; robots.txt erişimi kısıtlamıyor.
+  - id: resmi-gazete
+    name: Resmî Gazete
+    type: resmi_gazete
+    tier: resmi
+    url: https://www.resmigazete.gov.tr/
+    enabled: true
+
   # --- Haber akışları (isteğe bağlı) ---
   # Google News RSS ücretsizdir; kullanım koşullarını kontrol ettikten sonra "enabled: true" yapın.
   - id: haber-ucretsiz-gecis

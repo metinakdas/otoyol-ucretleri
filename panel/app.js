@@ -787,7 +787,23 @@
     sum.className = "fold-v " + (failing ? "bad" : "good");
     $("#sources").innerHTML = enabled.map((s) => `<li><span class="dot ${s.ok === true ? "good" : s.ok === false ? "bad" : ""}" aria-hidden="true"></span>
       <span>${link(s.url, s.name)}</span><span class="when">${esc(ago(s.last_success, now))}</span>
-      ${s.ok === false ? `<span class="err">${esc((s.error || "").slice(0, 120))}</span>` : ""}</li>`).join("");
+      ${s.ok === false ? `<span class="err">${esc((s.error || "").slice(0, 120))}</span>` : ""}</li>`).join("") + auditItem(data.denetim, now);
+  }
+
+  // Doğruluk denetimi: ücret tablosu, KGM'nin resmî ücret sorgulamasıyla haftada bir karşılaştırılır
+  function auditItem(d, now) {
+    if (!d) return "";
+    const diff = d.farkli || [];
+    const cls = d.hata || diff.length ? "bad" : d.son_basari ? "good" : "";
+    const label = "Doğruluk denetimi · KGM ücret sorgulaması";
+    let note = "";
+    if (d.ertelendi) note = `Yeni tarife ${date(d.ertelendi.yururluk)} günü yürürlüğe girince denetlenecek`;
+    else if (d.hata) note = `Denetlenemedi: ${String(d.hata).slice(0, 120)}`;
+    else if (diff.length) note = `${diff.length} ücret farklı: ` + diff.slice(0, 3).map((r) =>
+      `${r.giris} → ${r.cikis} ${r.sinif}. sınıf (tablo ${r.tablo} ₺, KGM ${r.kgm} ₺)`).join("; ");
+    const when = d.son_basari ? `${d.ayni}/${d.toplam} aynı · ${ago(d.son_basari, now)}` : "bekliyor";
+    return `<li><span class="dot ${cls}" aria-hidden="true"></span><span>${link(d.sorgu, label)}</span>`
+      + `<span class="when">${esc(when)}</span>${note ? `<span class="${cls === "bad" ? "err" : "note"}">${esc(note)}</span>` : ""}</li>`;
   }
 
   function renderDocuments(data) {

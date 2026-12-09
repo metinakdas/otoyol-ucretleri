@@ -12,7 +12,7 @@ from datetime import datetime, timedelta
 import httpx
 
 from . import calendar as cal
-from . import eposta, lifecycle, notify, saat_dilimi, ucret_tablosu
+from . import denetim, eposta, lifecycle, notify, resmi_gazete, saat_dilimi, ucret_tablosu
 from . import panel as panel_mod
 from . import prices as ledger
 from .collectors import Context, collect
@@ -131,7 +131,15 @@ def run_once(
             if note.startswith("Ücret tablosu:") and "güncellendi" in note:
                 report.written.append(ucret_tablosu.DOSYA)
 
-    # 1c) Dünya saat dilimleri (tzdata sürümü yükselince). Hata radarın asıl işini etkilemez.
+    # 1c) Otomatik doğruluk denetimi: tablo, KGM'nin resmî ücret sorgulamasıyla (haftada bir). Hata turu etkilemez.
+    if not dry_run:
+        try:
+            report.notes.extend(denetim.kontrol(cfg, store, state, now, transport=transport))
+        except Exception as exc:
+            log.debug("Doğruluk denetimi hatası", exc_info=True)
+            report.notes.append(f"Doğruluk denetimi yapılamadı: {redact(exc, cfg.settings)[:200]}")
+
+    # 1d) Dünya saat dilimleri (tzdata sürümü yükselince). Hata radarın asıl işini etkilemez.
     tz_messages: list = []
     if not dry_run:
         try:
@@ -181,6 +189,8 @@ def run_once(
     messages = notify.plan(cfg, events, transitions, created_watch, health, sent, now,
                            first_run=report.first_run, n_prices=n_prices, notes=report.notes,
                            kayitsiz_giseler=kayitsiz, izleme=izleme) + tz_messages
+    if not report.first_run:   # ilk turda yalnızca kurulum mesajı gider
+        messages += resmi_gazete.mesajlar(cfg, state, sent, now) + denetim.mesajlar(state, sent, now)
     if send or dry_run:
         report.messages = notify.deliver(cfg, messages, sent, now, dry_run=dry_run, client=notify_client)
     else:
