@@ -1301,5 +1301,181 @@
     ],
     "tzdata": "2026.6",
     "iana": "2026f"
+  },
+  "resmi-gazete": {
+    "sayilar": {
+      "2026-12-07": {
+        "normal": "2026-12-09T22:35:53+03:00"
+      },
+      "2026-12-08": {
+        "normal": "2026-12-09T22:35:53+03:00",
+        "mukerrer_kontrol": "2026-12-09T22:35:53+03:00"
+      },
+      "2026-12-09": {
+        "normal": "2026-12-09T22:35:53+03:00",
+        "mukerrer_kontrol": "2026-12-09T22:35:53+03:00"
+      }
+    },
+    "seen": [
+      "5cab79c0d28f",
+      "9e51403f58c3",
+      "a2fbafcf3c22",
+      "616b7262d5cd",
+      "7808e985fac4",
+      "fc21f6ef4f3e",
+      "e09593324d39"
+    ],
+    "bildirimler": [],
+    "baslangic": "2026-12-09T22:35:53+03:00"
+  },
+  "_denetim": {
+    "son_deneme": "2026-12-09T22:35:53+03:00",
+    "son_basari": "2026-12-09T22:35:53+03:00",
+    "imza": "1b68019e9e2cbd65",
+    "sonuc": {
+      "zaman": "2026-12-09T22:35:53+03:00",
+      "toplam": 10,
+      "ayni": 10,
+      "farkli": [],
+      "belirsiz": 0,
+      "km_farki": [],
+      "otoyol": 7,
+      "eslesmeyen": [
+        "Yumurtalık Serbest B. (cukurova-adana-gaziantep)",
+        "Küçükılıçlı (avrupa-mahmutbey-edirne)"
+      ],
+      "ornekler": [
+        {
+          "otoyol": "izmir-aydin",
+          "otoyol_adi": "İzmir – Aydın Otoyolu (Işıkkent – Aydın Batı)",
+          "giris": "Germencik",
+          "cikis": "Belevi",
+          "sinif": 3,
+          "tablo": 65,
+          "km_tablo": 23.3,
+          "kgm": 65.0,
+          "km_kgm": 23.3,
+          "durum": "ayni"
+        },
+        {
+          "otoyol": "cukurova-nigde-mersin-adana",
+          "otoyol_adi": "Çukurova Otoyolu (Niğde – Mersin – Adana Batı)",
+          "giris": "Mersin Alın",
+          "cikis": "Eminlik Alın",
+          "sinif": 4,
+          "tablo": 345,
+          "km_tablo": 137.0,
+          "kgm": 345.0,
+          "km_kgm": 137.0,
+          "durum": "ayni"
+        },
+        {
+          "otoyol": "cukurova-gaziantep-sanliurfa",
+          "otoyol_adi": "Çukurova Otoyolu (Gaziantep Doğu – Şanlıurfa)",
+          "giris": "Gaziantep Doğu",
+          "cikis": "Birecik",
+          "sinif": 2,
+          "tablo": 75,
+          "km_tablo": 43.0,
+          "kgm": 75.0,
+          "km_kgm": 43.0,
+          "durum": "ayni"
+        },
+        {
+          "otoyol": "anadolu-camlica-akinci",
+          "otoyol_adi": "Anadolu Otoyolu (Çamlıca – Akıncı)",
+          "giris": "Kaynaşlı",
+          "cikis": "Adapazarı",
+          "sinif": 6,
+          "tablo": 33,
+          "km_tablo": 80.9,
+          "kgm": 33.0,
+          "km_kgm": 80.9,
+          "durum": "ayni"
+        },
+        {
+          "otoyol": "cukurova-adana-gaziantep",
+          "otoyol_adi": "Çukurova Otoyolu (Adana Doğu – Gaziantep Batı)",
+          "giris": "Sakızgediği",
+          "cikis": "Toprakkale",
+          "sinif": 5,
+          "tablo": 102,
+          "km_tablo": 6.8,
+          "kgm": 102.0,
+          "km_kgm": 6.8,
+          "durum": "ayni"
+        },
+        {
+          "otoyol": "avrupa-mahmutbey-edirne",
+          "otoyol_adi": "Avrupa Otoyolu (Mahmutbey – Edirne)",
+          "giris": "Hadımköy",
+          "cikis": "Havsa",
+          "sinif": 5,
+          "tablo": 338,
+          "km_tablo": 175.3,
+          "kgm": 338.0,
+          "km_kgm": 175.3,
+          "durum": "ayni"
+        },
+        {
+          "otoyol": "izmir-cesme",
+          "otoyol_adi": "İzmir – Çeşme Otoyolu",
+          "giris": "Karaburun",
+          "cikis": "Çeşme",
+          "sinif": 2,
+          "tablo": 56,
+          "km_tablo": 38.1,
+          "kgm": 56.0,
+          "km_kgm": 38.1,
+          "durum": "ayni"
+        },
+        {
+          "otoyol": "izmir-aydin",
+          "otoyol_adi": "İzmir – Aydın Otoyolu (Işıkkent – Aydın Batı)",
+          "giris": "Germencik",
+          "cikis": "Aydın Batı",
+          "sinif": 1,
+          "tablo": 49,
+          "km_tablo": 21.9,
+          "kgm": 49.0,
+          "km_kgm": 21.9,
+          "durum": "ayni"
+        },
+        {
+          "otoyol": "cukurova-nigde-mersin-adana",
+          "otoyol_adi": "Çukurova Otoyolu (Niğde – Mersin – Adana Batı)",
+          "giris": "Gölcük Alın",
+          "cikis": "Niğde Kuzey",
+          "sinif": 6,
+          "tablo": 15,
+          "km_tablo": 10.87,
+          "kgm": 15.0,
+          "km_kgm": 10.87,
+          "durum": "ayni"
+        },
+        {
+          "otoyol": "cukurova-gaziantep-sanliurfa",
+          "otoyol_adi": "Çukurova Otoyolu (Gaziantep Doğu – Şanlıurfa)",
+          "giris": "Gaziantep Doğu",
+          "cikis": "Şanlıurfa",
+          "sinif": 5,
+          "tablo": 237,
+          "km_tablo": 120.0,
+          "kgm": 237.0,
+          "km_kgm": 120.0,
+          "durum": "ayni"
+        }
+      ],
+      "teyit_bekliyor": 0
+    },
+    "gecmis": [
+      {
+        "zaman": "2026-12-09T22:35:53+03:00",
+        "toplam": 10,
+        "ayni": 10,
+        "farkli": 0,
+        "belirsiz": 0
+      }
+    ]
   }
 }
