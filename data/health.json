@@ -1,42 +1,42 @@
 {
   "kgm-tarifeler": {
     "ok": true,
-    "last_success": "2026-12-09T23:05:53+03:00",
+    "last_success": "2026-12-10T00:05:55+03:00",
     "info": "20 tarife belgesi, 0 değişiklik"
   },
   "kgm-duyurular": {
     "ok": true,
-    "last_success": "2026-12-09T23:05:53+03:00",
+    "last_success": "2026-12-10T00:05:55+03:00",
     "info": "52 başlık, 0 yeni, 0 ilgili"
   },
   "uab-haberler": {
     "ok": true,
-    "last_success": "2026-12-09T23:05:53+03:00",
+    "last_success": "2026-12-10T00:05:55+03:00",
     "info": "20 başlık, 0 yeni, 0 ilgili"
   },
   "uab-duyurular": {
     "ok": true,
-    "last_success": "2026-12-09T23:05:53+03:00",
+    "last_success": "2026-12-10T00:05:55+03:00",
     "info": "20 başlık, 0 yeni, 0 ilgili"
   },
   "uab-basin": {
     "ok": true,
-    "last_success": "2026-12-09T23:05:53+03:00",
+    "last_success": "2026-12-10T00:05:55+03:00",
     "info": "20 başlık, 0 yeni, 0 ilgili"
   },
   "avrasya-haberler": {
     "ok": true,
-    "last_success": "2026-12-09T23:05:53+03:00",
+    "last_success": "2026-12-10T00:05:55+03:00",
     "info": "14 başlık, 0 yeni, 0 ilgili"
   },
   "avrasya-ucretler": {
     "ok": true,
-    "last_success": "2026-12-09T23:05:53+03:00",
+    "last_success": "2026-12-10T00:05:55+03:00",
     "info": "değişiklik yok"
   },
   "resmi-gazete": {
     "ok": true,
-    "last_success": "2026-12-09T23:05:53+03:00",
-    "info": "yeni sayı beklenmiyor"
+    "last_success": "2026-12-10T00:05:55+03:00",
+    "info": "1 sayı okundu, 12 yeni madde, 0 ilgili"
   }
 }
