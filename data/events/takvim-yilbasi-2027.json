@@ -1,0 +1,31 @@
+{
+  "id": "takvim-yilbasi-2027",
+  "kind": "ucret_degisikligi",
+  "status": "sinyal",
+  "title": "2027 yılbaşı ücret dönemi yaklaşıyor (1 Ocak 2027): geçiş ücreti değişikliği izleniyor",
+  "crossings": [
+    "15-temmuz-sehitler",
+    "fatih-sultan-mehmet",
+    "kgm-otoyollari"
+  ],
+  "excluded": [],
+  "documents": [],
+  "prices": {},
+  "effective_from": null,
+  "effective_to": null,
+  "period_id": "yilbasi-2027",
+  "flags": [
+    "takvim"
+  ],
+  "evidence": [],
+  "applied": false,
+  "created_at": "2026-12-11T00:05:50+03:00",
+  "updated_at": "2026-12-11T00:05:50+03:00",
+  "history": [
+    {
+      "at": "2026-12-11T00:05:50+03:00",
+      "status": "sinyal",
+      "note": "İzleme dönemi başladı"
+    }
+  ]
+}

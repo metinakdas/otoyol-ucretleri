@@ -653,10 +653,6 @@
         "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Root/default.aspx"
       },
       {
-        "title": "Duyurular.aspx?utm_source=chatgpt",
-        "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Root/Duyurular.aspx?utm%255Fsource=chatgpt%2Ecom"
-      },
-      {
         "title": "Genel Müdür Yardımcılarımız",
         "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Kurumsal/GenelMudYard.aspx"
       },
@@ -675,6 +671,10 @@
       {
         "title": "Kurumsal Mali Durum ve Beklentiler Raporu",
         "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/MerkezBirimler/Kurumsal/MaliDurum/malidurum.pdf"
+      },
+      {
+        "title": "Uluslararası Karayolu Güzergahları",
+        "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Kurumsal/GlobalProjeler.aspx"
       }
     ]
   },
@@ -1319,6 +1319,10 @@
       "2026-12-10": {
         "normal": "2026-12-10T00:05:55+03:00",
         "mukerrer_kontrol": "2026-12-10T23:06:01+03:00"
+      },
+      "2026-12-11": {
+        "normal": "2026-12-11T00:05:50+03:00",
+        "mukerrer_kontrol": "2026-12-11T00:05:50+03:00"
       }
     },
     "seen": [
@@ -1340,7 +1344,22 @@
       "b1b19a755e9f",
       "820a6e82fccf",
       "170601bad6aa",
-      "3ed41b41f7de"
+      "3ed41b41f7de",
+      "ee252b57269f",
+      "11dc4e872990",
+      "72f02102a9b1",
+      "2c6c4f86cc13",
+      "67ea723be12f",
+      "7e4ea909867c",
+      "1e88dee867b6",
+      "97d5449bf8d3",
+      "49d8e91dabc9",
+      "09a6a9ceeae3",
+      "a43e72e8889e",
+      "eae9aa4cde59",
+      "b3502fe4ccdd",
+      "3eabecdf9ecc",
+      "f38b1a14250b"
     ],
     "bildirimler": [],
     "baslangic": "2026-12-09T22:35:53+03:00"
