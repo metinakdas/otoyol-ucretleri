@@ -964,7 +964,7 @@
     ]
   },
   "_ucret_tablosu": {
-    "son_deneme": "2026-12-10T22:05:54+03:00",
+    "son_deneme": "2026-12-11T22:06:10+03:00",
     "imza": "0de4e0b28538922c",
     "belgeler": {
       "15-temmuz-sehitler-ve-fatih-sultan-mehmet-kopruleri-gecis-ucretleri-ta": {
@@ -1241,7 +1241,7 @@
         "surum": 2
       }
     },
-    "hata": null,
+    "hata": "Erişilemedi: https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Otoyollar/UcretlerYeni.aspx (timed out)",
     "son_basari": "2026-12-10T22:05:54+03:00",
     "hatalar": [],
     "otoyol": 17,
@@ -1323,11 +1323,11 @@
       },
       "2026-12-10": {
         "normal": "2026-12-10T00:05:55+03:00",
-        "mukerrer_kontrol": "2026-12-11T19:05:51+03:00"
+        "mukerrer_kontrol": "2026-12-11T22:06:10+03:00"
       },
       "2026-12-11": {
         "normal": "2026-12-11T00:05:50+03:00",
-        "mukerrer_kontrol": "2026-12-11T19:05:51+03:00"
+        "mukerrer_kontrol": "2026-12-11T22:06:10+03:00"
       }
     },
     "seen": [
