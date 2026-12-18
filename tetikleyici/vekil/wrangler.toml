@@ -10,3 +10,9 @@ preview_urls = false
 
 [observability]
 enabled = true
+
+# İstek GitHub'dan (ABD) gelse de worker Frankfurt'ta çalışır. Aralık 2026 denemeleri: KGM, Cloudflare'in
+# yalnızca Frankfurt noktasından gelen bağlantıları kabul ediyor (ABD, Amsterdam, Milano, Tel Aviv, Mumbai: 522).
+[placement]
+mode = "targeted"
+region = "aws:eu-central-1"

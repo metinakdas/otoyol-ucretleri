@@ -92,6 +92,10 @@ aktarıcıdan geçirir (`radar/fetch.py`, `VEKIL_SITELERI`); diğer kaynaklar do
 - Worker'ın `workers.dev` adresi vardır, çünkü radar ona GitHub'dan ulaşır. Doğru `X-Vekil-Anahtar` olmadan
   hiçbir şey döndürmez ve yalnızca `worker.js`'teki izinli sitelere, yalnızca https ile istek iletir.
 - Anahtar rastgele üretilir, Cloudflare'de ve GitHub Secrets'ta durur; depoya ya da ekrana yazılmaz.
+- Worker Frankfurt'a sabitlenmiştir (`wrangler.toml`, `[placement]`). 18 Aralık 2026 denemeleri: KGM,
+  Cloudflare'in yalnızca Frankfurt noktasından gelen bağlantıları kabul ediyor (ABD, Amsterdam, Milano, Tel Aviv,
+  Mumbai: 522). Avrasya Tüneli hiçbir Cloudflare noktasından açılmıyor (yalnızca Türkiye IP'lerine açık
+  görünüyor); aktarıcı Avrasya için `522` döndürür.
 
 Kurulum (depo klasöründen, PowerShell):
 
@@ -105,7 +109,7 @@ gh secret set VEKIL_URL -R metinakdas/otoyol-ucretleri -b "https://tarife-radari
 Remove-Variable a
 ```
 
-Doğrulama: Actions'ta bir turu elle başlat; panelde Kaynaklar altında KGM ve Avrasya satırları yeşile dönmeli.
+Doğrulama: Actions'ta bir turu elle başlat; panelde Kaynaklar altında KGM satırları yeşile dönmeli.
 Aktarıcı da hedefe ulaşamazsa hata kaydında `aktarıcı 502: Hedefe ulaşılamadı` görünür.
 
 Durdurmak: `npx wrangler@4.156.0 delete` (vekil klasöründe) ve iki secret'ı GitHub'dan sil. Radar bu sitelere
