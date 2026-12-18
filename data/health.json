@@ -1,27 +1,27 @@
 {
   "kgm-tarifeler": {
     "ok": true,
-    "last_success": "2026-12-18T18:35:57+03:00",
+    "last_success": "2026-12-18T19:02:26+03:00",
     "info": "20 tarife belgesi, 0 değişiklik"
   },
   "kgm-duyurular": {
     "ok": true,
-    "last_success": "2026-12-18T18:35:57+03:00",
+    "last_success": "2026-12-18T19:02:26+03:00",
     "info": "52 başlık, 0 yeni, 0 ilgili"
   },
   "uab-haberler": {
     "ok": true,
-    "last_success": "2026-12-18T18:35:57+03:00",
+    "last_success": "2026-12-18T19:02:26+03:00",
     "info": "20 başlık, 0 yeni, 0 ilgili"
   },
   "uab-duyurular": {
     "ok": true,
-    "last_success": "2026-12-18T18:35:57+03:00",
+    "last_success": "2026-12-18T19:02:26+03:00",
     "info": "20 başlık, 0 yeni, 0 ilgili"
   },
   "uab-basin": {
     "ok": true,
-    "last_success": "2026-12-18T18:35:57+03:00",
+    "last_success": "2026-12-18T19:02:26+03:00",
     "info": "20 başlık, 0 yeni, 0 ilgili"
   },
   "avrasya-haberler": {
@@ -40,7 +40,22 @@
   },
   "resmi-gazete": {
     "ok": true,
-    "last_success": "2026-12-18T18:35:57+03:00",
+    "last_success": "2026-12-18T19:02:26+03:00",
     "info": "yeni sayı beklenmiyor"
+  },
+  "haber-avrasya-aa-guncel": {
+    "ok": true,
+    "last_success": "2026-12-18T19:02:26+03:00",
+    "info": "30 haber (başlangıç kaydı)"
+  },
+  "haber-avrasya-aa-ekonomi": {
+    "ok": true,
+    "last_success": "2026-12-18T19:02:26+03:00",
+    "info": "30 haber (başlangıç kaydı)"
+  },
+  "haber-avrasya-trt-ekonomi": {
+    "ok": true,
+    "last_success": "2026-12-18T19:02:26+03:00",
+    "info": "60 haber (başlangıç kaydı)"
   }
 }
