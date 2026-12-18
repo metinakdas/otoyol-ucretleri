@@ -91,6 +91,10 @@ jobs:
           LOKI_USER: ${{ secrets.LOKI_USER }}
           LOKI_TOKEN: ${{ secrets.LOKI_TOKEN }}
           RADAR_TETIK: ${{ inputs.tetik || github.event_name }}
+          # KGM ve Avrasya Tüneli GitHub'ın IP'lerini engelliyor; bu sitelere istekler Cloudflare aktarıcısından
+          # geçer (tetikleyici/vekil/). Tanımlı değilse doğrudan denenir.
+          VEKIL_URL: ${{ secrets.VEKIL_URL }}
+          VEKIL_ANAHTAR: ${{ secrets.VEKIL_ANAHTAR }}
         run: python -m radar calistir
 
       - name: Değişiklikleri kaydet

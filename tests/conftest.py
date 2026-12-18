@@ -92,3 +92,10 @@ def web():
 @pytest.fixture
 def telegram():
     return FakeTelegram()
+
+
+@pytest.fixture(autouse=True)
+def _aktarici_kapali(monkeypatch):
+    """Testler yereldeki .env'de aktarıcı tanımlı olsa bile ona istek göndermesin."""
+    monkeypatch.delenv("VEKIL_URL", raising=False)
+    monkeypatch.delenv("VEKIL_ANAHTAR", raising=False)

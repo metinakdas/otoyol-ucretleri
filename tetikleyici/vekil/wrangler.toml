@@ -1,0 +1,12 @@
+# Tarife Radarı aktarıcısı. Kurulum: tetikleyici/KURULUM.md, "Aktarıcı (vekil)" bölümü
+name = "tarife-radari-vekil"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+# Radar bu worker'a GitHub Actions'tan ulaşır; bu yüzden workers.dev adresi açıktır.
+# Adres VEKIL_ANAHTAR olmadan hiçbir şey döndürmez ve yalnızca worker.js'teki izinli sitelere istek iletir.
+workers_dev = true
+preview_urls = false
+
+[observability]
+enabled = true

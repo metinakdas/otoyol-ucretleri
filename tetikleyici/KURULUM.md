@@ -80,3 +80,33 @@ npx wrangler@4.156.0 secret put GH_TOKEN
   kod, veri ya da secret okuyamaz. Ardından yeni bir anahtar oluşturup kaydet.
 - **Zamanlayıcıyı durdurmak:** `npx wrangler@4.156.0 delete`. Radar GitHub'ın kendi cron'uyla
   (günde birkaç tur) çalışmaya devam eder.
+
+## Aktarıcı (vekil): KGM ve Avrasya Tüneli erişimi
+
+11 Aralık 2026'dan beri `www.kgm.gov.tr`, `vatandas.kgm.gov.tr` ve `avrasyatuneli.com` GitHub Actions'ın
+IP adreslerinden gelen bağlantıları ağ düzeyinde düşürüyor (TCP bağlantısı hiç kurulmuyor; aynı makineden UAB ve
+Resmî Gazete okunuyor). `vekil/` klasöründeki ikinci worker bu sitelere giden istekleri Cloudflare üzerinden
+iletir. Radar, `VEKIL_URL` ve `VEKIL_ANAHTAR` secret'ları tanımlıysa yalnızca bu sitelere giden istekleri
+aktarıcıdan geçirir (`radar/fetch.py`, `VEKIL_SITELERI`); diğer kaynaklar doğrudan okunur.
+
+- Worker'ın `workers.dev` adresi vardır, çünkü radar ona GitHub'dan ulaşır. Doğru `X-Vekil-Anahtar` olmadan
+  hiçbir şey döndürmez ve yalnızca `worker.js`'teki izinli sitelere, yalnızca https ile istek iletir.
+- Anahtar rastgele üretilir, Cloudflare'de ve GitHub Secrets'ta durur; depoya ya da ekrana yazılmaz.
+
+Kurulum (depo klasöründen, PowerShell):
+
+```powershell
+cd tetikleyici\vekil
+npx wrangler@4.156.0 deploy          # çıktıdaki https://tarife-radari-vekil.<alt-ad>.workers.dev adresini not et
+$a = -join ((1..48) | ForEach-Object { '{0:x}' -f (Get-Random -Maximum 16) })
+$a | npx wrangler@4.156.0 secret put VEKIL_ANAHTAR
+$a | gh secret set VEKIL_ANAHTAR -R metinakdas/otoyol-ucretleri
+gh secret set VEKIL_URL -R metinakdas/otoyol-ucretleri -b "https://tarife-radari-vekil.<alt-ad>.workers.dev/"
+Remove-Variable a
+```
+
+Doğrulama: Actions'ta bir turu elle başlat; panelde Kaynaklar altında KGM ve Avrasya satırları yeşile dönmeli.
+Aktarıcı da hedefe ulaşamazsa hata kaydında `aktarıcı 502: Hedefe ulaşılamadı` görünür.
+
+Durdurmak: `npx wrangler@4.156.0 delete` (vekil klasöründe) ve iki secret'ı GitHub'dan sil. Radar bu sitelere
+yeniden doğrudan bağlanmayı dener.

@@ -298,8 +298,10 @@ hiçbir bildirim "gönderildi" sayılıp kaybolmaz.
 
 ### Kendi bilgisayarınız ya da sunucunuz
 
-Kamu siteleri yurt dışı IP'lerini zaman zaman engelleyebilir. `kaynak-testi` yerelde çalıştığı hâlde
-GitHub'da "KAYNAK HATASI" uyarıları gelirse radarı Türkiye'deki bir makinede çalıştırın. Ayarlar `.env`
+Kamu siteleri yurt dışı IP'lerini zaman zaman engelleyebilir. KGM ve Avrasya Tüneli için bu, Cloudflare
+aktarıcısıyla çözülmüştür (`tetikleyici/KURULUM.md`, "Aktarıcı (vekil)"). Başka bir kaynak `kaynak-testi` ile
+yerelde okunduğu hâlde GitHub'da "KAYNAK HATASI" veriyorsa siteyi `radar/fetch.py` içindeki `VEKIL_SITELERI`
+listesine ve aktarıcının izin listesine ekleyin ya da radarı Türkiye'deki bir makinede çalıştırın. Ayarlar `.env`
 dosyasından okunur.
 
 - **Windows (Görev Zamanlayıcı):**
