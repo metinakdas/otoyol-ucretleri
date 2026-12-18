@@ -13,6 +13,7 @@ from decimal import Decimal
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
+from urllib.parse import parse_qs, urlsplit
 
 from . import prices as ledger
 from .config import Config, CrossingCfg, Source
@@ -395,6 +396,19 @@ def collect_liste(src: Source, st: dict, ctx: Context) -> CollectResult:
     return CollectResult(candidates, info)
 
 
+def _rss_baglantisi(link: str | None) -> str | None:
+    """Bing Haberler bağlantıları yönlendirme adresidir (bing.com/news/apiclick.aspx?...&url=<haber>) ve her
+    istekte değişen bir "tid" taşır; gerçek haber adresi çıkarılır ki aynı haber her turda yeni sayılmasın."""
+    if not link:
+        return link
+    parts = urlsplit(link)
+    if parts.netloc.lower().endswith("bing.com") and parts.path.lower().endswith("/apiclick.aspx"):
+        hedef = parse_qs(parts.query).get("url", [None])[0]
+        if hedef:
+            return hedef
+    return link
+
+
 def collect_rss(src: Source, st: dict, ctx: Context) -> CollectResult:
     import feedparser
 
@@ -411,7 +425,8 @@ def collect_rss(src: Source, st: dict, ctx: Context) -> CollectResult:
     candidates: list[Candidate] = []
     cutoff = ctx.now - timedelta(days=30)
     for entry in feed.entries:
-        uid = entry.get("id") or entry.get("link") or entry.get("title", "")
+        link = _rss_baglantisi(entry.get("link"))
+        uid = entry.get("id") or link or entry.get("title", "")
         h = short_hash(uid)
         if h in seen_set:
             continue
@@ -428,10 +443,11 @@ def collect_rss(src: Source, st: dict, ctx: Context) -> CollectResult:
         summary = page_text(entry.get("summary", "")) if entry.get("summary") else ""
         source = entry.get("source") or {}
         publisher = source.get("title") if hasattr(source, "get") else None
+        publisher = publisher or entry.get("news_source")
         if not publisher and " - " in title:
             publisher = title.rsplit(" - ", 1)[1]
         cand = _candidate_from_item(
-            src, ctx, title=title, url=safe_url(entry.get("link")) or src.url, detail=summary,
+            src, ctx, title=title, url=safe_url(link) or src.url, detail=summary,
             published=published, publisher=publisher,
         )
         if cand:

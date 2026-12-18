@@ -13,7 +13,8 @@ GitHub Pages (panel), Telegram, WhatsApp (isteğe bağlı) ve e-posta (bildirim)
   yürürlük tarihini okur. 15 Temmuz, FSM, YSS, Osmangazi ve 1915 Çanakkale için ücretler tabloya yazılır
   (okunabildiği sürece; aşağıdaki "Bilinen sınırlar"a bakın); otoyol PDF'leri için "belge değişti" bilgisi verilir.
 - **Duyuru ve haberler:** KGM duyuruları, Ulaştırma ve Altyapı Bakanlığı haber/duyuru/basın açıklamaları ve
-  Avrasya Tüneli ücret haberleri (AA ve TRT Haber RSS akışlarından; aşağıdaki "Bilinen sınırlar"). Ücret değişikliği ve ücretsiz geçiş haberlerini ayıklar, hangi geçişleri
+  Altyapı Yatırımları Genel Müdürlüğü (AYGM) haberleri ve Avrasya Tüneli ücret haberleri (Bing Haberler, AA ve
+  TRT Haber RSS akışlarından; aşağıdaki "Bilinen sınırlar"). Ücret değişikliği ve ücretsiz geçiş haberlerini ayıklar, hangi geçişleri
   kapsadığını ve hangilerinin **hariç** tutulduğunu (ör. yap-işlet-devret köprüleri) çıkarır.
 - **Resmî Gazete:** Her günün ve varsa mükerrer sayıların içindekiler sayfası okunur. Başlığında otoyol,
   köprü, tünel, geçiş ücreti, serbest geçiş ya da ücretle birlikte Karayolları Genel Müdürlüğü geçen maddeler
@@ -461,8 +462,8 @@ GitHub'a her gönderimde de otomatik çalışır.
 
 - **Avrasya Tüneli** sitesi 11 Aralık 2026'dan beri yalnızca Türkiye IP'lerine açık; GitHub'dan da Cloudflare
   aktarıcısından da okunamıyor. Bu yüzden `avrasya-haberler` ve `avrasya-ucretler` kaynakları kapalıdır; ücret
-  değişiklikleri AA ve TRT Haber RSS akışlarındaki, Avrasya Tüneli'nin adı geçen ücret haberlerinden yakalanır
-  (`config/sources.yaml`, `yalniz`) ve tablo bildirim üzerine elle güncellenir. Erişim açılırsa iki kaynak yeniden
+  değişiklikleri tünelin bağlı olduğu AYGM'nin haberlerinden ve Bing Haberler (Türkiye), AA ve TRT Haber RSS
+  akışlarındaki, Avrasya Tüneli'nin adı geçen ücret haberlerinden yakalanır (`config/sources.yaml`, `yalniz`) ve tablo bildirim üzerine elle güncellenir. Erişim açılırsa iki kaynak yeniden
   açılabilir: ücretler, sitenin ücret sayfasının kendi kullandığı JSON adresinden okunur
   (`radar/avrasya.py`). Tünelin sınıfları KGM'den farklıdır: otomobil 1., minibüs 2., motosiklet 6. sınıf;
   3–5. sınıf araçlar tünelden geçemez. Gece tarifesi (00:00–04:59) ayrıca kaydedilir. Sitede yürürlük

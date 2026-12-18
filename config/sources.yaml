@@ -55,6 +55,17 @@ sources:
     url: https://www.uab.gov.tr/basin-aciklamalari/
     enabled: true
 
+  # Altyapı Yatırımları Genel Müdürlüğü: Avrasya Tüneli'nin bağlı olduğu kurum (yap-işlet-devret sözleşmesi).
+  # Haberleri seyrek (2026'da birkaç kez) ama resmî; Avrasya ve diğer YİD duyuruları buradan da çıkabilir.
+  # 18 Aralık 2026: GitHub'dan erişilebiliyor, robots.txt her şeye izin veriyor. Duyurular sayfası yalnızca
+  # ihale ilanı yayımladığı için izlenmez.
+  - id: aygm-haberler
+    name: AYGM haberleri
+    type: liste
+    tier: resmi
+    url: https://aygm.uab.gov.tr/haberler/
+    enabled: true
+
   # --- Resmi: YİD işletmecileri ---
   - id: avrasya-haberler
     name: Avrasya Tüneli haber ve duyuruları
@@ -80,9 +91,18 @@ sources:
     # açılırsa (python -m radar kaynak-testi ile GitHub'da denenebilir) yeniden "enabled: true" yapın.
     enabled: false
 
-  # İşletmecinin sitesi okunamadığı için Avrasya ücret değişiklikleri haber ajanslarının RSS akışlarından
-  # yakalanır ("yalniz": yalnızca Avrasya Tüneli'nin adı geçen ücret haberleri). Ücret tablosu bildirim
-  # geldiğinde elle güncellenir. Google Haberler araması robots.txt'te kapalı olduğu için kullanılmaz.
+  # İşletmecinin sitesi okunamadığı için Avrasya ücret değişiklikleri haber akışlarından yakalanır
+  # ("yalniz": yalnızca Avrasya Tüneli'nin adı geçen ücret haberleri). Ücret tablosu bildirim geldiğinde elle
+  # güncellenir. Google Haberler araması robots.txt'te kapalı; Bing Haberler'in RSS biçimi açık ve Türkiye
+  # pazarında (mkt=tr-TR) tüm yayınlardaki "Avrasya Tüneli" haberlerini verir. AA ve TRT akışları yedektir.
+  - id: haber-avrasya-bing
+    name: "Haber (Bing Haberler): Avrasya Tüneli"
+    type: rss
+    tier: haber
+    url: https://www.bing.com/news/search?q=%22Avrasya+T%C3%BCneli%22&format=rss&mkt=tr-TR
+    yalniz: [avrasya-tuneli]
+    enabled: true
+
   - id: haber-avrasya-aa-guncel
     name: "Haber (AA güncel): Avrasya Tüneli"
     type: rss
@@ -104,6 +124,14 @@ sources:
     type: rss
     tier: haber
     url: https://www.trthaber.com/ekonomi_articles.rss
+    yalniz: [avrasya-tuneli]
+    enabled: true
+
+  - id: haber-avrasya-trt-turkiye
+    name: "Haber (TRT Haber Türkiye): Avrasya Tüneli"
+    type: rss
+    tier: haber
+    url: https://www.trthaber.com/turkiye_articles.rss
     yalniz: [avrasya-tuneli]
     enabled: true
 

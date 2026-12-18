@@ -42,3 +42,37 @@ def test_yalniz_avrasya_ucret_haberleri_gecer(cfg, web):
     sonuc = collect_rss(src, st, ctx)
     assert [c.title for c in sonuc.candidates] == ["Avrasya Tüneli geçiş ücretlerine yeni yılda zam geldi"]
     assert sonuc.candidates[0].crossings == ["avrasya-tuneli"]
+
+
+BING = "https://www.bing.com/news/search?q=%22Avrasya+T%C3%BCneli%22&format=rss&mkt=tr-TR"
+
+
+def _bing(tid, simdi):
+    tarih = (simdi - timedelta(hours=1)).strftime("%a, %d %b %Y %H:%M:%S GMT")
+    oge = ("<item><title>Avrasya Tüneli geçiş ücretine zam</title>"
+           f"<link>http://www.bing.com/news/apiclick.aspx?ref=FexRss&amp;aid=&amp;tid={tid}"
+           "&amp;url=https%3a%2f%2fwww.ornekhaber.com.tr%2favrasya-zam&amp;c=1</link>"
+           f"<pubDate>{tarih}</pubDate><News:Source>ornekhaber</News:Source></item>")
+    return ('<?xml version="1.0"?><rss version="2.0" xmlns:News="https://www.bing.com/news/search?q=&amp;format=RSS">'
+            f"<channel><title>Bing</title>{oge}</channel></rss>")
+
+
+def test_bing_baglantisi_cozulur_ve_her_turda_yeni_sayilmaz(cfg, web):
+    src = next(s for s in cfg.sources if s.id == "haber-avrasya-bing")
+    simdi = datetime.now(TZ)
+    fetcher = Fetcher(cfg.settings.user_agent, min_delay=0, respect_robots=False, transport=web.transport)
+    ctx = Context(cfg=cfg, matcher=Matcher(cfg.crossings, cfg.generic_phrases), fetcher=fetcher, now=simdi,
+                  crossings_data={})
+    st: dict = {"seen": ["baslangic"]}  # başlangıç kaydı geçilmiş say
+    web.html(BING, _bing("aaa111", simdi))
+    ilk = collect_rss(src, st, ctx).candidates
+    assert len(ilk) == 1
+    assert ilk[0].url == "https://www.ornekhaber.com.tr/avrasya-zam" and ilk[0].publisher == "ornekhaber"
+
+    web.html(BING, _bing("bbb222", simdi))  # Bing her istekte farklı tid verir
+    assert collect_rss(src, st, ctx).candidates == []
+
+
+def test_aygm_kaynagi_tanimli(cfg):
+    src = next(s for s in cfg.sources if s.id == "aygm-haberler")
+    assert src.enabled and src.type == "liste" and src.tier == "resmi"
