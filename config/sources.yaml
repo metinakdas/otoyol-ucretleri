@@ -62,7 +62,10 @@ sources:
     tier: resmi
     url: https://www.avrasyatuneli.com/haberler-ve-duyurular/
     crossings: [avrasya-tuneli]
-    enabled: true
+    # Kapalı (18 Aralık 2026): site 11 Aralık'tan beri yalnızca Türkiye IP'lerine açık; GitHub Actions'tan ve
+    # Cloudflare aktarıcısından (hiçbir noktadan) okunamıyor. Yerine "haber-avrasya" izlenir. Erişim
+    # açılırsa (python -m radar kaynak-testi ile GitHub'da denenebilir) yeniden "enabled: true" yapın.
+    enabled: false
 
   - id: avrasya-ucretler
     name: Avrasya Tüneli ücret tablosu
@@ -72,6 +75,36 @@ sources:
     # JSON olarak alır; radar da aynı adresi okur (robots.txt izin veriyor). Ayrıntı: radar/avrasya.py
     url: https://www.avrasyatuneli.com/api/toll/priceHtml
     crossings: [avrasya-tuneli]
+    # Kapalı (18 Aralık 2026): site 11 Aralık'tan beri yalnızca Türkiye IP'lerine açık; GitHub Actions'tan ve
+    # Cloudflare aktarıcısından (hiçbir noktadan) okunamıyor. Yerine "haber-avrasya" izlenir. Erişim
+    # açılırsa (python -m radar kaynak-testi ile GitHub'da denenebilir) yeniden "enabled: true" yapın.
+    enabled: false
+
+  # İşletmecinin sitesi okunamadığı için Avrasya ücret değişiklikleri haber ajanslarının RSS akışlarından
+  # yakalanır ("yalniz": yalnızca Avrasya Tüneli'nin adı geçen ücret haberleri). Ücret tablosu bildirim
+  # geldiğinde elle güncellenir. Google Haberler araması robots.txt'te kapalı olduğu için kullanılmaz.
+  - id: haber-avrasya-aa-guncel
+    name: "Haber (AA güncel): Avrasya Tüneli"
+    type: rss
+    tier: haber
+    url: https://www.aa.com.tr/tr/rss/default?cat=guncel
+    yalniz: [avrasya-tuneli]
+    enabled: true
+
+  - id: haber-avrasya-aa-ekonomi
+    name: "Haber (AA ekonomi): Avrasya Tüneli"
+    type: rss
+    tier: haber
+    url: https://www.aa.com.tr/tr/rss/default?cat=ekonomi
+    yalniz: [avrasya-tuneli]
+    enabled: true
+
+  - id: haber-avrasya-trt-ekonomi
+    name: "Haber (TRT Haber ekonomi): Avrasya Tüneli"
+    type: rss
+    tier: haber
+    url: https://www.trthaber.com/ekonomi_articles.rss
+    yalniz: [avrasya-tuneli]
     enabled: true
 
   # --- Resmi: Resmî Gazete ---

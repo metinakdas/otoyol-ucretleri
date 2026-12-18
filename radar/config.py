@@ -31,6 +31,8 @@ class Source:
     enabled: bool = True
     crossings: list[str] = field(default_factory=list)
     selector: str | None = None
+    # Doluysa bu kaynaktan yalnızca adı geçen bu geçişlerle ilgili haberler alınır (genel haber akışları için)
+    yalniz: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -235,6 +237,7 @@ def load_config(root: Path | None = None, data_dir: Path | None = None) -> Confi
             enabled=bool(item.get("enabled", True)),
             crossings=[str(c) for c in item.get("crossings") or []],
             selector=item.get("selector"),
+            yalniz=[str(c) for c in item.get("yalniz") or []],
         )
         if src.id in seen:
             raise ConfigError(f"Aynı kaynak kimliği iki kez kullanılmış: {src.id}")
@@ -249,7 +252,7 @@ def load_config(root: Path | None = None, data_dir: Path | None = None) -> Confi
     crossings = [_crossing(c) for c in raw_crossings.get("crossings", [])]
     crossing_ids = {c.id for c in crossings}
     generic_scope = [str(c) for c in raw_crossings.get("generic_scope") or []]
-    for cid in generic_scope + [c for s in sources for c in s.crossings]:
+    for cid in generic_scope + [c for s in sources for c in s.crossings + s.yalniz]:
         if cid not in crossing_ids:
             raise ConfigError(f"Tanımsız geçiş kimliği: {cid} (config/crossings.yaml)")
 

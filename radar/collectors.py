@@ -299,6 +299,8 @@ def _candidate_from_item(
         return None
     full = title + "\n" + detail
     cls = ctx.matcher.classify(full, src.crossings) or title_cls
+    if src.yalniz and not set(title_cls.crossings or cls.crossings) & set(src.yalniz):
+        return None
     kind = title_cls.kind or cls.kind
     cancel = title_cls.cancel  # iptal yalnızca başlıktan okunur
     if kind is None and not cancel:
