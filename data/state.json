@@ -1756,7 +1756,12 @@
       "e1cb227a0c57",
       "b514c81a7ca7",
       "533ec90cb050",
-      "9272564ce424"
+      "9272564ce424",
+      "dd6540603b2b",
+      "c7946afc5be7",
+      "b2043ac1cc4c",
+      "78b3d1ce03aa",
+      "34b01df2d82b"
     ]
   },
   "haber-avrasya-aa-ekonomi": {
@@ -1804,7 +1809,9 @@
       "72c1cedfcd88",
       "3d6ec5562199",
       "ccf692f99b0b",
-      "df91245fd87f"
+      "df91245fd87f",
+      "78b3d1ce03aa",
+      "f8e562bd725f"
     ]
   },
   "haber-avrasya-trt-ekonomi": {
@@ -1879,7 +1886,8 @@
       "b2148560eb77",
       "88bf3ca658cb",
       "a85f01a690b0",
-      "31611a846dd8"
+      "31611a846dd8",
+      "0c0dea8005ed"
     ]
   },
   "aygm-haberler": {
@@ -2111,7 +2119,8 @@
       "9d4a08028789",
       "faaa9aa6ce8d",
       "728659bfdcc6",
-      "32f17c779156"
+      "32f17c779156",
+      "fee847081946"
     ]
   }
 }
