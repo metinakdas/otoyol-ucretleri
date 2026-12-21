@@ -977,7 +977,7 @@
     ]
   },
   "_ucret_tablosu": {
-    "son_deneme": "2026-12-21T00:05:57+03:00",
+    "son_deneme": "2026-12-22T00:06:00+03:00",
     "imza": "0de4e0b28538922c",
     "belgeler": {
       "15-temmuz-sehitler-ve-fatih-sultan-mehmet-kopruleri-gecis-ucretleri-ta": {
@@ -1254,7 +1254,7 @@
         "surum": 2
       }
     },
-    "hata": null,
+    "hata": "HTTP 530: https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Otoyollar/UcretlerYeni.aspx",
     "son_basari": "2026-12-21T00:05:57+03:00",
     "hatalar": [],
     "otoyol": 17,
@@ -1323,10 +1323,6 @@
   },
   "resmi-gazete": {
     "sayilar": {
-      "2026-12-11": {
-        "normal": "2026-12-11T00:05:50+03:00",
-        "mukerrer_kontrol": "2026-12-12T21:05:56+03:00"
-      },
       "2026-12-12": {
         "normal": "2026-12-12T00:05:54+03:00",
         "mukerrer_kontrol": "2026-12-13T22:35:54+03:00"
@@ -1366,6 +1362,10 @@
       "2026-12-21": {
         "normal": "2026-12-21T00:05:57+03:00",
         "mukerrer_kontrol": "2026-12-21T23:05:57+03:00"
+      },
+      "2026-12-22": {
+        "normal": "2026-12-22T00:06:00+03:00",
+        "mukerrer_kontrol": "2026-12-22T00:06:00+03:00"
       }
     },
     "seen": [
@@ -1482,7 +1482,10 @@
       "2eb52a16ac5b",
       "83196d549b24",
       "b54491b8cb36",
-      "a586d2d4a632"
+      "a586d2d4a632",
+      "8008a85ff300",
+      "cbbce002c2a2",
+      "8046e6a4fdf1"
     ],
     "bildirimler": [],
     "baslangic": "2026-12-09T22:35:53+03:00"
@@ -2111,7 +2114,9 @@
       "06f14af6a4a2",
       "8657834675a0",
       "1ef0bda5546d",
-      "081ca01efb6c"
+      "081ca01efb6c",
+      "7566e6d832f2",
+      "b8c80ed4697b"
     ]
   },
   "haber-avrasya-aa-ekonomi": {
@@ -2654,7 +2659,8 @@
       "c9dc7d15ddc1",
       "48f02a2ccffe",
       "41848d23054c",
-      "e389c5d06fc5"
+      "e389c5d06fc5",
+      "e9d1381d9c07"
     ]
   }
 }
