@@ -828,7 +828,8 @@
       "4276eed258f1",
       "9345e21f73ba",
       "f227bccd1447",
-      "e8f7a37ff3a8"
+      "e8f7a37ff3a8",
+      "f491643aab74"
     ],
     "last_items": [
       {
@@ -860,8 +861,8 @@
         "url": "https://www.uab.gov.tr/akademik-yayinlar/"
       },
       {
-        "title": "TCDD İşletmesi Genel Müdürlüğü İşyerlerine 77 Sürekli İşçi Alım İlanı 18 Aralık 2026",
-        "url": "https://www.uab.gov.tr/duyurular/tcdd-isletmesi-genel-mudurlugu-isyerlerine-77-surekli-isci-alim-ilani/"
+        "title": "Kıyı Emniyeti Genel Müdürlüğü Türkiye İş Kurumu (İŞKUR) Üzerinden Sürekli İşçi Alım Duyurusu (8) 21 Aralık 2026",
+        "url": "https://www.uab.gov.tr/duyurular/kiyi-emniyeti-genel-mudurlugu-turkiye-is-kurumu-iskur-uzerinden-surekli-isci-alim-duyurusu-8/"
       }
     ]
   },
@@ -1947,7 +1948,14 @@
       "21f85c2a5871",
       "b5611d8aaa72",
       "f01b50bff60e",
-      "4847efab7096"
+      "4847efab7096",
+      "d8af2004d066",
+      "2a6a4b0f9e27",
+      "8b72a5f62b32",
+      "37122c9faafc",
+      "e076608d3c37",
+      "de196e44b212",
+      "bfe93ee7497a"
     ]
   },
   "haber-avrasya-aa-ekonomi": {
@@ -2019,7 +2027,10 @@
       "fc4b843b327d",
       "55a26386bc05",
       "35ec8093b142",
-      "21f85c2a5871"
+      "21f85c2a5871",
+      "8b72a5f62b32",
+      "e076608d3c37",
+      "de196e44b212"
     ]
   },
   "haber-avrasya-trt-ekonomi": {
@@ -2430,7 +2441,8 @@
       "903e17663d06",
       "c94035ed6cbd",
       "3a778885d1b0",
-      "443a189ddf9c"
+      "443a189ddf9c",
+      "21d21bbf2cfd"
     ]
   }
 }
