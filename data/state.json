@@ -1365,7 +1365,7 @@
       },
       "2026-12-22": {
         "normal": "2026-12-22T00:06:00+03:00",
-        "mukerrer_kontrol": "2026-12-22T00:06:00+03:00"
+        "mukerrer_kontrol": "2026-12-22T03:35:59+03:00"
       }
     },
     "seen": [
@@ -2119,7 +2119,11 @@
       "b8c80ed4697b",
       "d3d29371628e",
       "7261d589d2a7",
-      "ff44ad4c4868"
+      "ff44ad4c4868",
+      "0edfdc4c49ec",
+      "1cb820c54d46",
+      "7b482e892f67",
+      "e5ae46ce8dbe"
     ]
   },
   "haber-avrasya-aa-ekonomi": {
@@ -2312,7 +2316,8 @@
       "57ad89c22777",
       "12b5ae17eddc",
       "0c6392d37a98",
-      "f4f4d563ccfc"
+      "f4f4d563ccfc",
+      "0adae863c4fa"
     ]
   },
   "aygm-haberler": {
