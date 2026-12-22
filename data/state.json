@@ -984,7 +984,7 @@
     ]
   },
   "_ucret_tablosu": {
-    "son_deneme": "2026-12-22T00:06:00+03:00",
+    "son_deneme": "2026-12-23T00:06:00+03:00",
     "imza": "0de4e0b28538922c",
     "belgeler": {
       "15-temmuz-sehitler-ve-fatih-sultan-mehmet-kopruleri-gecis-ucretleri-ta": {
@@ -1330,10 +1330,6 @@
   },
   "resmi-gazete": {
     "sayilar": {
-      "2026-12-12": {
-        "normal": "2026-12-12T00:05:54+03:00",
-        "mukerrer_kontrol": "2026-12-13T22:35:54+03:00"
-      },
       "2026-12-13": {
         "normal": "2026-12-13T00:05:57+03:00",
         "mukerrer_kontrol": "2026-12-14T22:05:54+03:00"
@@ -1372,7 +1368,11 @@
       },
       "2026-12-22": {
         "normal": "2026-12-22T00:06:00+03:00",
-        "mukerrer_kontrol": "2026-12-22T20:36:04+03:00"
+        "mukerrer_kontrol": "2026-12-23T00:06:00+03:00"
+      },
+      "2026-12-23": {
+        "normal": "2026-12-23T00:06:00+03:00",
+        "mukerrer_kontrol": "2026-12-23T00:06:00+03:00"
       }
     },
     "seen": [
@@ -1492,7 +1492,20 @@
       "a586d2d4a632",
       "8008a85ff300",
       "cbbce002c2a2",
-      "8046e6a4fdf1"
+      "8046e6a4fdf1",
+      "79230e1e7964",
+      "a434672b60c0",
+      "259697fe013c",
+      "66331925996c",
+      "db5ceb1134ab",
+      "10194055c0bd",
+      "9b4219f01f7f",
+      "db65231ed11b",
+      "b448de803db0",
+      "8895e5cf7373",
+      "3ea495036d6d",
+      "8b229a3537ae",
+      "6273d8b3042b"
     ],
     "bildirimler": [],
     "baslangic": "2026-12-09T22:35:53+03:00"
@@ -2376,7 +2389,14 @@
       "b727997afdb8",
       "43fb1eee6ae6",
       "d6a7473ee8ff",
-      "7db271b95f72"
+      "7db271b95f72",
+      "4838983c8ba9",
+      "16d95c917d39",
+      "0c14faecb48a",
+      "8bc233025e8d",
+      "ef4540b95fe5",
+      "357aaf8ad22c",
+      "9bf47754ed36"
     ]
   },
   "haber-avrasya-aa-ekonomi": {
@@ -2628,7 +2648,8 @@
       "f41f049f755a",
       "b8836ae467c3",
       "4de7b418c438",
-      "0fe27c0f241c"
+      "0fe27c0f241c",
+      "f87fb9d3b6cd"
     ]
   },
   "aygm-haberler": {
