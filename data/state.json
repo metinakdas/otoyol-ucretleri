@@ -765,7 +765,13 @@
       "b2efaa830166",
       "1a6b9a973df5",
       "0aef71b6a38c",
-      "e0107320adde"
+      "e0107320adde",
+      "feaa0e9aa2ba",
+      "99f14b5e4251",
+      "285ad1e1b12d",
+      "db25db95f7d2",
+      "a305df7cfef8",
+      "22bb0ef981cf"
     ],
     "last_items": [
       {
@@ -797,8 +803,8 @@
         "url": "https://www.uab.gov.tr/akademik-yayinlar/"
       },
       {
-        "title": "İSTANBUL HAVALİMANI YİNE AVRUPA’NIN ZİRVESİNDE Ulaştırma ve Altyapı Bakanı Abdulkadir Uraloğlu, Avrupa Hava Seyrüsefer Emniyeti …",
-        "url": "https://www.uab.gov.tr/haberler/istanbul-havalimani-yine-avrupa-nin-zirvesinde/"
+        "title": "ANTALYA TRAFİĞİNE NEFES &nbsp;Ulaştırma ve Altyapı Bakanı Abdulkadir Uraloğlu, Duraliler, Uncalı ve Kocayatak farklı seviyeli kavşakları …",
+        "url": "https://www.uab.gov.tr/haberler/antalya-trafigine-nefes-1/"
       }
     ]
   },
@@ -2287,7 +2293,14 @@
       "19d6d1809ebb",
       "3af771934176",
       "1d244a74ce9b",
-      "ea6e62b79bbd"
+      "ea6e62b79bbd",
+      "df2bbe7e5cdc",
+      "651a15955c0b",
+      "03533f64a1fd",
+      "080a76841b28",
+      "2f41ca6d4337",
+      "eacd34f675ad",
+      "d0e8bc38a966"
     ]
   },
   "haber-avrasya-aa-ekonomi": {
@@ -2415,7 +2428,8 @@
       "598fbe3f7efa",
       "067d0cfa4e2e",
       "3cfadd106087",
-      "19d6d1809ebb"
+      "19d6d1809ebb",
+      "651a15955c0b"
     ]
   },
   "haber-avrasya-trt-ekonomi": {
@@ -2894,7 +2908,8 @@
       "7c9531e25ee0",
       "ba5a637384f6",
       "b36adf4840ae",
-      "cde45ee04ae3"
+      "cde45ee04ae3",
+      "ef4e12d49059"
     ]
   }
 }
