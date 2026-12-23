@@ -6,28 +6,12 @@ permissions: {}
 jobs:
   teshis:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    env:
-      VEKIL_URL: ${{ secrets.VEKIL_URL }}
-      VEKIL_ANAHTAR: ${{ secrets.VEKIL_ANAHTAR }}
+    timeout-minutes: 4
     steps:
-      - name: DNS
-        run: |
-          for h in www.kgm.gov.tr kgm.gov.tr vatandas.kgm.gov.tr; do for s in 1.1.1.1 8.8.8.8 9.9.9.9; do
-            echo "== $h @$s"; dig +time=4 +tries=1 $h A @$s | grep -E 'status:|EDE|^[^;].*IN' || echo "yanıt yok"
-          done; done
-          echo "== NS"; dig +short NS kgm.gov.tr @8.8.8.8; dig +short NS kgm.gov.tr @1.1.1.1
-          echo "== izleme"; timeout 40 dig +trace +nodnssec +time=3 +tries=1 www.kgm.gov.tr A | grep -vE '^$|root-servers' | tail -25
-          for n in $(dig +short NS kgm.gov.tr @8.8.8.8); do echo "== yetkili $n $(dig +short $n @8.8.8.8 | tr '\n' ' ')"; dig +time=4 +tries=1 www.kgm.gov.tr A @$n 2>&1 | grep -E 'status:|timed out|^[^;].*IN' ; done
-          echo "== DoH"; for u in "https://cloudflare-dns.com/dns-query" "https://dns.google/resolve"; do curl -s -m 10 -H 'accept: application/dns-json' "$u?name=www.kgm.gov.tr&type=A"; echo; done
-      - name: Aktarıcı
-        run: |
-          for h in www.kgm.gov.tr kgm.gov.tr vatandas.kgm.gov.tr; do
-            echo "== $h"
-            curl -s -m 40 -o govde -D bas -H "X-Vekil-Anahtar: $VEKIL_ANAHTAR" -H "X-Vekil-Hedef: https://$h/" -A 'Mozilla/5.0' "$VEKIL_URL" || echo "curl $?"
-            grep -iE '^(HTTP|cf-|server|location|x-vekil)' bas; head -c 300 govde | tr -d '\0'; echo
-          done
-      - name: Doğrudan
-        run: |
-          for ip in $(dig +short www.kgm.gov.tr A @8.8.8.8 | grep -E '^[0-9.]+$'); do
-            curl -s -m 12 -o /dev/null -w "$ip %{http_code} %{errormsg}\n" --resolve "www.kgm.gov.tr:443:$ip" https://www.kgm.gov.tr/ || true; done
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with: {persist-credentials: false}
+      - run: |
+          npx -y wrangler@4.156.0 dev deneme/worker.js --compatibility-date 2025-01-01 --port 8799 > w.log 2>&1 &
+          for i in $(seq 40); do curl -s -o /dev/null -m 1 localhost:8799/yok; [ $? -ne 7 ] && break; sleep 1; done
+          curl -s -m 100 localhost:8799 | jq . || true
+          tail -20 w.log

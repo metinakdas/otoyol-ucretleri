@@ -10,6 +10,8 @@
 // - Yönlendirmeler izlenmez, olduğu gibi döner: radar yeni adresi yine buradan ister ve izin denetimi
 //   her istekte yeniden yapılır.
 
+import { adresBul, soketleGetir } from "./soket.js";
+
 const IZINLI_SITELER = new Set([
   "www.kgm.gov.tr",
   "kgm.gov.tr",
@@ -57,15 +59,20 @@ export default {
       if (!ATLANAN_BASLIKLAR.test(ad)) basliklar.set(ad, deger);
     }
 
+    const secenek = {
+      method: istek.method,
+      headers: basliklar,
+      body: istek.method === "POST" ? await istek.arrayBuffer() : undefined,
+      redirect: "manual",
+      signal: AbortSignal.timeout(25000),
+    };
     let yanit;
     try {
-      yanit = await fetch(hedef.toString(), {
-        method: istek.method,
-        headers: basliklar,
-        body: istek.method === "POST" ? await istek.arrayBuffer() : undefined,
-        redirect: "manual",
-        signal: AbortSignal.timeout(25000),
-      });
+      yanit = await fetch(hedef.toString(), secenek);
+      // 530: Cloudflare'in DNS'i adı çözemedi (soket.js)
+      if (yanit.status === 530 && /(^|\.)kgm\.gov\.tr$/.test(hedef.hostname)) {
+        yanit = await soketleGetir(hedef, await adresBul(hedef.hostname, secenek.signal), secenek);
+      }
     } catch (e) {
       return hata(502, `Hedefe ulaşılamadı: ${String(e).slice(0, 200)}`);
     }
