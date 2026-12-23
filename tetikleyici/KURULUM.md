@@ -96,11 +96,16 @@ aktarıcıdan geçirir (`radar/fetch.py`, `VEKIL_SITELERI`); diğer kaynaklar do
   Cloudflare'in yalnızca Frankfurt noktasından gelen bağlantıları kabul ediyor (ABD, Amsterdam, Milano, Tel Aviv,
   Mumbai: 522). Avrasya Tüneli hiçbir Cloudflare noktasından açılmıyor (yalnızca Türkiye IP'lerine açık
   görünüyor); aktarıcı Avrasya için `522` döndürür.
+- 21 Aralık 2026'dan beri KGM'nin DNS sunucuları Cloudflare'e yanıt vermiyor (`1.1.1.1`: `EDE 22, No Reachable
+  Authority`); Google DNS adı çözüyor. Bu yüzden Cloudflare'in `fetch`'i KGM için `530` alır. Aktarıcı bu durumda
+  adresi Google DNS'ten öğrenip KGM'ye doğrudan bağlanır (`vekil/soket.js`). TLS worker'ın içinde kurulur ve
+  sertifika KGM'nin adına göre doğrulanır. DNS düzelirse kendiliğinden yeniden `fetch` kullanılır.
 
 Kurulum (depo klasöründen, PowerShell):
 
 ```powershell
 cd tetikleyici\vekil
+npm ci --ignore-scripts             # TLS kütüphanesi (package-lock.json'daki sürüm)
 npx wrangler@4.156.0 deploy          # çıktıdaki https://tarife-radari-vekil.<alt-ad>.workers.dev adresini not et
 $a = -join ((1..48) | ForEach-Object { '{0:x}' -f (Get-Random -Maximum 16) })
 $a | npx wrangler@4.156.0 secret put VEKIL_ANAHTAR
