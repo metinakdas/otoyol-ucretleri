@@ -1,0 +1,8 @@
+{
+  "name": "tarife-radari-vekil",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@reclaimprotocol/tls": "0.2.0"
+  }
+}

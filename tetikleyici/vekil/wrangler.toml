@@ -2,6 +2,7 @@
 name = "tarife-radari-vekil"
 main = "worker.js"
 compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]  # TLS kütüphanesi (soket.js) node:crypto ister
 
 # Radar bu worker'a GitHub Actions'tan ulaşır; bu yüzden workers.dev adresi açıktır.
 # Adres VEKIL_ANAHTAR olmadan hiçbir şey döndürmez ve yalnızca worker.js'teki izinli sitelere istek iletir.
