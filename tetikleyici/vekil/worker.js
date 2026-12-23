@@ -68,7 +68,7 @@ export default {
     };
     let yanit;
     try {
-      yanit = await fetch(hedef.toString(), secenek);
+      yanit = /avrasya/.test(hedef.hostname) ? await soketleGetir(hedef, await adresBul(hedef.hostname, secenek.signal), secenek) : await fetch(hedef.toString(), secenek);
       // 530: Cloudflare'in DNS'i adı çözemedi (soket.js)
       if (yanit.status === 530 && /(^|\.)kgm\.gov\.tr$/.test(hedef.hostname)) {
         yanit = await soketleGetir(hedef, await adresBul(hedef.hostname, secenek.signal), secenek);
