@@ -1,29 +1,27 @@
 {
   "kgm-tarifeler": {
     "ok": true,
-    "last_success": "2026-12-23T16:05:59+03:00",
+    "last_success": "2026-12-23T16:35:58+03:00",
     "info": "20 tarife belgesi, 0 değişiklik"
   },
   "kgm-duyurular": {
-    "ok": false,
-    "last_success": "2026-12-23T15:35:57+03:00",
-    "info": "52 başlık, 0 yeni, 0 ilgili",
-    "error": "Erişilemedi: https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Root/Duyurular.aspx (aktarıcı 502: Hedefe ulaşılamadı: Error: 212.175.108.10 TCP: The operation was aborted due to timeout)",
-    "failing_since": "2026-12-23T16:05:59+03:00"
+    "ok": true,
+    "last_success": "2026-12-23T16:35:58+03:00",
+    "info": "52 başlık, 0 yeni, 0 ilgili"
   },
   "uab-haberler": {
     "ok": true,
-    "last_success": "2026-12-23T16:05:59+03:00",
+    "last_success": "2026-12-23T16:35:58+03:00",
     "info": "20 başlık, 0 yeni, 0 ilgili"
   },
   "uab-duyurular": {
     "ok": true,
-    "last_success": "2026-12-23T16:05:59+03:00",
+    "last_success": "2026-12-23T16:35:58+03:00",
     "info": "20 başlık, 0 yeni, 0 ilgili"
   },
   "uab-basin": {
     "ok": true,
-    "last_success": "2026-12-23T16:05:59+03:00",
+    "last_success": "2026-12-23T16:35:58+03:00",
     "info": "20 başlık, 0 yeni, 0 ilgili"
   },
   "avrasya-haberler": {
@@ -42,37 +40,37 @@
   },
   "resmi-gazete": {
     "ok": true,
-    "last_success": "2026-12-23T16:05:59+03:00",
-    "info": "yeni sayı beklenmiyor"
+    "last_success": "2026-12-23T16:35:58+03:00",
+    "info": "0 sayı okundu, 0 yeni madde, 0 ilgili"
   },
   "haber-avrasya-aa-guncel": {
     "ok": true,
-    "last_success": "2026-12-23T16:05:59+03:00",
+    "last_success": "2026-12-23T16:35:58+03:00",
     "info": "30 haber, 0 ilgili"
   },
   "haber-avrasya-aa-ekonomi": {
     "ok": true,
-    "last_success": "2026-12-23T16:05:59+03:00",
+    "last_success": "2026-12-23T16:35:58+03:00",
     "info": "30 haber, 0 ilgili"
   },
   "haber-avrasya-trt-ekonomi": {
     "ok": true,
-    "last_success": "2026-12-23T16:05:59+03:00",
+    "last_success": "2026-12-23T16:35:58+03:00",
     "info": "60 haber, 0 ilgili"
   },
   "aygm-haberler": {
     "ok": true,
-    "last_success": "2026-12-23T16:05:59+03:00",
+    "last_success": "2026-12-23T16:35:58+03:00",
     "info": "97 başlık, 0 yeni, 0 ilgili"
   },
   "haber-avrasya-bing": {
     "ok": true,
-    "last_success": "2026-12-23T16:05:59+03:00",
+    "last_success": "2026-12-23T16:35:58+03:00",
     "info": "11 haber, 0 ilgili"
   },
   "haber-avrasya-trt-turkiye": {
     "ok": true,
-    "last_success": "2026-12-23T16:05:59+03:00",
+    "last_success": "2026-12-23T16:35:58+03:00",
     "info": "60 haber, 0 ilgili"
   }
 }
