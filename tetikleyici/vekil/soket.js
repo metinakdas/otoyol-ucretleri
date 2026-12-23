@@ -82,17 +82,24 @@ export async function soketleGetir(hedef, ip, { method, headers, body, signal })
     signal.addEventListener("abort", () => ret(signal.reason), { once: true });
   });
   iptal.catch(() => {});
+  let asama = "TCP";
   const oku = async () => {
+    await duz.opened;
+    asama = "TLS";
+    await soket.opened;
+    asama = "istek";
     const b = new Headers(headers);
-    b.set("Host", hedef.hostname);
+    b.delete("Host");
     b.set("Connection", "close");
     b.set("Accept-Encoding", "identity");
     if (body) b.set("Content-Length", String(body.byteLength));
-    const istek = `${method} ${hedef.pathname}${hedef.search} HTTP/1.1\r\n` +
-      [...b].map(([ad, d]) => `${ad}: ${d}\r\n`).join("") + "\r\n";
+    // Bazı güvenlik duvarları küçük harfli başlık adlarını ve sonda duran Host'u reddeder
+    const istek = `${method} ${hedef.pathname}${hedef.search} HTTP/1.1\r\nHost: ${hedef.hostname}\r\n` +
+      [...b].map(([ad, d]) => `${ad.replace(/(^|-)[a-z]/g, (h) => h.toUpperCase())}: ${d}\r\n`).join("") + "\r\n";
     const yazici = soket.writable.getWriter();
     await yazici.write(new TextEncoder().encode(istek));
     if (body && body.byteLength) await yazici.write(new Uint8Array(body));
+    asama = "yanıt";
     const parcalar = [];
     let toplam = 0;
     const okuyucu = soket.readable.getReader();
@@ -102,10 +109,13 @@ export async function soketleGetir(hedef, ip, { method, headers, body, signal })
       parcalar.push(value);
       if ((toplam += value.length) > EN_BUYUK) throw new Error("yanıt çok büyük");
     }
+    if (!toplam) throw new Error("sunucu yanıt vermeden kapattı");
     return yanitCoz(birlestir(parcalar), method);
   };
   try {
     return await Promise.race([oku(), iptal]);
+  } catch (e) {
+    throw new Error(`${ip} ${asama}: ${e && e.message || e}`);
   } finally {
     soket.close().catch(() => {});
   }
