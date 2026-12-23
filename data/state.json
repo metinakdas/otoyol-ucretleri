@@ -2528,7 +2528,15 @@
       "d44549705321",
       "52f561cc67d5",
       "2f4a8d7899c3",
-      "b50d9bcf7912"
+      "b50d9bcf7912",
+      "a31ff8ce7bcf",
+      "0e5d5c4116d9",
+      "a24c8c503f11",
+      "134c520c8faf",
+      "6d06a418ddf1",
+      "6fc80d3421d7",
+      "a823d757007e",
+      "d448095e1632"
     ]
   },
   "haber-avrasya-aa-ekonomi": {
@@ -2692,7 +2700,9 @@
       "4f093ca1e5f0",
       "036af60a49b0",
       "856ec857dfa1",
-      "edb081f808bc"
+      "edb081f808bc",
+      "a24c8c503f11",
+      "a823d757007e"
     ]
   },
   "haber-avrasya-trt-ekonomi": {
@@ -3206,7 +3216,8 @@
       "4b93c6be41f4",
       "2830fe259491",
       "2eda4c38c11e",
-      "ea21f19d12e4"
+      "ea21f19d12e4",
+      "98e7ce5629f0"
     ]
   }
 }
