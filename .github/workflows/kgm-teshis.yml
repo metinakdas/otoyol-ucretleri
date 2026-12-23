@@ -12,7 +12,7 @@ jobs:
       VEKIL_ANAHTAR: ${{ secrets.VEKIL_ANAHTAR }}
     steps:
       - run: |
-          dene() { curl -s -m 40 -o g$1 -D b$1 -H "X-Vekil-Anahtar: $VEKIL_ANAHTAR" -H "X-Vekil-Hedef: $2" -A 'Mozilla/5.0' "$VEKIL_URL"; echo "== $2"; grep -iE '^(HTTP|cf-placement|location|content-type)' b$1; wc -c < g$1; head -c 160 g$1 | tr -d '\0'; echo; }
+          dene() { curl -s -m 40 -o g$1 -D b$1 -H "X-Vekil-Anahtar: $VEKIL_ANAHTAR" -H "X-Vekil-Hedef: $2" -A 'Mozilla/5.0' "$VEKIL_URL"; echo "== $2"; grep -iE '^(HTTP|cf-placement|location|content-type)' b$1; wc -c < g$1; head -c 600 g$1 | tr -d '\0'; echo; }
           dene 1 https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Otoyollar/UcretlerYeni.aspx &
           dene 2 https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Root/Duyurular.aspx &
           dene 3 https://vatandas.kgm.gov.tr/ &

@@ -46,7 +46,7 @@ function yanitCoz(b, yontem) {
     let son = bas;
     for (;;) {
       son = satirSonu(b, son);
-      if (son < 0) throw new Error("yanıt başlığı eksik");
+      if (son < 0) throw new Error(`yanıt başlığı eksik (${b.length} bayt: ${JSON.stringify(new TextDecoder().decode(b.subarray(0, 110)))})`);
       if (b[son + 2] === 13 && b[son + 3] === 10) break;
       son += 2;
     }

@@ -74,7 +74,7 @@ export default {
         yanit = await soketleGetir(hedef, await adresBul(hedef.hostname, secenek.signal), secenek);
       }
     } catch (e) {
-      return hata(502, `Hedefe ulaşılamadı: ${String(e).slice(0, 200)}`);
+      return hata(502, `Hedefe ulaşılamadı: ${String(e).slice(0, 400)}`);
     }
     return new Response(yanit.body, yanit);
   },
