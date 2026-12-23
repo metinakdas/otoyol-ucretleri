@@ -11,7 +11,9 @@ preview_urls = false
 [observability]
 enabled = true
 
-# Worker, isteğin geldiği yerde (GitHub, ABD) değil, Cloudflare'in KGM'ye en yakın ölçtüğü noktada çalışır.
-# Önceki sabit Frankfurt yerleşiminden (aws:eu-central-1) KGM'ye 21 Aralık 2026'dan beri ulaşılamıyor (530/522).
+# İstek GitHub'dan (ABD) gelse de worker Frankfurt'ta çalışır. 18 Aralık 2026 denemeleri: KGM, Cloudflare'in
+# yalnızca Frankfurt noktasından gelen bağlantıları kabul ediyor (ABD, Amsterdam, Milano, Tel Aviv, Mumbai: 522).
+# hostname = "www.kgm.gov.tr" işe yaramaz: Cloudflare bu adı çözemediği için worker ABD'de kalır (soket.js).
 [placement]
-hostname = "www.kgm.gov.tr"
+mode = "targeted"
+region = "aws:eu-central-1"

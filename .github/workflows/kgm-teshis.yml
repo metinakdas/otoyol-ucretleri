@@ -6,12 +6,14 @@ permissions: {}
 jobs:
   teshis:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 3
+    env:
+      VEKIL_URL: ${{ secrets.VEKIL_URL }}
+      VEKIL_ANAHTAR: ${{ secrets.VEKIL_ANAHTAR }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
-        with: {persist-credentials: false}
       - run: |
-          npx -y wrangler@4.156.0 dev deneme/worker.js --compatibility-date 2025-01-01 --port 8799 > w.log 2>&1 &
-          for i in $(seq 40); do grep -q "Ready on" w.log && break; sleep 1; done
-          curl -s -m 100 localhost:8799 | jq . || true
-          tail -20 w.log
+          dene() { curl -s -m 40 -o g$1 -D b$1 -H "X-Vekil-Anahtar: $VEKIL_ANAHTAR" -H "X-Vekil-Hedef: $2" -A 'Mozilla/5.0' "$VEKIL_URL"; echo "== $2"; grep -iE '^(HTTP|cf-placement|location|content-type)' b$1; wc -c < g$1; head -c 160 g$1 | tr -d '\0'; echo; }
+          dene 1 https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Otoyollar/UcretlerYeni.aspx
+          dene 2 https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Root/Duyurular.aspx
+          dene 3 https://vatandas.kgm.gov.tr/
+          dene 4 https://www.avrasyatuneli.com/haberler-ve-duyurular/
