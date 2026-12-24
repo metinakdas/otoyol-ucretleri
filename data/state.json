@@ -774,7 +774,10 @@
       "db25db95f7d2",
       "a305df7cfef8",
       "22bb0ef981cf",
-      "d8aa989873f7"
+      "d8aa989873f7",
+      "cb5fde22c1a2",
+      "8f6fe37841b2",
+      "70d793ad1c87"
     ],
     "last_items": [
       {
@@ -806,8 +809,8 @@
         "url": "https://www.uab.gov.tr/akademik-yayinlar/"
       },
       {
-        "title": "ANTALYA TRAFİĞİNE NEFES &nbsp;Ulaştırma ve Altyapı Bakanı Abdulkadir Uraloğlu, Duraliler, Uncalı ve Kocayatak farklı seviyeli kavşakları …",
-        "url": "https://www.uab.gov.tr/haberler/antalya-trafigine-nefes-1/"
+        "title": "KALKINMA YOLU’NDA TARİHİ İMZA Ulaştırma ve Altyapı Bakanı Abdulkadir Uraloğlu, Kalkınma Yolu Projesi kapsamında inşaat ve finansman …",
+        "url": "https://www.uab.gov.tr/haberler/kalkinma-yolu-nda-tarihi-imza/"
       }
     ]
   },
@@ -2815,7 +2818,14 @@
       "9716183540e6",
       "6032cab138cd",
       "97e1e383213f",
-      "10c416aa6d17"
+      "10c416aa6d17",
+      "2b0064d6a8dc",
+      "d0d4be26239e",
+      "95ba11ef1478",
+      "42752f46f9f3",
+      "f51fda124a6c",
+      "e201ea92e2b6",
+      "fe2c58ee9126"
     ]
   },
   "haber-avrasya-aa-ekonomi": {
@@ -3029,7 +3039,9 @@
       "126e3cc3b995",
       "dc2cc4b03c98",
       "7ff444cf309b",
-      "70c8b4569156"
+      "70c8b4569156",
+      "d0d4be26239e",
+      "42752f46f9f3"
     ]
   },
   "haber-avrasya-trt-ekonomi": {
@@ -3590,7 +3602,9 @@
       "8fb13cd79474",
       "4e62120424e6",
       "20bd9cdbe6d0",
-      "232d1e7cd34c"
+      "232d1e7cd34c",
+      "276d6bd91f89",
+      "1310e6a113ad"
     ]
   }
 }
