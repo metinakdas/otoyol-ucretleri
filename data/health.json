@@ -1,27 +1,27 @@
 {
   "kgm-tarifeler": {
     "ok": true,
-    "last_success": "2026-12-24T06:36:04+03:00",
+    "last_success": "2026-12-24T07:05:57+03:00",
     "info": "20 tarife belgesi, 0 değişiklik"
   },
   "kgm-duyurular": {
     "ok": true,
-    "last_success": "2026-12-24T06:36:04+03:00",
+    "last_success": "2026-12-24T07:05:57+03:00",
     "info": "52 başlık, 0 yeni, 0 ilgili"
   },
   "uab-haberler": {
     "ok": true,
-    "last_success": "2026-12-24T06:36:04+03:00",
+    "last_success": "2026-12-24T07:05:57+03:00",
     "info": "20 başlık, 0 yeni, 0 ilgili"
   },
   "uab-duyurular": {
     "ok": true,
-    "last_success": "2026-12-24T06:36:04+03:00",
+    "last_success": "2026-12-24T07:05:57+03:00",
     "info": "20 başlık, 0 yeni, 0 ilgili"
   },
   "uab-basin": {
     "ok": true,
-    "last_success": "2026-12-24T06:36:04+03:00",
+    "last_success": "2026-12-24T07:05:57+03:00",
     "info": "20 başlık, 0 yeni, 0 ilgili"
   },
   "avrasya-haberler": {
@@ -40,37 +40,37 @@
   },
   "resmi-gazete": {
     "ok": true,
-    "last_success": "2026-12-24T06:36:04+03:00",
-    "info": "0 sayı okundu, 0 yeni madde, 0 ilgili"
+    "last_success": "2026-12-24T07:05:57+03:00",
+    "info": "yeni sayı beklenmiyor"
   },
   "haber-avrasya-aa-guncel": {
     "ok": true,
-    "last_success": "2026-12-24T06:36:04+03:00",
+    "last_success": "2026-12-24T07:05:57+03:00",
     "info": "30 haber, 0 ilgili"
   },
   "haber-avrasya-aa-ekonomi": {
     "ok": true,
-    "last_success": "2026-12-24T06:36:04+03:00",
+    "last_success": "2026-12-24T07:05:57+03:00",
     "info": "30 haber, 0 ilgili"
   },
   "haber-avrasya-trt-ekonomi": {
     "ok": true,
-    "last_success": "2026-12-24T06:36:04+03:00",
+    "last_success": "2026-12-24T07:05:57+03:00",
     "info": "60 haber, 0 ilgili"
   },
   "aygm-haberler": {
     "ok": true,
-    "last_success": "2026-12-24T06:36:04+03:00",
+    "last_success": "2026-12-24T07:05:57+03:00",
     "info": "97 başlık, 0 yeni, 0 ilgili"
   },
   "haber-avrasya-bing": {
     "ok": true,
-    "last_success": "2026-12-24T06:36:04+03:00",
+    "last_success": "2026-12-24T07:05:57+03:00",
     "info": "11 haber, 0 ilgili"
   },
   "haber-avrasya-trt-turkiye": {
     "ok": true,
-    "last_success": "2026-12-24T06:36:04+03:00",
+    "last_success": "2026-12-24T07:05:57+03:00",
     "info": "60 haber, 0 ilgili"
   }
 }
