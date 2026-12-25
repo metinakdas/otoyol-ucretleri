@@ -657,6 +657,10 @@
         "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Root/default.aspx"
       },
       {
+        "title": "Duyurular.aspx?_gl=1*60ipbd*_ga*MTQxNjA3NTc2LjE3NDEzNTIzMjg.*_ga_P1MD63L4M4*czE3NjgzOTQ5MDUkbzczOCRnMSR0MTc2ODM5NTEwOSRqNDgkbDAkaDIxMzczOTU5 …",
+        "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Root/Duyurular.aspx?%255Fgl=1%2A60ipbd%2A%5Fga%2AMTQxNjA3NTc2LjE3NDEzNTIzMjg%2E%2A%5Fga%5FP1MD63L4M4%2AczE3NjgzOTQ5MDUkbzczOCRnMSR0MTc2ODM5NTEwOSRqNDgkbDAkaDIxMzczOTU5OTE%2E"
+      },
+      {
         "title": "Genel Müdür Yardımcılarımız",
         "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Kurumsal/GenelMudYard.aspx"
       },
@@ -675,10 +679,6 @@
       {
         "title": "Kurumsal Mali Durum ve Beklentiler Raporu",
         "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/MerkezBirimler/Kurumsal/MaliDurum/malidurum.pdf"
-      },
-      {
-        "title": "Uluslararası Karayolu Güzergahları",
-        "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Kurumsal/GlobalProjeler.aspx"
       }
     ]
   },
@@ -1375,11 +1375,11 @@
       },
       "2026-12-24": {
         "normal": "2026-12-24T00:05:59+03:00",
-        "mukerrer_kontrol": "2026-12-25T09:05:57+03:00"
+        "mukerrer_kontrol": "2026-12-25T12:35:58+03:00"
       },
       "2026-12-25": {
         "normal": "2026-12-25T00:05:56+03:00",
-        "mukerrer_kontrol": "2026-12-25T09:35:57+03:00"
+        "mukerrer_kontrol": "2026-12-25T12:35:58+03:00"
       }
     },
     "seen": [
@@ -2979,7 +2979,25 @@
       "54abae34e516",
       "469b70a6fb20",
       "7c2e49c21584",
-      "1f482a4942f8"
+      "1f482a4942f8",
+      "52cb2c94bc31",
+      "36137604c43e",
+      "bdf5aa49e436",
+      "55bb01b5d684",
+      "baa39396ccf8",
+      "791399aa5def",
+      "166ed036ee0a",
+      "c314a649879b",
+      "d5c5fe7f6c90",
+      "a12ab72b4b88",
+      "67220f4802a7",
+      "f0312a873e95",
+      "5d8ed2da40e6",
+      "97208c25ae13",
+      "a098551af626",
+      "1a0dd37a9ecc",
+      "0009ddd101a3",
+      "f7f8df05e7e7"
     ]
   },
   "haber-avrasya-aa-ekonomi": {
@@ -3227,7 +3245,10 @@
       "2701c94bfbb0",
       "54abae34e516",
       "469b70a6fb20",
-      "1f482a4942f8"
+      "1f482a4942f8",
+      "d5c5fe7f6c90",
+      "67220f4802a7",
+      "0009ddd101a3"
     ]
   },
   "haber-avrasya-trt-ekonomi": {
