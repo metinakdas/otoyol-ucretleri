@@ -992,7 +992,7 @@
     ]
   },
   "_ucret_tablosu": {
-    "son_deneme": "2026-12-25T01:05:56+03:00",
+    "son_deneme": "2026-12-26T01:36:02+03:00",
     "imza": "0de4e0b28538922c",
     "belgeler": {
       "15-temmuz-sehitler-ve-fatih-sultan-mehmet-kopruleri-gecis-ucretleri-ta": {
@@ -1269,7 +1269,7 @@
         "surum": 2
       }
     },
-    "hata": null,
+    "hata": "Erişilemedi: https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Otoyollar/UcretlerYeni.aspx (aktarıcı 502: Hedefe ulaşılamadı: Error: 212.175.108.10 TCP: The operation was aborted due to timeout)",
     "son_basari": "2026-12-25T01:05:56+03:00",
     "hatalar": [],
     "otoyol": 17,
