@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "ornek": false,
-  "last_run": "2026-12-25T12:35:58+03:00",
+  "last_run": "2026-12-25T13:06:18+03:00",
   "run_interval_minutes": 30,
   "panel_url": "https://metinakdas.github.io/otoyol-ucretleri/",
   "names": {
@@ -399,7 +399,7 @@
       "title": "1- 15 Temmuz Şehitler ve Fatih Sultan Mehmet Köprüleri Geçiş Ücretleri Tarifesi",
       "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/1-15Temmuz-FSM.pdf",
       "changed_at": "2026-11-09T01:19:22+03:00",
-      "checked_at": "2026-12-24T12:06:21+03:00",
+      "checked_at": "2026-12-25T13:06:18+03:00",
       "effective_from": "2026-01-01T00:00:00+03:00",
       "crossings": [
         "15 Temmuz Şehitler Köprüsü",
@@ -413,7 +413,7 @@
       "title": "10- KGM Çukurova Otoyolları (Niğde - Mersin - Adana Batı Kesimi) Geçiş Ücretleri",
       "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/10-CukurovaOtoyoluNigde-Mersin-Adana.pdf",
       "changed_at": "2026-11-09T01:19:22+03:00",
-      "checked_at": "2026-12-24T12:06:21+03:00",
+      "checked_at": "2026-12-25T13:06:18+03:00",
       "effective_from": "2026-01-01T00:00:00+03:00",
       "crossings": [],
       "removed": false,
@@ -424,7 +424,7 @@
       "title": "11- KGM Avrupa Otoyolu (Mahmutbey - Edirne Kesimi) Geçiş Ücretleri",
       "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/11-AvrupaOtoyoluMahmutbey-Edirne.pdf",
       "changed_at": "2026-11-09T01:19:22+03:00",
-      "checked_at": "2026-12-24T12:06:21+03:00",
+      "checked_at": "2026-12-25T13:06:18+03:00",
       "effective_from": "2026-01-01T00:00:00+03:00",
       "crossings": [],
       "removed": false,
@@ -435,7 +435,7 @@
       "title": "12- Gebze - Orhangazi - İzmir (İzmit Körfez Geçişi ve Bağlantı Yolları Dahil) Otoyolu Geçiş Ücretleri",
       "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/12-Gebze-Orhangazi-Izmir.pdf",
       "changed_at": "2026-11-09T01:19:22+03:00",
-      "checked_at": "2026-12-24T12:06:21+03:00",
+      "checked_at": "2026-12-25T13:06:18+03:00",
       "effective_from": "2027-01-01T00:00:00+03:00",
       "crossings": [],
       "removed": false,
@@ -446,7 +446,7 @@
       "title": "13- Yavuz Sultan Selim Köprüsü ve Kuzey Çevre Otoyolu Geçiş Ücretleri",
       "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/13-YSSKuzeyCevreYolu.pdf",
       "changed_at": "2026-11-09T01:19:22+03:00",
-      "checked_at": "2026-12-24T12:06:21+03:00",
+      "checked_at": "2026-12-25T13:06:18+03:00",
       "effective_from": "2022-01-01T00:00:00+03:00",
       "crossings": [],
       "removed": false,
@@ -457,7 +457,7 @@
       "title": "14- Kuzey Marmara Avrupa (Kınalı - Odayeri) Otoyolu Geçiş Ücretleri",
       "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/14-KMOAvrupaKinali-Odayeri.pdf",
       "changed_at": "2026-11-09T01:19:22+03:00",
-      "checked_at": "2026-12-24T12:06:21+03:00",
+      "checked_at": "2026-12-25T13:06:18+03:00",
       "effective_from": "2026-07-01T00:00:00+03:00",
       "crossings": [],
       "removed": false,
@@ -468,7 +468,7 @@
       "title": "15- Kuzey Marmara Anadolu (Kurtköy - Akyazı) Otoyolu Geçiş Ücretleri",
       "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/15-KMOAnadoluKurtkoy-Akyazi.pdf",
       "changed_at": "2026-11-09T01:19:22+03:00",
-      "checked_at": "2026-12-24T12:06:21+03:00",
+      "checked_at": "2026-12-25T13:06:18+03:00",
       "effective_from": "2026-07-01T00:00:00+03:00",
       "crossings": [],
       "removed": false,
@@ -479,7 +479,7 @@
       "title": "16- Menemen Aliağa Çandarlı Otoyolu Geçiş Ücretleri",
       "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/16-Menemen-Aliaga-Candarli.pdf",
       "changed_at": "2026-11-09T01:19:22+03:00",
-      "checked_at": "2026-12-24T12:06:21+03:00",
+      "checked_at": "2026-12-25T13:06:18+03:00",
       "effective_from": "2026-07-01T00:00:00+03:00",
       "crossings": [],
       "removed": false,
@@ -490,7 +490,7 @@
       "title": "17- Ankara - Niğde Otoyolu Geçiş Ücretleri",
       "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/17-Ankara-Nigde.pdf",
       "changed_at": "2026-11-09T01:19:22+03:00",
-      "checked_at": "2026-12-24T12:06:21+03:00",
+      "checked_at": "2026-12-25T13:06:18+03:00",
       "effective_from": "2026-07-01T00:00:00+03:00",
       "crossings": [],
       "removed": false,
@@ -501,7 +501,7 @@
       "title": "18- Malkara - Çanakkale (1915 Çanakkale Köprürüsü dahil) Otoyolu Geçiş Ücretleri",
       "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/18-Malkara-Canakkale.pdf",
       "changed_at": "2026-11-09T01:19:22+03:00",
-      "checked_at": "2026-12-24T12:06:21+03:00",
+      "checked_at": "2026-12-25T13:06:18+03:00",
       "effective_from": "2026-07-01T00:00:00+03:00",
       "crossings": [
         "1915 Çanakkale Köprüsü"
@@ -514,7 +514,7 @@
       "title": "19- Aydın - Denizli Otoyolu Geçiş Ücretleri",
       "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/19-Aydin-Denizli.pdf",
       "changed_at": "2026-11-09T01:19:22+03:00",
-      "checked_at": "2026-12-24T12:06:21+03:00",
+      "checked_at": "2026-12-25T13:06:18+03:00",
       "effective_from": "2026-07-01T00:00:00+03:00",
       "crossings": [],
       "removed": false,
@@ -525,7 +525,7 @@
       "title": "2- Osmangazi Köprüsü Geçiş Ücretleri Tarifesi",
       "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/2-Osmangazi.pdf",
       "changed_at": "2026-11-09T01:19:22+03:00",
-      "checked_at": "2026-12-24T12:06:21+03:00",
+      "checked_at": "2026-12-25T13:06:18+03:00",
       "effective_from": "2026-07-01T00:00:00+03:00",
       "crossings": [
         "Osmangazi Köprüsü"
@@ -538,7 +538,7 @@
       "title": "20-Çeşmeli – Erdemli – Sliifke – Taşucu Otoyolu Çeşmeli Kızkalesi Kesimi Ücret Tarifesi",
       "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/20-Cesmeli-KizkalesiTR.pdf",
       "changed_at": "2026-11-09T01:19:22+03:00",
-      "checked_at": "2026-12-24T12:06:21+03:00",
+      "checked_at": "2026-12-25T13:06:18+03:00",
       "effective_from": "2026-10-19T00:00:00+03:00",
       "crossings": [],
       "removed": false,
@@ -549,7 +549,7 @@
       "title": "3- Yavuz Sultan Selim Köprüsü Geçiş Ücretleri Tarifesi",
       "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/3-YSSKoprusu.pdf",
       "changed_at": "2026-11-09T01:19:22+03:00",
-      "checked_at": "2026-12-24T12:06:21+03:00",
+      "checked_at": "2026-12-25T13:06:18+03:00",
       "effective_from": "2026-07-01T00:00:00+03:00",
       "crossings": [
         "Yavuz Sultan Selim Köprüsü"
@@ -562,7 +562,7 @@
       "title": "4- 1915 Çanakkale Köprüsü Geçiş Ücretleri Tarifesi",
       "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/4-1915Canakkale.pdf",
       "changed_at": "2026-11-09T01:19:22+03:00",
-      "checked_at": "2026-12-24T12:06:21+03:00",
+      "checked_at": "2026-12-25T13:06:18+03:00",
       "effective_from": "2026-07-01T00:00:00+03:00",
       "crossings": [
         "1915 Çanakkale Köprüsü"
@@ -575,7 +575,7 @@
       "title": "5- KGM Anadolu Otoyolu (Çamlıca İstasyonu - Akıncı Kesimi ) Geçiş Ücretleri",
       "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/5-AnadoluOtoyoluCamlica-Akinci.pdf",
       "changed_at": "2026-11-09T01:19:22+03:00",
-      "checked_at": "2026-12-24T12:06:21+03:00",
+      "checked_at": "2026-12-25T13:06:18+03:00",
       "effective_from": "2026-01-01T00:00:00+03:00",
       "crossings": [],
       "removed": false,
@@ -586,7 +586,7 @@
       "title": "6- KGM İzmir - Çeşme Otoyolu Geçiş Ücretleri",
       "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/6-Izmir-Cesme.pdf",
       "changed_at": "2026-11-09T01:19:22+03:00",
-      "checked_at": "2026-12-24T12:06:21+03:00",
+      "checked_at": "2026-12-25T13:06:18+03:00",
       "effective_from": "2026-01-01T00:00:00+03:00",
       "crossings": [],
       "removed": false,
@@ -597,7 +597,7 @@
       "title": "7- KGM İzmir - Aydın Otoyolu (Işıkkent - Aydın Batı Kesimi ) Geçiş Ücretleri",
       "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/7-Izmir-Aydin.pdf",
       "changed_at": "2026-11-09T01:19:22+03:00",
-      "checked_at": "2026-12-24T12:06:21+03:00",
+      "checked_at": "2026-12-25T13:06:18+03:00",
       "effective_from": "2026-01-01T00:00:00+03:00",
       "crossings": [],
       "removed": false,
@@ -608,7 +608,7 @@
       "title": "8- KGM Çukurova Otoyolları (Adana Doğu - Gaziantep Batı kesimi)Geçiş Ücretleri",
       "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/8-CukurovaOtoyoluAdana-Gaziantep.pdf",
       "changed_at": "2026-11-09T01:19:22+03:00",
-      "checked_at": "2026-12-24T12:06:21+03:00",
+      "checked_at": "2026-12-25T13:06:18+03:00",
       "effective_from": "2026-01-01T00:00:00+03:00",
       "crossings": [],
       "removed": false,
@@ -619,7 +619,7 @@
       "title": "9- KGM Çukurova Otoyolları (Gaziantep Doğu - Şanlıurfa kesimi) Geçiş Ücretleri",
       "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/9-CukurovaOtoyoluGaziantep-Sanliurfa.pdf",
       "changed_at": "2026-11-09T01:19:22+03:00",
-      "checked_at": "2026-12-24T12:06:21+03:00",
+      "checked_at": "2026-12-25T13:06:18+03:00",
       "effective_from": "2026-01-01T00:00:00+03:00",
       "crossings": [],
       "removed": false,
@@ -634,10 +634,10 @@
       "type": "tarife_listesi",
       "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Otoyollar/UcretlerYeni.aspx",
       "enabled": true,
-      "ok": false,
-      "last_success": "2026-12-25T12:05:56+03:00",
-      "failing_since": "2026-12-25T12:35:58+03:00",
-      "error": "Erişilemedi: https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Otoyollar/UcretlerYeni.aspx (aktarıcı 502: Hedefe ulaşılamadı: Error: Google DNS adres döndürmedi)",
+      "ok": true,
+      "last_success": "2026-12-25T13:06:18+03:00",
+      "failing_since": null,
+      "error": null,
       "info": "20 tarife belgesi, 0 değişiklik"
     },
     {
@@ -648,10 +648,10 @@
       "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Root/Duyurular.aspx",
       "enabled": true,
       "ok": true,
-      "last_success": "2026-12-25T12:35:58+03:00",
+      "last_success": "2026-12-25T13:06:18+03:00",
       "failing_since": null,
       "error": null,
-      "info": "53 başlık, 0 yeni, 0 ilgili"
+      "info": "52 başlık, 0 yeni, 0 ilgili"
     },
     {
       "id": "uab-haberler",
@@ -661,7 +661,7 @@
       "url": "https://www.uab.gov.tr/haberler/",
       "enabled": true,
       "ok": true,
-      "last_success": "2026-12-25T12:35:58+03:00",
+      "last_success": "2026-12-25T13:06:18+03:00",
       "failing_since": null,
       "error": null,
       "info": "20 başlık, 0 yeni, 0 ilgili"
@@ -674,7 +674,7 @@
       "url": "https://www.uab.gov.tr/duyurular/",
       "enabled": true,
       "ok": true,
-      "last_success": "2026-12-25T12:35:58+03:00",
+      "last_success": "2026-12-25T13:06:18+03:00",
       "failing_since": null,
       "error": null,
       "info": "20 başlık, 0 yeni, 0 ilgili"
@@ -687,7 +687,7 @@
       "url": "https://www.uab.gov.tr/basin-aciklamalari/",
       "enabled": true,
       "ok": true,
-      "last_success": "2026-12-25T12:35:58+03:00",
+      "last_success": "2026-12-25T13:06:18+03:00",
       "failing_since": null,
       "error": null,
       "info": "20 başlık, 0 yeni, 0 ilgili"
@@ -700,7 +700,7 @@
       "url": "https://aygm.uab.gov.tr/haberler/",
       "enabled": true,
       "ok": true,
-      "last_success": "2026-12-25T12:35:58+03:00",
+      "last_success": "2026-12-25T13:06:18+03:00",
       "failing_since": null,
       "error": null,
       "info": "97 başlık, 0 yeni, 0 ilgili"
@@ -739,10 +739,10 @@
       "url": "https://www.bing.com/news/search?q=%22Avrasya+T%C3%BCneli%22&format=rss&mkt=tr-TR",
       "enabled": true,
       "ok": true,
-      "last_success": "2026-12-25T12:35:58+03:00",
+      "last_success": "2026-12-25T13:06:18+03:00",
       "failing_since": null,
       "error": null,
-      "info": "12 haber, 0 ilgili"
+      "info": "11 haber, 0 ilgili"
     },
     {
       "id": "haber-avrasya-aa-guncel",
@@ -752,7 +752,7 @@
       "url": "https://www.aa.com.tr/tr/rss/default?cat=guncel",
       "enabled": true,
       "ok": true,
-      "last_success": "2026-12-25T12:35:58+03:00",
+      "last_success": "2026-12-25T13:06:18+03:00",
       "failing_since": null,
       "error": null,
       "info": "30 haber, 0 ilgili"
@@ -765,7 +765,7 @@
       "url": "https://www.aa.com.tr/tr/rss/default?cat=ekonomi",
       "enabled": true,
       "ok": true,
-      "last_success": "2026-12-25T12:35:58+03:00",
+      "last_success": "2026-12-25T13:06:18+03:00",
       "failing_since": null,
       "error": null,
       "info": "30 haber, 0 ilgili"
@@ -778,7 +778,7 @@
       "url": "https://www.trthaber.com/ekonomi_articles.rss",
       "enabled": true,
       "ok": true,
-      "last_success": "2026-12-25T12:35:58+03:00",
+      "last_success": "2026-12-25T13:06:18+03:00",
       "failing_since": null,
       "error": null,
       "info": "60 haber, 0 ilgili"
@@ -791,7 +791,7 @@
       "url": "https://www.trthaber.com/turkiye_articles.rss",
       "enabled": true,
       "ok": true,
-      "last_success": "2026-12-25T12:35:58+03:00",
+      "last_success": "2026-12-25T13:06:18+03:00",
       "failing_since": null,
       "error": null,
       "info": "60 haber, 0 ilgili"
@@ -804,10 +804,10 @@
       "url": "https://www.resmigazete.gov.tr/",
       "enabled": true,
       "ok": true,
-      "last_success": "2026-12-25T12:35:58+03:00",
+      "last_success": "2026-12-25T13:06:18+03:00",
       "failing_since": null,
       "error": null,
-      "info": "0 sayı okundu, 0 yeni madde, 0 ilgili"
+      "info": "yeni sayı beklenmiyor"
     },
     {
       "id": "haber-ucretsiz-gecis",
