@@ -1338,10 +1338,6 @@
   },
   "resmi-gazete": {
     "sayilar": {
-      "2026-12-16": {
-        "normal": "2026-12-16T00:05:58+03:00",
-        "mukerrer_kontrol": "2026-12-17T23:06:21+03:00"
-      },
       "2026-12-17": {
         "normal": "2026-12-17T00:05:53+03:00",
         "mukerrer_kontrol": "2026-12-18T22:05:59+03:00"
@@ -1381,6 +1377,10 @@
       "2026-12-26": {
         "normal": "2026-12-26T00:05:59+03:00",
         "mukerrer_kontrol": "2026-12-26T23:06:10+03:00"
+      },
+      "2026-12-27": {
+        "normal": "2026-12-27T00:06:16+03:00",
+        "mukerrer_kontrol": "2026-12-27T00:06:16+03:00"
       }
     },
     "seen": [
@@ -1564,13 +1564,17 @@
       "179bc9af7870",
       "bfe1aa81951f",
       "98c66c78b902",
-      "e79ba8966584"
+      "e79ba8966584",
+      "275ee4c9fbe8",
+      "9ece6cc6c68d",
+      "a222e8984c78",
+      "90f9adfc1d8e"
     ],
     "bildirimler": [],
     "baslangic": "2026-12-09T22:35:53+03:00"
   },
   "_denetim": {
-    "son_deneme": "2026-12-25T23:35:59+03:00",
+    "son_deneme": "2026-12-27T00:06:16+03:00",
     "son_basari": "2026-12-18T23:35:59+03:00",
     "imza": "1b68019e9e2cbd65",
     "sonuc": {
@@ -1725,7 +1729,7 @@
         "belirsiz": 0
       }
     ],
-    "hata": "Erişilemedi: https://vatandas.kgm.gov.tr/Toll/GetTolls (The read operation timed out)",
+    "hata": "Erişilemedi: https://vatandas.kgm.gov.tr/Toll (aktarıcı 502: Hedefe ulaşılamadı: Error: Google DNS adres döndürmedi)",
     "hata_baslangic": "2026-12-25T23:35:59+03:00"
   },
   "haber-avrasya-aa-guncel": {
@@ -3238,7 +3242,9 @@
       "a93b63f37c8d",
       "947ec59ed61e",
       "cd1808e22bcb",
-      "a9caf72ed3a0"
+      "a9caf72ed3a0",
+      "55bfa2e0b635",
+      "769e056f3dea"
     ]
   },
   "haber-avrasya-aa-ekonomi": {
