@@ -1376,11 +1376,11 @@
       },
       "2026-12-25": {
         "normal": "2026-12-25T00:05:56+03:00",
-        "mukerrer_kontrol": "2026-12-26T06:35:58+03:00"
+        "mukerrer_kontrol": "2026-12-26T10:05:57+03:00"
       },
       "2026-12-26": {
         "normal": "2026-12-26T00:05:59+03:00",
-        "mukerrer_kontrol": "2026-12-26T06:35:58+03:00"
+        "mukerrer_kontrol": "2026-12-26T10:05:57+03:00"
       }
     },
     "seen": [
@@ -3115,7 +3115,10 @@
       "fa9d653f2b43",
       "08b218c52e14",
       "c7e9fa7ae634",
-      "24ca4858058a"
+      "24ca4858058a",
+      "4a6dd529b7da",
+      "7ca498d06476",
+      "dacbe69867ac"
     ]
   },
   "haber-avrasya-aa-ekonomi": {
@@ -3381,7 +3384,8 @@
       "c5a55528016f",
       "dab088192a18",
       "b5be04fc96ce",
-      "c7e9fa7ae634"
+      "c7e9fa7ae634",
+      "24ca4858058a"
     ]
   },
   "haber-avrasya-trt-ekonomi": {
@@ -3542,7 +3546,9 @@
       "d9cccdf73413",
       "faf84a2ed356",
       "6de071a16b0d",
-      "79834de8caab"
+      "79834de8caab",
+      "201db3e470cb",
+      "46c233a5fe67"
     ]
   },
   "aygm-haberler": {
