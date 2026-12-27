@@ -1380,7 +1380,7 @@
       },
       "2026-12-27": {
         "normal": "2026-12-27T00:06:16+03:00",
-        "mukerrer_kontrol": "2026-12-27T10:05:58+03:00"
+        "mukerrer_kontrol": "2026-12-27T13:05:58+03:00"
       }
     },
     "seen": [
@@ -3308,7 +3308,14 @@
       "7a44ad934786",
       "af028ef47473",
       "6dfea1f58ae5",
-      "31cd13d4da03"
+      "31cd13d4da03",
+      "bd408224ce79",
+      "08bdfb29c015",
+      "dbac0f2808b6",
+      "3f7075aebe60",
+      "b88b0a7b79ee",
+      "ef1f89a42830",
+      "283bd57f1492"
     ]
   },
   "haber-avrasya-aa-ekonomi": {
@@ -3609,7 +3616,8 @@
       "e42d77a72e32",
       "5b26d8f7ffee",
       "abd1b1b74bd2",
-      "8dc2ec131971"
+      "8dc2ec131971",
+      "862adf873ed3"
     ]
   },
   "haber-avrasya-trt-ekonomi": {
