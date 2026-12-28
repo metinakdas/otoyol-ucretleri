@@ -646,7 +646,8 @@
       "2501110e0c54",
       "3fb977418b9f",
       "eb4d764266a2",
-      "a7ce00be3282"
+      "a7ce00be3282",
+      "edec39f530db"
     ],
     "last_items": [
       {
@@ -656,6 +657,10 @@
       {
         "title": "Karayolları Genel Müdürlüğü Şu anda seçili",
         "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Root/default.aspx"
+      },
+      {
+        "title": "Duyurular.aspx?utm%255Fsource=chatgpt",
+        "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Root/Duyurular.aspx?utm%2525255Fsource=chatgpt%2Ecom"
       },
       {
         "title": "Genel Müdür Yardımcılarımız",
@@ -676,10 +681,6 @@
       {
         "title": "Kurumsal Mali Durum ve Beklentiler Raporu",
         "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/MerkezBirimler/Kurumsal/MaliDurum/malidurum.pdf"
-      },
-      {
-        "title": "Uluslararası Karayolu Güzergahları",
-        "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Kurumsal/GlobalProjeler.aspx"
       }
     ]
   },
@@ -3457,7 +3458,18 @@
       "3166c0b37727",
       "ce45d3083c59",
       "881c99304cf5",
-      "54c5aafc325d"
+      "54c5aafc325d",
+      "ac2bff4a46d6",
+      "fb98e2e062ab",
+      "e3b99698b883",
+      "beea8c9ae1ef",
+      "9b9b1d7a715b",
+      "7dfe907ae49c",
+      "07a9e0b08637",
+      "3d31a804b71f",
+      "30af50b2aef0",
+      "a6b3abea7289",
+      "86a5d93f2dcc"
     ]
   },
   "haber-avrasya-aa-ekonomi": {
@@ -3777,7 +3789,8 @@
       "29f1b81b745c",
       "c2e23e4dbd8d",
       "38934a81aed1",
-      "ce45d3083c59"
+      "ce45d3083c59",
+      "beea8c9ae1ef"
     ]
   },
   "haber-avrasya-trt-ekonomi": {
