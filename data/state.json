@@ -659,10 +659,6 @@
         "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Root/default.aspx"
       },
       {
-        "title": "Duyurular.aspx?utm%255Fsource=chatgpt",
-        "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Root/Duyurular.aspx?utm%2525255Fsource=chatgpt%2Ecom"
-      },
-      {
         "title": "Genel Müdür Yardımcılarımız",
         "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Kurumsal/GenelMudYard.aspx"
       },
@@ -681,6 +677,10 @@
       {
         "title": "Kurumsal Mali Durum ve Beklentiler Raporu",
         "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/MerkezBirimler/Kurumsal/MaliDurum/malidurum.pdf"
+      },
+      {
+        "title": "Uluslararası Karayolu Güzergahları",
+        "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Kurumsal/GlobalProjeler.aspx"
       }
     ]
   },
@@ -3469,7 +3469,10 @@
       "3d31a804b71f",
       "30af50b2aef0",
       "a6b3abea7289",
-      "86a5d93f2dcc"
+      "86a5d93f2dcc",
+      "2b22bdc3d6df",
+      "436ca93347c6",
+      "ab3a2aa06753"
     ]
   },
   "haber-avrasya-aa-ekonomi": {
@@ -4489,7 +4492,8 @@
       "1d359e8f2c7a",
       "86995f25497b",
       "119b101bc1a2",
-      "8642aff3058e"
+      "8642aff3058e",
+      "9b3e02df680c"
     ]
   }
 }
