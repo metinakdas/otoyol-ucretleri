@@ -658,6 +658,10 @@
         "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Root/default.aspx"
       },
       {
+        "title": "Duyurular.aspx?utm_source=chatgpt",
+        "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Root/Duyurular.aspx?utm%255Fsource=chatgpt%2Ecom"
+      },
+      {
         "title": "Genel Müdür Yardımcılarımız",
         "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Kurumsal/GenelMudYard.aspx"
       },
@@ -676,10 +680,6 @@
       {
         "title": "Kurumsal Mali Durum ve Beklentiler Raporu",
         "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/MerkezBirimler/Kurumsal/MaliDurum/malidurum.pdf"
-      },
-      {
-        "title": "Uluslararası Karayolu Güzergahları",
-        "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Kurumsal/GlobalProjeler.aspx"
       }
     ]
   },
@@ -1377,7 +1377,7 @@
       },
       "2026-12-27": {
         "normal": "2026-12-27T00:06:16+03:00",
-        "mukerrer_kontrol": "2026-12-28T08:06:16+03:00"
+        "mukerrer_kontrol": "2026-12-28T11:35:58+03:00"
       },
       "2026-12-28": {
         "normal": "2026-12-28T00:05:57+03:00",
@@ -3417,7 +3417,26 @@
       "de61850695dd",
       "78694bb20669",
       "367fcc480037",
-      "839451c94e74"
+      "839451c94e74",
+      "c1224a416f61",
+      "e798ffec1613",
+      "8014bd802bce",
+      "43100dccbc1f",
+      "6a28af1aa59a",
+      "ea1ef33ff673",
+      "c88ad4753a85",
+      "d3d5a4aa1fca",
+      "ff4dcb1dfc03",
+      "295270decf87",
+      "1e31c365541f",
+      "355589249330",
+      "6de3a4980354",
+      "44e92e3c1bda",
+      "23af220e695a",
+      "66233f3c4243",
+      "79b005ed0487",
+      "29f1b81b745c",
+      "d9bb1850f688"
     ]
   },
   "haber-avrasya-aa-ekonomi": {
@@ -3726,7 +3745,15 @@
       "2d0440b0e8d5",
       "2b9ea52525aa",
       "b6b028772507",
-      "de61850695dd"
+      "de61850695dd",
+      "43100dccbc1f",
+      "d3d5a4aa1fca",
+      "295270decf87",
+      "44e92e3c1bda",
+      "23af220e695a",
+      "66233f3c4243",
+      "79b005ed0487",
+      "29f1b81b745c"
     ]
   },
   "haber-avrasya-trt-ekonomi": {
@@ -3909,7 +3936,9 @@
       "3f244b4477fe",
       "47c64bdeb4b1",
       "c93a67a4c786",
-      "880b0d21d122"
+      "880b0d21d122",
+      "c5d9e33a46de",
+      "01cb0468c4f2"
     ]
   },
   "aygm-haberler": {
@@ -4417,7 +4446,8 @@
       "5dc821b3bcec",
       "30f6c5ac9f2d",
       "ddb95c39ca21",
-      "d85f6220644a"
+      "d85f6220644a",
+      "1d359e8f2c7a"
     ]
   }
 }
