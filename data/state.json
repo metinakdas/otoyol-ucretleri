@@ -1378,7 +1378,7 @@
       },
       "2026-12-27": {
         "normal": "2026-12-27T00:06:16+03:00",
-        "mukerrer_kontrol": "2026-12-28T14:35:58+03:00"
+        "mukerrer_kontrol": "2026-12-28T17:35:58+03:00"
       },
       "2026-12-28": {
         "normal": "2026-12-28T00:05:57+03:00",
@@ -3527,7 +3527,12 @@
       "443b83264b49",
       "dcdfbf2589b0",
       "3072f63324e4",
-      "d160ab9437f5"
+      "d160ab9437f5",
+      "da9892a0bfcd",
+      "e86880971ccb",
+      "647c47f0b10b",
+      "f3610db8f7ea",
+      "9a64c46eaaa9"
     ]
   },
   "haber-avrasya-aa-ekonomi": {
@@ -3853,7 +3858,8 @@
       "1ee946b21679",
       "1895aead3ea2",
       "37b5cb6a5dfd",
-      "443b83264b49"
+      "443b83264b49",
+      "9a64c46eaaa9"
     ]
   },
   "haber-avrasya-trt-ekonomi": {
@@ -4044,7 +4050,8 @@
       "e63f1ea5d533",
       "e898b3bd9281",
       "8834c0be89c9",
-      "fd581ea6cc22"
+      "fd581ea6cc22",
+      "ad9fc5d50f79"
     ]
   },
   "aygm-haberler": {
@@ -4280,7 +4287,8 @@
       "b05e53e005ed",
       "c73524d96cc6",
       "94ff75b5aad1",
-      "c2e1316d23ab"
+      "c2e1316d23ab",
+      "b0e4bf685157"
     ]
   },
   "haber-avrasya-trt-turkiye": {
