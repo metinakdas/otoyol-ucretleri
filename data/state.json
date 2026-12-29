@@ -847,7 +847,8 @@
       "f491643aab74",
       "b54710336b47",
       "8286773a0fdf",
-      "cc5aba0e7929"
+      "cc5aba0e7929",
+      "4e7e484db189"
     ],
     "last_items": [
       {
@@ -879,8 +880,8 @@
         "url": "https://www.uab.gov.tr/akademik-yayinlar/"
       },
       {
-        "title": "Kıyı Emniyeti Genel Müdürlüğü Türkiye İş Kurumu (İŞKUR) Üzerinden Sürekli İşçi Alım Duyurusu (9) 28 Aralık 2026",
-        "url": "https://www.uab.gov.tr/duyurular/kiyi-emniyeti-genel-mudurlugu-turkiye-is-kurumu-iskur-uzerinden-surekli-isci-alim-duyurusu-9/"
+        "title": "KPSS-2026/2 Yerleştirme Sonuçlarına göre Ulaştırma ve Altyapı Bakanlığına Yerleştirilenlere İlişkin Duyuru 29 Aralık 2026",
+        "url": "https://www.uab.gov.tr/duyurular/kpss-20262-yerlestirme-sonuclarina-gore-ulastirma-ve-altyapi-bakanligina-yerlestirilenlere-iliskin-duyuru/"
       }
     ]
   },
@@ -3652,7 +3653,14 @@
       "a399c7e3f32f",
       "b0a4edede354",
       "b0796cf2e8cf",
-      "be5df83015e2"
+      "be5df83015e2",
+      "bb9a692d503e",
+      "79bac5ca9465",
+      "c4cea638cef6",
+      "be6b5c6c81d5",
+      "238e12e218f6",
+      "69ba24b64fe2",
+      "c2005ac7376b"
     ]
   },
   "haber-avrasya-aa-ekonomi": {
@@ -3999,7 +4007,9 @@
       "eb0d1e1d8a31",
       "7aa215ba18f7",
       "4a5b7b1fbd10",
-      "a399c7e3f32f"
+      "a399c7e3f32f",
+      "c4cea638cef6",
+      "c2005ac7376b"
     ]
   },
   "haber-avrasya-trt-ekonomi": {
@@ -4207,7 +4217,8 @@
       "c9d52d830c92",
       "46fd047c7787",
       "8e2d9b85c195",
-      "7b73f5aa5c50"
+      "7b73f5aa5c50",
+      "5361eb384711"
     ]
   },
   "aygm-haberler": {
