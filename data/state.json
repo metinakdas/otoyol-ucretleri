@@ -1611,7 +1611,7 @@
     "baslangic": "2026-12-09T22:35:53+03:00"
   },
   "_denetim": {
-    "son_deneme": "2026-12-29T00:36:00+03:00",
+    "son_deneme": "2026-12-30T01:05:59+03:00",
     "son_basari": "2026-12-18T23:35:59+03:00",
     "imza": "1b68019e9e2cbd65",
     "sonuc": {
@@ -1766,13 +1766,11 @@
         "belirsiz": 0
       }
     ],
-    "hata": "Erişilemedi: https://vatandas.kgm.gov.tr/Toll (aktarıcı 502: Hedefe ulaşılamadı: Error: Google DNS adres döndürmedi)",
+    "hata": "Erişilemedi: https://vatandas.kgm.gov.tr/Toll (The read operation timed out)",
     "hata_baslangic": "2026-12-25T23:35:59+03:00"
   },
   "haber-avrasya-aa-guncel": {
     "seen": [
-      "927fa0fa9a03",
-      "c45a54278aea",
       "e0605ce6ac7b",
       "f5612cf61df2",
       "294ba0e89170",
@@ -3770,7 +3768,9 @@
       "7087165ef3fe",
       "2bc09357000e",
       "2a4c2dbc1169",
-      "5b3d4f32c10f"
+      "5b3d4f32c10f",
+      "7ea1e2905437",
+      "d28deff43ac1"
     ]
   },
   "haber-avrasya-aa-ekonomi": {
