@@ -661,6 +661,10 @@
         "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Root/default.aspx"
       },
       {
+        "title": "Duyurular.aspx?utm_source=chatgpt",
+        "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Root/Duyurular.aspx?utm%255Fsource=chatgpt%2Ecom"
+      },
+      {
         "title": "Genel Müdür Yardımcılarımız",
         "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Kurumsal/GenelMudYard.aspx"
       },
@@ -679,10 +683,6 @@
       {
         "title": "Kurumsal Mali Durum ve Beklentiler Raporu",
         "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/MerkezBirimler/Kurumsal/MaliDurum/malidurum.pdf"
-      },
-      {
-        "title": "Uluslararası Karayolu Güzergahları",
-        "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Kurumsal/GlobalProjeler.aspx"
       }
     ]
   },
@@ -1770,17 +1770,6 @@
   },
   "haber-avrasya-aa-guncel": {
     "seen": [
-      "06f0595ba9e6",
-      "bc61978965df",
-      "ffb525356f63",
-      "9e0adf3466b8",
-      "575c1e0ae201",
-      "e3c296c74f70",
-      "82c84cfd6f6d",
-      "d53900d4b212",
-      "f015acb89c9d",
-      "ee7da1ee862f",
-      "9b60cece9dde",
       "73b24ae5e5b7",
       "1c01990f1025",
       "b0830a2a2275",
@@ -3769,7 +3758,18 @@
       "92eef46a3232",
       "739b0d62dcbf",
       "0f6ee39c94c0",
-      "e32ffb206fc9"
+      "e32ffb206fc9",
+      "60600688e7e5",
+      "cb7c469f19c1",
+      "889b7abcd498",
+      "e0b26630559d",
+      "0ea09aa40d60",
+      "c93acc10e4ba",
+      "1314739eddf5",
+      "2b27db11db1f",
+      "c8ecb5a2609e",
+      "b367460ee018",
+      "6d2c86ebd019"
     ]
   },
   "haber-avrasya-aa-ekonomi": {
@@ -4154,7 +4154,11 @@
       "c7d92d0934fe",
       "6b25026b2231",
       "f3c676ff1fb7",
-      "f80959100db2"
+      "f80959100db2",
+      "889b7abcd498",
+      "0ea09aa40d60",
+      "b367460ee018",
+      "6d2c86ebd019"
     ]
   },
   "haber-avrasya-trt-ekonomi": {
@@ -4957,7 +4961,8 @@
       "81602e03fb61",
       "96b4b20b405c",
       "d2917cb0c36c",
-      "44b2f28ca672"
+      "44b2f28ca672",
+      "2e1e2e8ec053"
     ]
   }
 }
