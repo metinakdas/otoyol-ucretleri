@@ -1777,20 +1777,6 @@
   },
   "haber-avrasya-aa-guncel": {
     "seen": [
-      "eb34e9b56fe5",
-      "c77c22910045",
-      "ea6a9de7a81a",
-      "e7b9b155811f",
-      "ed02fea0ab18",
-      "59a70b4ef6e0",
-      "281ca5150033",
-      "0a3edcd085e6",
-      "8d87216d54e2",
-      "dc206ce465f4",
-      "85bdd07eae1d",
-      "83b2dcee552f",
-      "0760651cb9e3",
-      "43898c15b9ad",
       "b7514c577d0c",
       "49a21dacb32b",
       "d50b36429c8c",
@@ -3776,7 +3762,21 @@
       "95d415992e7e",
       "0a98b982f48c",
       "0459eaf59261",
-      "e9a9aa6c5962"
+      "e9a9aa6c5962",
+      "4692b2e1b071",
+      "fe61651d9309",
+      "6e0a947c6fba",
+      "d1e777e10d1e",
+      "e42bbe6ff048",
+      "652fe1d42ec8",
+      "bc93fc0b3bf4",
+      "da3378e12fec",
+      "6b8b0d13f2ca",
+      "e70779b42a87",
+      "5207f32c86a3",
+      "52f1755a4b33",
+      "f66047bbb2e9",
+      "9f8670560d1c"
     ]
   },
   "haber-avrasya-aa-ekonomi": {
@@ -4173,7 +4173,13 @@
       "2b30e588fde0",
       "5092f3f1b98f",
       "728728d8c4f0",
-      "e9a9aa6c5962"
+      "e9a9aa6c5962",
+      "fe61651d9309",
+      "e70779b42a87",
+      "5207f32c86a3",
+      "52f1755a4b33",
+      "f66047bbb2e9",
+      "9f8670560d1c"
     ]
   },
   "haber-avrasya-trt-ekonomi": {
@@ -4409,7 +4415,9 @@
       "7cd874ceadb0",
       "ba5ebb6cc924",
       "bd3e4883d639",
-      "3ee505deccd9"
+      "3ee505deccd9",
+      "8e51030e284e",
+      "8fe4d8d6871e"
     ]
   },
   "aygm-haberler": {
