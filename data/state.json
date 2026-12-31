@@ -1392,9 +1392,9 @@
         "mukerrer": 1
       },
       "2026-12-31": {
-        "mukerrer_kontrol": "2026-12-31T13:05:52+03:00",
+        "mukerrer_kontrol": "2026-12-31T16:05:54+03:00",
         "normal": "2026-12-31T02:06:14+03:00",
-        "mukerrer": 2
+        "mukerrer": 3
       }
     },
     "seen": [
@@ -1642,7 +1642,39 @@
       "c316fbf30000",
       "028cb0ece8a4",
       "a7cfbe72c633",
-      "eec6f0e00d1d"
+      "eec6f0e00d1d",
+      "65da691e63b2",
+      "74762055a34c",
+      "ffb39198935b",
+      "b9ed3665fc65",
+      "c27dfdb5708f",
+      "e2780c3ca8f0",
+      "b726729f27b8",
+      "8ac98e4f7b91",
+      "3ad7d33614dc",
+      "4fd2d37eda64",
+      "1f90d0dbb8f1",
+      "ce072bf14fe8",
+      "96c845bff83d",
+      "15f9efdd92af",
+      "52ce36396c1a",
+      "a7a807f301c1",
+      "fe428672e00d",
+      "ee91dcc0920e",
+      "4ed0d95e3c0c",
+      "b3f4b30ef306",
+      "3d8e1fef44ce",
+      "6d058fa7abae",
+      "8fc6dbee46c6",
+      "7e432c2e71e0",
+      "0911e0d36700",
+      "e9f82a115518",
+      "aa99d9ddb845",
+      "7c0541af06b3",
+      "bc709ec5f32a",
+      "959f01e3414a",
+      "69c0d31406cd",
+      "caf8d038739d"
     ],
     "bildirimler": [],
     "baslangic": "2026-12-09T22:35:53+03:00"
@@ -1808,9 +1840,6 @@
   },
   "haber-avrasya-aa-guncel": {
     "seen": [
-      "38de601f550b",
-      "0f25eabb75d6",
-      "7f50f8666120",
       "1bad05abdc26",
       "e39382b3af3c",
       "99aa6b1bdc2a",
@@ -3807,7 +3836,10 @@
       "e2c722997065",
       "36079a3a394f",
       "3413f821094c",
-      "8f8c3028690f"
+      "8f8c3028690f",
+      "794e08ccc444",
+      "d9a0fd759fba",
+      "8fce2204b272"
     ]
   },
   "haber-avrasya-aa-ekonomi": {
@@ -4510,7 +4542,8 @@
       "b962da540515",
       "19ee657f0d0c",
       "5dee4769b0bc",
-      "af1b6a0a645c"
+      "af1b6a0a645c",
+      "85fc83d49451"
     ]
   },
   "aygm-haberler": {
