@@ -1388,9 +1388,9 @@
         "mukerrer": 1
       },
       "2026-12-31": {
-        "mukerrer_kontrol": "2026-12-31T22:36:11+03:00",
+        "mukerrer_kontrol": "2027-01-01T02:05:54+03:00",
         "normal": "2026-12-31T02:06:14+03:00",
-        "mukerrer": 5
+        "mukerrer": 6
       },
       "2027-01-01": {
         "mukerrer_kontrol": "2027-01-01T00:05:54+03:00"
@@ -1754,13 +1754,23 @@
       "4bf7a8cb5d52",
       "22dde15070ae",
       "ead18933dd5f",
-      "96b813a9abb2"
+      "96b813a9abb2",
+      "d9856e08c8ae",
+      "4ad37c47e862",
+      "8028c0cbb0a1",
+      "a14aedad20fc",
+      "e109bed8bf81",
+      "fa67d643dc23",
+      "391dd93c6dcf",
+      "2d248aa700fd",
+      "3f6aaca7254d",
+      "24691718d0a5"
     ],
     "bildirimler": [],
     "baslangic": "2026-12-09T22:35:53+03:00"
   },
   "_denetim": {
-    "son_deneme": "2026-12-31T01:35:54+03:00",
+    "son_deneme": "2027-01-01T02:05:54+03:00",
     "son_basari": "2026-12-18T23:35:59+03:00",
     "imza": "1b68019e9e2cbd65",
     "sonuc": {
@@ -1915,14 +1925,11 @@
         "belirsiz": 0
       }
     ],
-    "hata": "Erişilemedi: https://vatandas.kgm.gov.tr/Toll (The read operation timed out)",
+    "hata": "Erişilemedi: https://vatandas.kgm.gov.tr/Toll (aktarıcı 502: Hedefe ulaşılamadı: Error: Google DNS adres döndürmedi)",
     "hata_baslangic": "2026-12-25T23:35:59+03:00"
   },
   "haber-avrasya-aa-guncel": {
     "seen": [
-      "733e3183a39f",
-      "d3e1ca725fd3",
-      "bf85be35836c",
       "605e7627f3bd",
       "c66f036c1857",
       "77f6e594a457",
@@ -3919,7 +3926,10 @@
       "40d84d55df8b",
       "aaa637aa30b6",
       "32af9a2ad11b",
-      "72011ca719ea"
+      "72011ca719ea",
+      "31c622a77cce",
+      "13464ac8eccf",
+      "1e9f91169c1e"
     ]
   },
   "haber-avrasya-aa-ekonomi": {
