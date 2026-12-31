@@ -1840,13 +1840,6 @@
   },
   "haber-avrasya-aa-guncel": {
     "seen": [
-      "5cea7e1d48e3",
-      "e922a03e27b0",
-      "2fa617b317b5",
-      "0311ea1beb3c",
-      "a504c7364b8d",
-      "bc86e5dc492f",
-      "74a65be39a36",
       "b9db1f8a985f",
       "93222b66f2da",
       "c01c6ef7e8bb",
@@ -3839,7 +3832,14 @@
       "b4f2c8bc813f",
       "262d98ab6607",
       "8caa8b6baaaf",
-      "69da3334006f"
+      "69da3334006f",
+      "0e09a75056b0",
+      "4505a99feb7f",
+      "1d178142db34",
+      "9d878c8d30b9",
+      "127fc141715d",
+      "037cc4e576f8",
+      "afb8c4a258ad"
     ]
   },
   "haber-avrasya-aa-ekonomi": {
@@ -4550,7 +4550,8 @@
       "85fc83d49451",
       "3da1d8ac8a28",
       "b0e7a10523f9",
-      "7febcc5baf78"
+      "7febcc5baf78",
+      "31323808a1e9"
     ]
   },
   "aygm-haberler": {
@@ -4800,7 +4801,8 @@
       "f1078a1e4a55",
       "fb1a4b90fdb4",
       "e855a831b2f9",
-      "68b17663604d"
+      "68b17663604d",
+      "3d2a447f4725"
     ]
   },
   "haber-avrasya-trt-turkiye": {
