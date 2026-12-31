@@ -4,7 +4,7 @@
       "15-temmuz-sehitler-ve-fatih-sultan-mehmet-kopruleri-gecis-ucretleri-ta": {
         "title": "1- 15 Temmuz Şehitler ve Fatih Sultan Mehmet Köprüleri Geçiş Ücretleri Tarifesi",
         "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/1-15Temmuz-FSM.pdf",
-        "checked_at": "2026-12-30T11:05:57+03:00",
+        "checked_at": "2026-12-31T11:05:59+03:00",
         "crossings": [
           "15-temmuz-sehitler",
           "fatih-sultan-mehmet"
@@ -34,7 +34,7 @@
       "osmangazi-koprusu-gecis-ucretleri-tarifesi": {
         "title": "2- Osmangazi Köprüsü Geçiş Ücretleri Tarifesi",
         "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/2-Osmangazi.pdf",
-        "checked_at": "2026-12-30T11:05:57+03:00",
+        "checked_at": "2026-12-31T11:05:59+03:00",
         "crossings": [
           "osmangazi"
         ],
@@ -63,7 +63,7 @@
       "yavuz-sultan-selim-koprusu-gecis-ucretleri-tarifesi": {
         "title": "3- Yavuz Sultan Selim Köprüsü Geçiş Ücretleri Tarifesi",
         "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/3-YSSKoprusu.pdf",
-        "checked_at": "2026-12-30T11:05:57+03:00",
+        "checked_at": "2026-12-31T11:05:59+03:00",
         "crossings": [
           "yavuz-sultan-selim"
         ],
@@ -92,7 +92,7 @@
       "canakkale-koprusu-gecis-ucretleri-tarifesi": {
         "title": "4- 1915 Çanakkale Köprüsü Geçiş Ücretleri Tarifesi",
         "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/4-1915Canakkale.pdf",
-        "checked_at": "2026-12-30T11:05:57+03:00",
+        "checked_at": "2026-12-31T11:05:59+03:00",
         "crossings": [
           "1915-canakkale"
         ],
@@ -121,7 +121,7 @@
       "kgm-anadolu-otoyolu-camlica-istasyonu-akinci-kesimi-gecis-ucretleri": {
         "title": "5- KGM Anadolu Otoyolu (Çamlıca İstasyonu - Akıncı Kesimi ) Geçiş Ücretleri",
         "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/5-AnadoluOtoyoluCamlica-Akinci.pdf",
-        "checked_at": "2026-12-30T11:05:57+03:00",
+        "checked_at": "2026-12-31T11:05:59+03:00",
         "crossings": [],
         "etag": "\"{95ED7E9D-A97C-4B5B-AD0F-A098566F5DEC},32\"",
         "last_modified": "Tue, 29 Dec 2026 14:16:16 GMT",
@@ -148,7 +148,7 @@
       "kgm-izmir-cesme-otoyolu-gecis-ucretleri": {
         "title": "6- KGM İzmir - Çeşme Otoyolu Geçiş Ücretleri",
         "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/6-Izmir-Cesme.pdf",
-        "checked_at": "2026-12-30T11:05:57+03:00",
+        "checked_at": "2026-12-31T11:05:59+03:00",
         "crossings": [],
         "etag": "\"{EF3D2E68-509A-427F-820D-F82186BEEEE1},32\"",
         "last_modified": "Tue, 29 Dec 2026 14:16:17 GMT",
@@ -175,7 +175,7 @@
       "kgm-izmir-aydin-otoyolu-isikkent-aydin-bati-kesimi-gecis-ucretleri": {
         "title": "7- KGM İzmir - Aydın Otoyolu (Işıkkent - Aydın Batı Kesimi ) Geçiş Ücretleri",
         "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/7-Izmir-Aydin.pdf",
-        "checked_at": "2026-12-30T11:05:57+03:00",
+        "checked_at": "2026-12-31T11:05:59+03:00",
         "crossings": [],
         "etag": "\"{FC736C3E-6B6B-4A11-8CE9-D878854DEC2E},32\"",
         "last_modified": "Tue, 29 Dec 2026 14:16:17 GMT",
@@ -202,7 +202,7 @@
       "kgm-cukurova-otoyollari-adana-dogu-gaziantep-bati-kesimi-gecis-ucretle": {
         "title": "8- KGM Çukurova Otoyolları (Adana Doğu - Gaziantep Batı kesimi)Geçiş Ücretleri",
         "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/8-CukurovaOtoyoluAdana-Gaziantep.pdf",
-        "checked_at": "2026-12-30T11:05:57+03:00",
+        "checked_at": "2026-12-31T11:05:59+03:00",
         "crossings": [],
         "etag": "\"{B04A0D58-951F-4D7D-AC53-990A1BF71661},32\"",
         "last_modified": "Tue, 29 Dec 2026 14:16:18 GMT",
@@ -229,7 +229,7 @@
       "kgm-cukurova-otoyollari-gaziantep-dogu-sanliurfa-kesimi-gecis-ucretler": {
         "title": "9- KGM Çukurova Otoyolları (Gaziantep Doğu - Şanlıurfa kesimi) Geçiş Ücretleri",
         "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/9-CukurovaOtoyoluGaziantep-Sanliurfa.pdf",
-        "checked_at": "2026-12-30T11:05:57+03:00",
+        "checked_at": "2026-12-31T11:05:59+03:00",
         "crossings": [],
         "etag": "\"{B456A531-6E44-4902-8DE3-5406278EF598},32\"",
         "last_modified": "Tue, 29 Dec 2026 14:16:18 GMT",
@@ -256,7 +256,7 @@
       "kgm-cukurova-otoyollari-nigde-mersin-adana-bati-kesimi-gecis-ucretleri": {
         "title": "10- KGM Çukurova Otoyolları (Niğde - Mersin - Adana Batı Kesimi) Geçiş Ücretleri",
         "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/10-CukurovaOtoyoluNigde-Mersin-Adana.pdf",
-        "checked_at": "2026-12-30T11:05:57+03:00",
+        "checked_at": "2026-12-31T11:05:59+03:00",
         "crossings": [],
         "etag": "\"{F06DB743-3D16-4D81-857C-3869B04580E7},32\"",
         "last_modified": "Tue, 29 Dec 2026 14:16:06 GMT",
@@ -283,7 +283,7 @@
       "kgm-avrupa-otoyolu-mahmutbey-edirne-kesimi-gecis-ucretleri": {
         "title": "11- KGM Avrupa Otoyolu (Mahmutbey - Edirne Kesimi) Geçiş Ücretleri",
         "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/11-AvrupaOtoyoluMahmutbey-Edirne.pdf",
-        "checked_at": "2026-12-30T11:05:57+03:00",
+        "checked_at": "2026-12-31T11:05:59+03:00",
         "crossings": [],
         "etag": "\"{A9101551-AC2F-4B81-A4FF-7DD8BD14284E},32\"",
         "last_modified": "Tue, 29 Dec 2026 14:16:07 GMT",
@@ -310,7 +310,7 @@
       "gebze-orhangazi-izmir-izmit-korfez-gecisi-ve-baglanti-yollari-dahil-ot": {
         "title": "12- Gebze - Orhangazi - İzmir (İzmit Körfez Geçişi ve Bağlantı Yolları Dahil) Otoyolu Geçiş Ücretleri",
         "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/12-Gebze-Orhangazi-Izmir.pdf",
-        "checked_at": "2026-12-30T11:05:57+03:00",
+        "checked_at": "2026-12-31T11:05:59+03:00",
         "crossings": [],
         "etag": "\"{C4B7C6E5-04EF-4E92-A9EF-0D59967D1AAD},30\"",
         "last_modified": "Tue, 29 Dec 2026 14:16:08 GMT",
@@ -337,7 +337,7 @@
       "yavuz-sultan-selim-koprusu-ve-kuzey-cevre-otoyolu-gecis-ucretleri": {
         "title": "13- Yavuz Sultan Selim Köprüsü ve Kuzey Çevre Otoyolu Geçiş Ücretleri",
         "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/13-YSSKuzeyCevreYolu.pdf",
-        "checked_at": "2026-12-30T11:05:57+03:00",
+        "checked_at": "2026-12-31T11:05:59+03:00",
         "crossings": [],
         "etag": "\"{9C06BB3D-6B64-4DB6-B5B7-BEEEEA45FDBB},30\"",
         "last_modified": "Tue, 29 Dec 2026 14:16:08 GMT",
@@ -365,7 +365,7 @@
       "kuzey-marmara-avrupa-kinali-odayeri-otoyolu-gecis-ucretleri": {
         "title": "14- Kuzey Marmara Avrupa (Kınalı - Odayeri) Otoyolu Geçiş Ücretleri",
         "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/14-KMOAvrupaKinali-Odayeri.pdf",
-        "checked_at": "2026-12-30T11:05:57+03:00",
+        "checked_at": "2026-12-31T11:05:59+03:00",
         "crossings": [],
         "etag": "\"{9D850352-FAEE-4349-A8A0-1ACCC9999C69},30\"",
         "last_modified": "Tue, 29 Dec 2026 14:16:09 GMT",
@@ -393,7 +393,7 @@
       "kuzey-marmara-anadolu-kurtkoy-akyazi-otoyolu-gecis-ucretleri": {
         "title": "15- Kuzey Marmara Anadolu (Kurtköy - Akyazı) Otoyolu Geçiş Ücretleri",
         "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/15-KMOAnadoluKurtkoy-Akyazi.pdf",
-        "checked_at": "2026-12-30T11:05:57+03:00",
+        "checked_at": "2026-12-31T11:05:59+03:00",
         "crossings": [],
         "etag": "\"{5B064A59-416B-48D0-817D-990BAEAB1E0C},30\"",
         "last_modified": "Tue, 29 Dec 2026 14:16:10 GMT",
@@ -421,7 +421,7 @@
       "menemen-aliaga-candarli-otoyolu-gecis-ucretleri": {
         "title": "16- Menemen Aliağa Çandarlı Otoyolu Geçiş Ücretleri",
         "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/16-Menemen-Aliaga-Candarli.pdf",
-        "checked_at": "2026-12-30T11:05:57+03:00",
+        "checked_at": "2026-12-31T11:05:59+03:00",
         "crossings": [],
         "etag": "\"{D08092E3-5D64-4FA6-9D55-9BF05A6058F8},30\"",
         "last_modified": "Tue, 29 Dec 2026 14:16:10 GMT",
@@ -449,7 +449,7 @@
       "ankara-nigde-otoyolu-gecis-ucretleri": {
         "title": "17- Ankara - Niğde Otoyolu Geçiş Ücretleri",
         "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/17-Ankara-Nigde.pdf",
-        "checked_at": "2026-12-30T11:05:57+03:00",
+        "checked_at": "2026-12-31T11:05:59+03:00",
         "crossings": [],
         "etag": "\"{DA3F0EB3-8D7C-4452-85BA-6368A37F8367},30\"",
         "last_modified": "Tue, 29 Dec 2026 14:16:11 GMT",
@@ -478,7 +478,7 @@
       "malkara-canakkale-canakkale-koprurusu-dahil-otoyolu-gecis-ucretleri": {
         "title": "18- Malkara - Çanakkale (1915 Çanakkale Köprürüsü dahil) Otoyolu Geçiş Ücretleri",
         "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/18-Malkara-Canakkale.pdf",
-        "checked_at": "2026-12-30T11:05:57+03:00",
+        "checked_at": "2026-12-31T11:05:59+03:00",
         "crossings": [
           "1915-canakkale"
         ],
@@ -510,7 +510,7 @@
       "aydin-denizli-otoyolu-gecis-ucretleri": {
         "title": "19- Aydın - Denizli Otoyolu Geçiş Ücretleri",
         "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/19-Aydin-Denizli.pdf",
-        "checked_at": "2026-12-30T11:05:57+03:00",
+        "checked_at": "2026-12-31T11:05:59+03:00",
         "crossings": [],
         "etag": "\"{369A5DA0-7172-4476-A647-595CC002B04A},30\"",
         "last_modified": "Tue, 29 Dec 2026 14:16:12 GMT",
@@ -538,7 +538,7 @@
       "cesmeli-erdemli-sliifke-tasucu-otoyolu-cesmeli-kizkalesi-kesimi-ucret": {
         "title": "20-Çeşmeli – Erdemli – Sliifke – Taşucu Otoyolu Çeşmeli Kızkalesi Kesimi Ücret Tarifesi",
         "url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/20-Cesmeli-KizkalesiTR.pdf",
-        "checked_at": "2026-12-30T11:05:57+03:00",
+        "checked_at": "2026-12-31T11:05:59+03:00",
         "crossings": [],
         "etag": "\"{8BF26C84-AF2F-44CE-9776-E71540B6239F},8\"",
         "last_modified": "Tue, 29 Dec 2026 14:16:13 GMT",
@@ -1805,17 +1805,6 @@
   },
   "haber-avrasya-aa-guncel": {
     "seen": [
-      "4d24220dd41b",
-      "c8d963c64d69",
-      "681411de7058",
-      "6c1a6680486c",
-      "db4eaeec4788",
-      "64abcda2ff69",
-      "b6b5ce398e66",
-      "63dd7db9ba7b",
-      "28bb419f6055",
-      "2576f061c80b",
-      "4ae57a5b40f3",
       "0800c2344522",
       "f2959d0a450f",
       "8b83f6f2a090",
@@ -3804,7 +3793,18 @@
       "7d5131cdab45",
       "adbff85b84b4",
       "b5fea57b8f16",
-      "798f2bd023a0"
+      "798f2bd023a0",
+      "7ce791894243",
+      "a42d185c0c03",
+      "9cb142bea736",
+      "94086b992663",
+      "b94ab48ccd74",
+      "bce009b6f344",
+      "2bf99d22eb31",
+      "4e12c0cbf59c",
+      "72ccd59c724a",
+      "038bf68123dc",
+      "651d4a11c87d"
     ]
   },
   "haber-avrasya-aa-ekonomi": {
@@ -4231,7 +4231,9 @@
       "a46220e20d09",
       "cb053e092025",
       "dc464ce5ca58",
-      "7d5131cdab45"
+      "7d5131cdab45",
+      "9cb142bea736",
+      "72ccd59c724a"
     ]
   },
   "haber-avrasya-trt-ekonomi": {
@@ -4480,7 +4482,10 @@
       "3acffe47f4bc",
       "d94bd9aeea6f",
       "c5029ffcb3cc",
-      "ba4bdc5fab02"
+      "ba4bdc5fab02",
+      "4afca931c02e",
+      "b962da540515",
+      "19ee657f0d0c"
     ]
   },
   "aygm-haberler": {
