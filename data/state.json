@@ -1388,7 +1388,7 @@
       },
       "2026-12-30": {
         "normal": "2026-12-30T00:06:11+03:00",
-        "mukerrer_kontrol": "2026-12-31T05:06:14+03:00",
+        "mukerrer_kontrol": "2026-12-31T08:36:00+03:00",
         "mukerrer": 1
       },
       "2026-12-31": {
@@ -1805,7 +1805,6 @@
   },
   "haber-avrasya-aa-guncel": {
     "seen": [
-      "ea2c9bbcee1e",
       "c2569657a2db",
       "dbef27d0d000",
       "3acdc2427e84",
@@ -3804,7 +3803,8 @@
       "05ccfc7581f0",
       "39ef0a88b196",
       "1cf47b9bcc75",
-      "9547a13b3f57"
+      "9547a13b3f57",
+      "d8be221c8f5b"
     ]
   },
   "haber-avrasya-aa-ekonomi": {
@@ -4218,7 +4218,8 @@
       "da4fa6fa691f",
       "861721cd7367",
       "1cf47b9bcc75",
-      "9547a13b3f57"
+      "9547a13b3f57",
+      "d8be221c8f5b"
     ]
   },
   "haber-avrasya-trt-ekonomi": {
@@ -5060,7 +5061,8 @@
       "96a881e8c463",
       "ae390e364f92",
       "0c8df627069e",
-      "11badecc1521"
+      "11badecc1521",
+      "f7b6d7be0062"
     ]
   }
 }
