@@ -1392,9 +1392,9 @@
         "mukerrer": 1
       },
       "2026-12-31": {
-        "mukerrer_kontrol": "2026-12-31T19:35:57+03:00",
+        "mukerrer_kontrol": "2026-12-31T22:36:11+03:00",
         "normal": "2026-12-31T02:06:14+03:00",
-        "mukerrer": 4
+        "mukerrer": 5
       }
     },
     "seen": [
@@ -1726,7 +1726,36 @@
       "d067d3cd7e58",
       "12e607164c63",
       "3fba4adc65a2",
-      "030ec32668db"
+      "030ec32668db",
+      "ef963a303e3c",
+      "e6d12b18a744",
+      "9e12878d6fce",
+      "f2a646ec27b2",
+      "3f09a4f1d024",
+      "db9fda9e9a0e",
+      "b6e9fa3283ba",
+      "61a49b8d0633",
+      "440fc32b210f",
+      "c2e0465ea317",
+      "2f805e745095",
+      "2071e814d961",
+      "2310b60f133f",
+      "24017a64fa38",
+      "e403acb76e47",
+      "0c7c7b11240b",
+      "ee109ddc206f",
+      "65221cb60418",
+      "11593f23a107",
+      "906c2e3e60f9",
+      "f54d36d4f267",
+      "9faf4da2155f",
+      "72e070d3bad9",
+      "55bf4c9c948c",
+      "271e5a44d5ce",
+      "4bf7a8cb5d52",
+      "22dde15070ae",
+      "ead18933dd5f",
+      "96b813a9abb2"
     ],
     "bildirimler": [],
     "baslangic": "2026-12-09T22:35:53+03:00"
@@ -1892,10 +1921,6 @@
   },
   "haber-avrasya-aa-guncel": {
     "seen": [
-      "eee83db980e1",
-      "69e43349bc86",
-      "d26810924dff",
-      "a719d1b94e61",
       "df2a3abdde24",
       "e211fb11a485",
       "382643a8a74f",
@@ -3891,7 +3916,11 @@
       "7b440becdf7a",
       "ffce927bfe6b",
       "e29eaf5916cb",
-      "a5ec0014dbf2"
+      "a5ec0014dbf2",
+      "8118ae76c542",
+      "719203badcf9",
+      "cd322f642fb0",
+      "cd405b8cd5df"
     ]
   },
   "haber-avrasya-aa-ekonomi": {
