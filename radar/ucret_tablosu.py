@@ -52,7 +52,7 @@ log = logging.getLogger(__name__)
 SCHEMA = 1
 # Ayrıştırma kuralları (ör. köprü girişi, aşağıda) değişince artırılır: PDF'in özeti aynı olsa da belge
 # yeniden okunur, önceki kurallarla üretilmiş veri olduğu gibi kalmaz.
-SURUM = 2
+SURUM = 3
 STATE_KEY = "_ucret_tablosu"
 DOSYA = "ucret-tablosu.json"
 KAYNAK = "KGM geçiş ücreti tarifeleri"
@@ -102,6 +102,7 @@ _ZW = re.compile("[\u200b-\u200f\u2060\ufeff\u00ad]")
 _UCRET = re.compile(r"^(\d{1,3}(?:\.\d{3})+|\d+),(\d{2})$")
 _KM = re.compile(r"^(\d+),(\d{1,3})\s*km$", re.IGNORECASE)
 _SINIF = re.compile(r"^[1-6]$")
+_TIRE = re.compile(r"^[-–—]+$")          # "-": KGM bu gişe çifti için ücret yazmamış
 
 
 def _hucre(cell) -> str:
@@ -113,12 +114,12 @@ def _sayi(value: float) -> int | float:
 
 
 def ucret_oku(cell) -> int | float | None:
-    """'1 .480,00', '₺ 9 25,00', '4 8 0 , 0 0', '40,00 TL' → sayı (TL). Boş hücre None.
+    """'1 .480,00', '₺ 9 25,00', '4 8 0 , 0 0', '40,00 TL' → sayı (TL). Boş hücre ve "-" None.
 
     Sayı olmayan dolu hücre hata verir: yanlış hizalanmış bir tabloyu sessizce kabul etmemek için.
     """
     text = _hucre(cell)
-    if not text:
+    if not text or _TIRE.match(text):
         return None
     t = re.sub(r"\s+", "", text.replace("₺", "").replace("TL", "").replace("tl", ""))
     if t.isdigit():                      # "0" gibi kuruşsuz yazılmış tutar
@@ -1277,8 +1278,9 @@ def refresh(cfg: Config, store: Store, state: dict, now: datetime, *, force: boo
                 belgeler[key] = entry
                 kept = [old_by_id[i] for i in prev.get("otoyollar") or [] if i in old_by_id]
                 try:
-                    # Önceki veri bu sürümün kurallarıyla üretildiyse yeniden okunmasına gerek yok
-                    gecerli = prev.get("url") == link.url and prev.get("surum") == SURUM
+                    # Önceki veri bu sürümün kurallarıyla üretildiyse yeniden okunmasına gerek yok. Son okuma hatalıysa
+                    # etag sorulmaz: "değişmedi" (304) yanıtı eski ücretleri kalıcı kılardı.
+                    gecerli = prev.get("url") == link.url and prev.get("surum") == SURUM and not prev.get("hata")
                     r = fetcher.get(link.url, etag=prev.get("etag") if gecerli and kept else None,
                                     last_modified=prev.get("last_modified") if gecerli and kept else None)
                     if r.not_modified:

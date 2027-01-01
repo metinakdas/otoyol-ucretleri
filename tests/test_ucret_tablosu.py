@@ -11,6 +11,7 @@ import copy
 import json
 from datetime import datetime, timedelta
 
+import httpx
 import pytest
 
 from conftest import FIX, ROOT
@@ -103,6 +104,26 @@ def test_bozuk_hucre_sessizce_kabul_edilmez():
     table[4][1] = "7"         # bozuk sınıf sırası
     with pytest.raises(ut.UcretTablosuHatasi):
         ut.tablo_coz(table)
+
+
+def test_tire_bos_hucre_sayilir():
+    assert ut.ucret_oku("-") is None and ut.ucret_oku(" – ") is None
+    for bozuk in ("-5,00", "1-5,00", "- x"):
+        with pytest.raises(ut.UcretTablosuHatasi):
+            ut.ucret_oku(bozuk)
+
+
+def test_kurtkoy_akyazi_2027_gercek_pdf():
+    """KGM 2027'de Sevindikli – İlimtepe arasına "-" yazdı; belge yine okunur, o çiftin ücreti boş kalır."""
+    (t,) = ut.parse_matrix_pdf((FIX / "ucret-15-KMOAnadoluKurtkoy-Akyazi-2027.pdf").read_bytes(), ref=T0)
+    assert t["gecerlilik"] == "2027-01-01T00:00:00+03:00" and len(t["istasyonlar"]) == 14
+    ad = t["istasyonlar"].index
+    kurna, sev, ilim, tem = ad("Kurnaköy 2"), ad("Sevindikli"), ad("İlimtepe"), ad("TEM Akyazı")
+    assert ut.ucret_hucresi(t, kurna, tem) == [660, 1030, 1205, 1560, 1970, 450]
+    assert ut.ucret_hucresi(t, sev, kurna) == [215, 340, 405, 530, 660, 180]
+    assert ut.ucret_hucresi(t, sev, ilim) is None and ut.ucret_hucresi(t, ilim, sev) is None
+    bos = [(g, c) for g in range(14) for c in range(14) if g != c and ut.ucret_hucresi(t, g, c) is None]
+    assert sorted(bos) == sorted([(sev, ilim), (ilim, sev)])
 
 
 def test_tek_ucretli_kopru_matris_sayilmaz():
@@ -511,6 +532,36 @@ def test_okunamayan_pdf_onceki_veriyi_korur(cfg, web):
     ut.refresh(cfg, store, state, t1 + timedelta(days=2), transport=web.transport)
     assert state["_ucret_tablosu"]["hatalar"] == [] and state["_ucret_tablosu"]["belgeler"][key]["hata"] is None
     assert store.read("ucret-tablosu.json", None)["otoyollar"] == before["otoyollar"]
+
+
+def test_okunamayan_belge_degismese_de_yeniden_denenir(cfg, web, monkeypatch):
+    """Hatalı okunan belgenin etag'i sorulmaz; yoksa 304 yanıtı eski ücretleri kalıcı kılardı."""
+    store, state = _setup(cfg, web)
+    etag, sorulan = '"v1"', []
+
+    def yanit(request):
+        r = web.handler(request)
+        if str(request.url) != IZMIR:
+            return r
+        sorulan.append(request.headers.get("if-none-match"))
+        if sorulan[-1] == etag:
+            return httpx.Response(304)
+        # Sürüm değişince dosyanın özeti de değişsin (PDF sonuna yorum satırı)
+        return httpx.Response(200, content=r.content + f"\n%{etag}\n".encode(), headers={"content-type": "application/pdf", "etag": etag})
+
+    tr = httpx.MockTransport(yanit)
+    ut.refresh(cfg, store, state, T0, transport=tr)
+    etag = '"v2"'
+    asil = ut.parse_matrix_pdf
+    monkeypatch.setattr(ut, "parse_matrix_pdf", lambda *a, **k: (_ for _ in ()).throw(ut.UcretTablosuHatasi("okunamadı")))
+    ut.refresh(cfg, store, state, T0 + timedelta(days=2), transport=tr)
+    assert state[ut.STATE_KEY]["hatalar"]
+
+    monkeypatch.setattr(ut, "parse_matrix_pdf", asil)
+    ut.refresh(cfg, store, state, T0 + timedelta(days=4), transport=tr)
+    assert sorulan == [None, '"v1"', None] and state[ut.STATE_KEY]["hatalar"] == []
+    ut.refresh(cfg, store, state, T0 + timedelta(days=6), transport=tr)
+    assert sorulan[-1] == '"v2"'          # hata yokken etag yine sorulur
 
 
 def test_radar_turu_ucret_tablosunu_yazar_ve_hata_turu_bozmaz(cfg, web, monkeypatch):
