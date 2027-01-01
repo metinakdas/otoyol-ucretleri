@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "ornek": false,
-  "last_run": "2027-01-01T14:52:57+03:00",
+  "last_run": "2027-01-01T15:06:15+03:00",
   "run_interval_minutes": 30,
   "panel_url": "https://metinakdas.github.io/otoyol-ucretleri/",
   "names": {
@@ -1012,7 +1012,7 @@
       "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Otoyollar/UcretlerYeni.aspx",
       "enabled": true,
       "ok": true,
-      "last_success": "2027-01-01T14:52:57+03:00",
+      "last_success": "2027-01-01T15:06:15+03:00",
       "failing_since": null,
       "error": null,
       "info": "20 tarife belgesi, 0 değişiklik"
@@ -1025,7 +1025,7 @@
       "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Root/Duyurular.aspx",
       "enabled": true,
       "ok": true,
-      "last_success": "2027-01-01T14:52:57+03:00",
+      "last_success": "2027-01-01T15:06:15+03:00",
       "failing_since": null,
       "error": null,
       "info": "52 başlık, 0 yeni, 0 ilgili"
@@ -1038,7 +1038,7 @@
       "url": "https://www.uab.gov.tr/haberler/",
       "enabled": true,
       "ok": true,
-      "last_success": "2027-01-01T14:52:57+03:00",
+      "last_success": "2027-01-01T15:06:15+03:00",
       "failing_since": null,
       "error": null,
       "info": "20 başlık, 0 yeni, 0 ilgili"
@@ -1051,7 +1051,7 @@
       "url": "https://www.uab.gov.tr/duyurular/",
       "enabled": true,
       "ok": true,
-      "last_success": "2027-01-01T14:52:57+03:00",
+      "last_success": "2027-01-01T15:06:15+03:00",
       "failing_since": null,
       "error": null,
       "info": "20 başlık, 0 yeni, 0 ilgili"
@@ -1064,7 +1064,7 @@
       "url": "https://www.uab.gov.tr/basin-aciklamalari/",
       "enabled": true,
       "ok": true,
-      "last_success": "2027-01-01T14:52:57+03:00",
+      "last_success": "2027-01-01T15:06:15+03:00",
       "failing_since": null,
       "error": null,
       "info": "20 başlık, 0 yeni, 0 ilgili"
@@ -1077,7 +1077,7 @@
       "url": "https://aygm.uab.gov.tr/haberler/",
       "enabled": true,
       "ok": true,
-      "last_success": "2027-01-01T14:52:57+03:00",
+      "last_success": "2027-01-01T15:06:15+03:00",
       "failing_since": null,
       "error": null,
       "info": "97 başlık, 0 yeni, 0 ilgili"
@@ -1116,7 +1116,7 @@
       "url": "https://www.bing.com/news/search?q=%22Avrasya+T%C3%BCneli%22&format=rss&mkt=tr-TR",
       "enabled": true,
       "ok": true,
-      "last_success": "2027-01-01T14:52:57+03:00",
+      "last_success": "2027-01-01T15:06:15+03:00",
       "failing_since": null,
       "error": null,
       "info": "12 haber, 0 ilgili"
@@ -1129,10 +1129,10 @@
       "url": "https://www.aa.com.tr/tr/rss/default?cat=guncel",
       "enabled": true,
       "ok": true,
-      "last_success": "2027-01-01T14:52:57+03:00",
+      "last_success": "2027-01-01T15:06:15+03:00",
       "failing_since": null,
       "error": null,
-      "info": "30 haber, 0 ilgili"
+      "info": "29 haber, 0 ilgili"
     },
     {
       "id": "haber-avrasya-aa-ekonomi",
@@ -1142,7 +1142,7 @@
       "url": "https://www.aa.com.tr/tr/rss/default?cat=ekonomi",
       "enabled": true,
       "ok": true,
-      "last_success": "2027-01-01T14:52:57+03:00",
+      "last_success": "2027-01-01T15:06:15+03:00",
       "failing_since": null,
       "error": null,
       "info": "30 haber, 0 ilgili"
@@ -1155,7 +1155,7 @@
       "url": "https://www.trthaber.com/ekonomi_articles.rss",
       "enabled": true,
       "ok": true,
-      "last_success": "2027-01-01T14:52:57+03:00",
+      "last_success": "2027-01-01T15:06:15+03:00",
       "failing_since": null,
       "error": null,
       "info": "60 haber, 0 ilgili"
@@ -1168,7 +1168,7 @@
       "url": "https://www.trthaber.com/turkiye_articles.rss",
       "enabled": true,
       "ok": true,
-      "last_success": "2027-01-01T14:52:57+03:00",
+      "last_success": "2027-01-01T15:06:15+03:00",
       "failing_since": null,
       "error": null,
       "info": "60 haber, 0 ilgili"
@@ -1181,7 +1181,7 @@
       "url": "https://www.resmigazete.gov.tr/",
       "enabled": true,
       "ok": true,
-      "last_success": "2027-01-01T14:52:57+03:00",
+      "last_success": "2027-01-01T15:06:15+03:00",
       "failing_since": null,
       "error": null,
       "info": "0 sayı okundu, 0 yeni madde, 0 ilgili"
