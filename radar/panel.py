@@ -60,6 +60,7 @@ def crossing_place(c) -> dict:
         # Kullanım kısıtı: bu sınıflar geçemez (tarifede fiyatları yazılı olsa da). Fiyat verisi değişmez.
         "gecemez_siniflar": list(getattr(c, "no_pass_classes", []) or []),
         "kisit_notu": getattr(c, "restriction_note", None),
+        "ucret_notu": getattr(c, "fare_note", None),
     }
 
 

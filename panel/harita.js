@@ -478,7 +478,7 @@ window.RadarMap = (function () {
       const c = p.crossing;
       const cur = c.current && c.current.classes[cls];
       const night = c.current && c.current.gece && c.current.gece.classes ? c.current.gece : null;
-      const rows = [`<div class="pp-row"><span>${esc(clsName)}${night ? " · gündüz" : ""}</span>${cur != null ? `<b class="big">${esc(h.money(cur))}</b>` : c.current ? `<b class="no">Bu sınıf geçemez</b>` : "<b>—</b>"}</div>`];
+      const rows = [`<div class="pp-row"><span>${esc(clsName)}${night ? " · gündüz" : ""}</span>${cur != null ? `<b class="big">${esc(h.money(cur))}</b>` : c.current ? `<b class="no">${(c.gecemez_siniflar || []).map(String).includes(cls) ? "Bu sınıf geçemez" : "Tarifede yok"}</b>` : "<b>—</b>"}</div>`];
       if (night && night.classes[cls] != null) rows.push(`<div class="pp-row"><span>Gece ${esc(night.saat || "")}</span><b>${esc(h.money(night.classes[cls]))}</b></div>`);
       const st = [];
       if (c.free_now) st.push(`<div class="pp-st free">Ücretsiz geçiş sürüyor · bitiş ${esc(h.dateTime(c.free_now.valid_to))}</div>`);

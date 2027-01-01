@@ -513,7 +513,10 @@ window.RadarHesap = (function () {
   const xNote = (c) => (c.current && c.current.gece && c.current.gece.classes && c.current.gece.classes[S.cls] != null
     ? `Gece ${c.current.gece.saat || ""}: ${tl(Number(c.current.gece.classes[S.cls]))}` : c.operator || "");
   const xIcon = (c, no) => (no ? I.tunnelNo : c.tur === "tunel" ? I.tunnel : I.bridge);
+  // Ücreti boş sınıf kısıtlıysa geçemez; değilse (Göcek Tüneli, 5. sınıf) yalnızca tarifede yazmıyor.
+  const barred = (c, cls) => (c.gecemez_siniflar || []).map(String).includes(cls);
   const allowedText = (c) => {
+    if (!barred(c, S.cls)) return `Tarifesinde ${S.cls}. sınıf ücreti yok`;
     const no = Object.keys(CLASSES).filter((k) => xFare(c, k) == null);
     const list = no.length > 1 ? no.slice(0, -1).join(", ") + " ve " + no[no.length - 1] : no[0];
     return `${list}. sınıf araçlar giremez${c.kisit_notu ? ` (${c.kisit_notu})` : ""}`;
@@ -538,11 +541,11 @@ window.RadarHesap = (function () {
     box.innerHTML = S.extras.map((c) => {
       const v = xFare(c, S.cls), route = c.id === S.gxId, on = S.extra.has(c.id) || route;
       const opt = !route && (S.bzIds || []).includes(c.id);
-      const note = route ? "Rotanın Boğaz geçişi" : opt && v != null ? "Seçersen Boğaz buradan geçilir" : v != null && c.kisit_notu ? c.kisit_notu : "";
+      const note = route ? "Rotanın Boğaz geçişi" : opt && v != null ? "Seçersen Boğaz buradan geçilir" : v != null ? c.kisit_notu || c.ucret_notu || "" : "";
       return `<label class="x-row${v == null ? " is-off" : ""}${route ? " is-route" : ""}">
         <input type="checkbox" data-extra="${esc(c.id)}" ${on ? "checked" : ""} ${route || (v == null && !on) ? "disabled" : ""}><span class="x-box" aria-hidden="true">${I.check}</span>
         <span class="x-n">${esc(c.name)}${note ? `<small>${esc(note)}</small>` : ""}</span>
-        ${route && v != null ? `<span class="tag ok">Rotada</span>` : v != null ? `<span class="x-v">${esc(tl(v))}</span>` : `<span class="tag no">${esc(S.cls)}. sınıf geçemez</span>`}</label>`;
+        ${route && v != null ? `<span class="tag ok">Rotada</span>` : v != null ? `<span class="x-v">${esc(tl(v))}</span>` : `<span class="tag no">${esc(S.cls)}. sınıf ${barred(c, S.cls) ? "geçemez" : "tarifede yok"}</span>`}</label>`;
     }).join("");
     // Otoyol ücretine dahil geçişler listede yok: neden olmadıkları not olarak yazılır.
     const note = $("#extras-note");
@@ -558,7 +561,7 @@ window.RadarHesap = (function () {
     // Geçilemeyen varsa yalnızca o(nlar) "geçemez" yazılır; diğerleri geçilebilir.
     const short = (c) => c.name.replace(/\s+(Şehitler\s+)?(Köprüsü|Tüneli)$/, "");
     const bad = xs.filter((c) => xFare(c, S.cls) == null);
-    const badTxt = !bad.length ? "" : bad.length === xs.length ? " · geçemez" : bad.length === 1 ? ` · ${short(bad[0])} geçemez` : ` · ${bad.length}'i geçemez`;
+    const badTxt = !bad.length ? "" : !bad.every((c) => barred(c, S.cls)) ? " · ücreti yok" : bad.length === xs.length ? " · geçemez" : bad.length === 1 ? ` · ${short(bad[0])} geçemez` : ` · ${bad.length}'i geçemez`;
     const sumTxt = (name) => (!xs.length ? "" : `${xs.length === 1 ? name(xs[0]) : xs.length + " geçiş"}${t != null ? ` · +${fmtNum.format(t)} ₺` : badTxt}`);
     const sum = $("#extras-sum");
     if (sum) {
@@ -1041,7 +1044,7 @@ window.RadarHesap = (function () {
       return `<div class="ad-row${v == null ? " is-bad" : warn ? " is-warn" : ""}">
         <span class="ad-ic">${xIcon(c, v == null)}</span>
         <span class="ad-t"><b>${esc(c.name)}</b><span>${esc(v == null ? allowedText(c).replace(" araçlar giremez", " geçemez") : warn || xNote(c))}</span></span>
-        ${v != null ? `<span class="ad-p">${esc(tl(v))}</span>` : `<span class="no-tag">Geçemez</span>`}
+        ${v != null ? `<span class="ad-p">${esc(tl(v))}</span>` : `<span class="no-tag">${barred(c, S.cls) ? "Geçemez" : "Tarifede yok"}</span>`}
         <button type="button" class="ad-x" data-xremove="${esc(c.id)}" aria-label="${esc(c.name)} rotadan çıkar">${I.x}</button></div>`;
     }).join("")}</div>`;
   }
@@ -1060,7 +1063,7 @@ window.RadarHesap = (function () {
         <button type="button" class="btn" data-open-veh="1">Aracı değiştir</button></div></div>`;
     }
     return `<div class="block-alert" role="alert">
-      <div class="ba-top"><span class="ba-ic">${I.tunnelNo}</span><div><b>${esc(passName(c))} geçemezsin</b>
+      <div class="ba-top"><span class="ba-ic">${I.tunnelNo}</span><div><b>${barred(c, S.cls) ? `${esc(passName(c))} geçemezsin` : `${esc(c.name)} ücreti bilinmiyor`}</b>
         <p>${esc(allowedText(c))}. Toplam bu yüzden hesaplanmadı.</p></div></div>
       <div class="ba-acts"><button type="button" class="btn primary" data-xremove="${esc(c.id)}">Rotadan çıkar</button>
         <button type="button" class="btn" data-open-veh="1">Aracı değiştir</button></div></div>`;
@@ -1078,7 +1081,7 @@ window.RadarHesap = (function () {
     if (S.more === "cls") {
       return `<ul class="more" aria-label="Tüm sınıflar">${Object.keys(CLASSES).map((k) => {
         const t = p ? (typeof p.total[k - 1] === "number" ? addFare(p.total[k - 1], k) : null) : xTotal(k);
-        const no = picked().some((c) => xFare(c, k) == null) || (p && p.gx.some((l) => !l.f || l.f[k - 1] == null));
+        const no = picked().some((c) => xFare(c, k) == null && barred(c, k)) || (p && p.gx.some((l) => !l.f || l.f[k - 1] == null));
         return `<li class="${k === S.cls ? "is-on" : ""}"><span class="ov">${k}</span><span class="grow">${esc(CLASSES[k].l)}</span><b>${t != null ? esc(tl(t)) : no ? "Geçemez" : "—"}</b></li>`;
       }).join("")}</ul>`;
     }

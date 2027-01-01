@@ -135,6 +135,16 @@ sources:
     yalniz: [avrasya-tuneli]
     enabled: true
 
+  # Göcek Tüneli'nin ücretleri KGM listesinde yok, işletmecinin tarife sayfası da bulunamadı: Avrasya gibi
+  # haberden yakalanır, ücret elle güncellenir (1 Ocak 2027).
+  - id: haber-gocek-bing
+    name: "Haber (Bing Haberler): Göcek Tüneli"
+    type: rss
+    tier: haber
+    url: https://www.bing.com/news/search?q=%22G%C3%B6cek+T%C3%BCneli%22&format=rss&mkt=tr-TR
+    yalniz: [gocek-tuneli]
+    enabled: true
+
   # --- Resmi: Resmî Gazete ---
   # Günlük ve mükerrer sayıların içindekiler sayfası (fihrist). Başlığında otoyol, köprü, tünel, geçiş ücreti,
   # KGM ya da yap-işlet-devret geçen maddeler bildirilir; ücret/ücretsiz geçiş kararıysa kayıt açılır.

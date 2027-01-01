@@ -50,6 +50,7 @@ class CrossingCfg:
     # Bu geçişi kullanamayan araç sınıfları ("1".."6"); tarifede fiyatları yazılı olsa da panel "geçemez" gösterir.
     no_pass_classes: list[str] = field(default_factory=list)
     restriction_note: str | None = None
+    fare_note: str | None = None  # ücretin kaynağı/sınıfları hakkında kısa açıklama (ucret_notu)
     # Kaydın kapsadığı otoyollar (ücret tablosu kimlikleri); ücretsiz geçişte rota hesabına verilir.
     roads: list[str] = field(default_factory=list)
 
@@ -205,6 +206,9 @@ def _crossing(c: dict) -> CrossingCfg:
     note = c.get("kisit_notu")
     if note is not None and (not isinstance(note, str) or not note.strip()):
         raise ConfigError(f"{cid}: kisit_notu kısa bir metin olmalı")
+    fare_note = c.get("ucret_notu")
+    if fare_note is not None and (not isinstance(fare_note, str) or not fare_note.strip()):
+        raise ConfigError(f"{cid}: ucret_notu kısa bir metin olmalı")
     roads = c.get("otoyollar") or []
     if not isinstance(roads, list) or any(not isinstance(o, str) or not o.strip() for o in roads) or len(set(roads)) != len(roads):
         raise ConfigError(f"{cid}: otoyollar otoyol kimliklerinden oluşan, tekrarsız bir liste olmalı")
@@ -221,6 +225,7 @@ def _crossing(c: dict) -> CrossingCfg:
         provinces=provinces,
         no_pass_classes=sorted(no_pass),
         restriction_note=note.strip() if note else None,
+        fare_note=fare_note.strip() if fare_note else None,
         roads=list(roads),
     )
 

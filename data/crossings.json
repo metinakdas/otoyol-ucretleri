@@ -204,5 +204,38 @@
         }
       }
     ]
+  },
+  "gocek-tuneli": {
+    "name": "Göcek Tüneli",
+    "prices": [
+      {
+        "valid_from": "2026-01-14T00:00:00+03:00",
+        "valid_to": "2026-12-31T23:59:59+03:00",
+        "classes": {
+          "1": "75.00",
+          "2": "150.00",
+          "3": "185.00",
+          "4": "300.00",
+          "6": "40.00"
+        },
+        "source_url": "https://www.hamlegazetesi.com.tr/haber/27236265/gocek-tuneline-zam-yeni-tarifeler-aciklandi",
+        "event_id": null,
+        "note": "Başlangıç kaydı (Hamle Gazetesi, 14 Ocak 2026; haberde yürürlük tarihi yazmıyor, haberin tarihi esas alındı)"
+      },
+      {
+        "valid_from": "2027-01-01T00:00:00+03:00",
+        "valid_to": null,
+        "classes": {
+          "1": "100.00",
+          "2": "200.00",
+          "3": "235.00",
+          "4": "385.00",
+          "6": "50.00"
+        },
+        "source_url": "https://gundemfethiye.com.tr/gocek-tuneli-zam-otomobil-100-tl-179333/",
+        "event_id": null,
+        "note": "Elle kayıt (Gündem Fethiye, 1 Ocak 2027; tünel işletmesinden alınan bilgi. Otomobil ücretini ANKA ve başka haberler de veriyor, diğer sınıflar tek kaynaktan)"
+      }
+    ]
   }
 }

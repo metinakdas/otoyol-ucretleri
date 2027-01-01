@@ -12,6 +12,7 @@
 # gecemez_siniflar : Bu geçişi kullanamayan araç sınıfları, metin listesi (ör. ["3", "4", "5"]). Tarifede o
 #                sınıfa fiyat yazılı olsa da panel "geçemez" gösterir; fiyat verisi ve bildirimler değişmez.
 # kisit_notu   : Kısıtın kısa açıklaması ve istisnaları (panelde geçişin yanında gösterilir).
+# ucret_notu   : Ücretin kaynağı ya da sınıfları hakkında kısa açıklama (panelde geçişin yanında gösterilir).
 # otoyollar    : Kaydın kapsadığı otoyollar (data/ucret-tablosu.json kimlikleri). Ücretsiz geçiş sürerken rota hesabı
 #                yolun hangi kısmının ücretsiz olduğunu buradan bilir.
 
@@ -95,6 +96,23 @@ crossings:
     tur: kopru
     konum: [40.3409, 26.6365]
     il: Çanakkale
+
+  - id: gocek-tuneli
+    name: Göcek Tüneli
+    operator: YİD
+    aliases: [Göcek Tüneli]
+    # KGM listesinde yok, işletmecinin yayımladığı bir tarife de bulunamadı (1 Ocak 2027): haberlerden izlenir,
+    # ücret bildirim gelince elle güncellenir. Otomobil ücreti birçok haberde aynı; 2027'nin diğer sınıfları tek
+    # haberde (Gündem Fethiye, işletmeden).
+    # Tünelin kendi 5 sınıfı var: 1 otomobil, 2 minibüs/kamyonet, 3 otobüs/kamyon, 4 kamyon/TIR, 5 motosiklet.
+    # İlk dördü aynı numarayla, tünelin 5. sınıfı (motosiklet) KGM'nin 6. sınıfına yazılır. KGM'nin 5. sınıfının
+    # karşılığı yok: yasak değil, tarifede yok (gecemez_siniflar'a yazılmaz).
+    tariff_match: []
+    panel: true
+    tur: tunel
+    konum: [36.7621, 28.8934]
+    il: Muğla
+    ucret_notu: "Otomobil dışındaki ücretler basından; resmî tarife yayımlanmadı, araç sınıfları KGM'den farklı olabilir"
 
   - id: kgm-otoyollari
     name: KGM otoyolları

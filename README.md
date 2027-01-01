@@ -13,8 +13,8 @@ GitHub Pages (panel), Telegram, WhatsApp (isteğe bağlı) ve e-posta (bildirim)
   yürürlük tarihini okur. 15 Temmuz, FSM, YSS, Osmangazi ve 1915 Çanakkale için ücretler tabloya yazılır
   (okunabildiği sürece; aşağıdaki "Bilinen sınırlar"a bakın); otoyol PDF'leri için "belge değişti" bilgisi verilir.
 - **Duyuru ve haberler:** KGM duyuruları, Ulaştırma ve Altyapı Bakanlığı haber/duyuru/basın açıklamaları ve
-  Altyapı Yatırımları Genel Müdürlüğü (AYGM) haberleri ve Avrasya Tüneli ücret haberleri (Bing Haberler, AA ve
-  TRT Haber RSS akışlarından; aşağıdaki "Bilinen sınırlar"). Ücret değişikliği ve ücretsiz geçiş haberlerini ayıklar, hangi geçişleri
+  Altyapı Yatırımları Genel Müdürlüğü (AYGM) haberleri ve Avrasya ile Göcek tünellerinin ücret haberleri (Bing Haberler; Avrasya için AA ve
+  TRT Haber RSS akışları da; aşağıdaki "Bilinen sınırlar"). Ücret değişikliği ve ücretsiz geçiş haberlerini ayıklar, hangi geçişleri
   kapsadığını ve hangilerinin **hariç** tutulduğunu (ör. yap-işlet-devret köprüleri) çıkarır. Bakanlık bayram
   kararını geçiş adı vermeden ("Ramazan Bayramı'nda ücretsiz ulaşım") duyurduğundan, böyle başlıklarda haberin metni
   de okunur; yalnızca raylı sistemlerden söz eden haberler (millî bayramlar) karar sayılmaz.
@@ -67,14 +67,14 @@ GitHub Pages (panel), Telegram, WhatsApp (isteğe bağlı) ve e-posta (bildirim)
   Arama; Köprü-tünel / Gişe / Serbest geçiş katmanları; bölge (7 bölge), il, otoyol ve durum ("zammı yaklaşan",
   "ücretsiz geçiş") filtreleri vardır.
 - **Hesaplayıcı:** Giriş/çıkış gişesi ve sınıf; tarifeler arası geçişler, serbest geçişler ve isteğe bağlı
-  Avrasya Tüneli / Boğaz köprüleri toplama eklenir (Avrasya gündüz ücretiyle; gece ücreti notta yazar). Doğrudan / en ucuz rota,
+  Avrasya Tüneli / Göcek Tüneli / Boğaz köprüleri toplama eklenir (Avrasya gündüz ücretiyle; gece ücreti notta yazar). Doğrudan / en ucuz rota,
   gidiş-dönüş ve aylık maliyet, son rotalar (yalnızca bu cihazda), paylaşım kartı (PNG). Resmî KGM ücret
   sorgulama ve ihlalli geçiş sorgulama bağlantıları panelde.
 - **Ücret geçmişi:** Köprü, tünel ve otoyolların eski ve yeni ücreti tek tabloda: hangi gün değişti, yüzde kaç değişti,
   sitede ne zaman güncellendi. Otoyola dokununca giriş gişesine göre bütün çıkışların eski ve yeni ücreti açılır.
   Yeni tarife gelince radar eskisini silmeden önce tarihleriyle `data/ucret-gecmisi.json`'a alır (köprü ve tünellerinki
   `data/crossings.json`'dadır). İlk kayıt 9 Kasım 2026'dır; daha eski tarifeler yoktur.
-- **Panel:** Köprü ve tünel ücretleri (sınıf seçerek; Avrasya Tüneli dahil), takvim (yılbaşı ücret dönemi,
+- **Panel:** Köprü ve tünel ücretleri (sınıf seçerek; Avrasya ve Göcek tünelleri dahil), takvim (yılbaşı ücret dönemi,
   bayramlar), bayramda ücretsiz geçişler, kayıtlar; kaynakların durumu ve KGM belgeleri. Hepsi ücretsizdir,
   API anahtarı gerekmez.
 
@@ -485,6 +485,10 @@ GitHub'a her gönderimde de otomatik çalışır.
   (`radar/avrasya.py`). Tünelin sınıfları KGM'den farklıdır: otomobil 1., minibüs 2., motosiklet 6. sınıf;
   3–5. sınıf araçlar tünelden geçemez. Gece tarifesi (00:00–04:59) ayrıca kaydedilir. Sitede yürürlük
   tarihi yazmadığından değişiklik, görüldüğü an "kontrol et" etiketiyle bildirilir.
+- **Göcek Tüneli** KGM'nin tarife listesinde yoktur ve işletmecinin yayımladığı bir tarife bulunamadı. Ücretler
+  basından alınmıştır, değişiklik Bing Haberler'den yakalanır ve tablo elle güncellenir. Tünelin kendi 5 sınıfı
+  vardır: ilk dördü aynı numarayla, 5. sınıfı (motosiklet) KGM'nin 6. sınıfına yazılır; KGM'nin 5. sınıfı
+  panelde "Tarifede yok" görünür.
 - **Resmî Gazete** maddeleri yalnızca başlıktan seçilir. PDF olarak yayımlanan metinlerin çoğu yazı tipi
   kodlaması yüzünden metne çevrilemez; bu maddelerde bildirimde alıntı olmaz, bağlantı verilir. Başlığında
   ilgili ifade geçmeyen düzenlemeler (ör. torba kanunlardaki bir madde) yakalanmaz. Bayram kararlarının metni resim

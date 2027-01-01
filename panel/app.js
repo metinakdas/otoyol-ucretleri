@@ -54,6 +54,9 @@
     });
   }
 
+  // Ücreti boş olan sınıf: kısıt varsa geçemez, yoksa (ör. Göcek Tüneli, 5. sınıf) yalnızca tarifede yazmıyor
+  const barred = (c, k) => (c.gecemez_siniflar || []).map(String).includes(k);
+
   let data_ = null, now_ = new Date(), cls_ = "1";
 
   function store(key, value) {
@@ -863,20 +866,20 @@
     const cur = c.current && c.current.classes ? c.current.classes : {};
     const gece = c.current && c.current.gece && c.current.gece.classes ? c.current.gece : null;
     const up = c.upcoming && c.upcoming.classes ? c.upcoming : null;
-    const partial = CLASSES.some((k) => cur[k] == null) && CLASSES.some((k) => cur[k] != null);
+    const no = (k) => cur[k] == null && barred(c, k) && CLASSES.some((x) => cur[x] != null);
     const head = `<tr><th scope="col">Sınıf</th><th scope="col" class="now">${gece ? `Gündüz · şu an` : "Şu an"}</th>${gece ? `<th scope="col">Gece ${esc((gece.saat || "").replace("-", "–"))}</th>` : ""}${up ? `<th scope="col">${esc(fmtShorter.format(new Date(up.valid_from)))}</th>` : ""}</tr>`;
     const rows = [];
     for (let i = 0; i < CLASSES.length; i++) {
       const k = CLASSES[i];
-      if (partial && cur[k] == null) {
+      if (no(k)) {
         let j = i;
-        while (j + 1 < CLASSES.length && cur[CLASSES[j + 1]] == null) j++;
+        while (j + 1 < CLASSES.length && no(CLASSES[j + 1])) j++;
         const label = j > i ? `${k}–${CLASSES[j]} · ${k === "3" && CLASSES[j] === "5" ? "Kamyon, otobüs" : CLASSES.slice(i, j + 1).map(clsName).join(", ")}` : `${k} · ${clsName(k)}`;
         rows.push(`<tr><th scope="row">${esc(label)}</th><td class="no" colspan="${1 + (gece ? 1 : 0) + (up ? 1 : 0)}"><span class="no-tag">Geçemez</span></td></tr>`);
         i = j;
         continue;
       }
-      rows.push(`<tr><th scope="row">${esc(k)} · ${esc(clsName(k))}</th><td class="now">${cur[k] != null ? esc(fmtMoney.format(Number(cur[k]))) : "—"}</td>
+      rows.push(`<tr><th scope="row">${esc(k)} · ${esc(clsName(k))}</th><td class="now">${cur[k] != null ? esc(fmtMoney.format(Number(cur[k]))) : c.current ? "Tarifede yok" : "—"}</td>
         ${gece ? `<td>${gece.classes[k] != null ? esc(fmtMoney.format(Number(gece.classes[k]))) : "—"}</td>` : ""}${up ? `<td>${up.classes[k] != null ? esc(fmtMoney.format(Number(up.classes[k]))) : "—"}</td>` : ""}</tr>`);
     }
     const H = hesapApi();
@@ -888,7 +891,7 @@
     if (c.current && safeUrl(c.current.source_url)) acts.push(`<a class="btn" href="${esc(safeUrl(c.current.source_url))}" target="_blank" rel="noopener noreferrer">Tarife ↗</a>`);
     const included = H ? H.isIncluded(c.id) : INCLUDED.has(c.id);
     const includedNote = included ? `<p class="cr-note">Ücret otoyol gişe tarifesine dahildir; rotada otomatik hesaplanır.</p>` : "";
-    const limit = c.kisit_notu ? `<p class="cr-note">${esc(c.kisit_notu)}</p>` : "";
+    const limit = [c.kisit_notu, c.ucret_notu].filter(Boolean).map((t) => `<p class="cr-note">${esc(t)}</p>`).join("");
     return `<div class="cr-detail">
       <table class="cr-table"><thead>${head}</thead><tbody>${rows.join("")}</tbody></table>${includedNote}${limit}
       <div class="cr-acts n${acts.length || 1}">${acts.join("")}</div></div>`;
@@ -919,7 +922,7 @@
       const isOpen = open === c.id;
       return `<li class="${isOpen ? "is-open" : ""}"><button type="button" class="cr-row" data-id="${esc(c.id)}" aria-expanded="${isOpen}">
           <span class="nm">${esc(shortName(c.name))}${note ? ` <span class="nt">· ${esc(note)}</span>` : ""}</span>
-          <span class="pr">${tag}${v != null ? esc(money(v)) : c.current ? `<span class="tag no">Geçemez</span>` : "—"}</span>
+          <span class="pr">${tag}${v != null ? esc(money(v)) : c.current ? `<span class="tag no">${barred(c, cls_) ? "Geçemez" : "Tarifede yok"}</span>` : "—"}</span>
           <span class="bar" aria-hidden="true"><i data-w="${v != null ? Math.max(2, (v / max) * 100).toFixed(1) : 0}"></i></span>
         </button>${isOpen ? crossingDetail(c) : ""}</li>`;
     }).join("");
