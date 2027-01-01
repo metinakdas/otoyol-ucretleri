@@ -59,10 +59,9 @@ npx wrangler@4.156.0 deploy
 #    (yazdıkların ekranda görünmez) → Enter. "Success! Uploaded secret GH_TOKEN" görünür.
 npx wrangler@4.156.0 secret put GH_TOKEN
 
-# 4) Nöbetçi uyarıları için botun anahtarı ve teknik grubun sohbet kimliği (.env'deki TELEGRAM_BOT_TOKEN ve
-#    TELEGRAM_TECH_CHAT_ID değerleri)
-npx wrangler@4.156.0 secret put TELEGRAM_BOT_TOKEN
-npx wrangler@4.156.0 secret put TELEGRAM_CHAT_ID
+# 4) Nöbetçi uyarıları için botun anahtarını ve sohbet kimliğini .env'den okuyup kaydeder (ekrana yazmaz;
+#    TELEGRAM_TECH_CHAT_ID varsa teknik grup, yoksa TELEGRAM_CHAT_ID kullanılır)
+python telegram_secret.py
 ```
 
 İşin bitince panoyu temizle: başka bir metin kopyala.
