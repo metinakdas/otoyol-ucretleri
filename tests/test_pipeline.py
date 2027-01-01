@@ -121,6 +121,8 @@ def test_full_year(cfg, web, telegram):
     msgs = telegram.take()
     assert len(msgs) == 1 and "BUGÜN YÜRÜRLÜKTE" in msgs[0]
     assert store.load_events()[ev["id"]]["status"] == "yururlukte"
+    panel = store.read("panel.json", {})
+    assert panel["upcoming"] == [] and [e["id"] for e in panel["in_force"]] == [ev["id"]]
 
     # 6) Bakanlık bayramda ücretsiz geçişi duyuruyor
     web.html(UAB, uab_page([BAYRAM_NEWS] + OLD_NEWS))
@@ -212,3 +214,28 @@ def test_news_needs_two_publishers(cfg, web, telegram):
     ev = next(e for e in Store(cfg.data_dir).load_events().values() if not e["id"].startswith("takvim"))
     assert ev["status"] == "karar_cikti"
     assert "degerler_okunamadi" in ev["flags"]
+
+
+def test_gec_yakalanan_zam_panelde_gorunur(cfg, web, telegram):
+    """Zam yürürlükten sonra yakalanırsa kayıt doğrudan "yürürlükte" açılır; panel bunu 14 gün boyunca duyurur."""
+    setup_sources(cfg)
+    store = Store(cfg.data_dir)
+    serve_2026(web)
+    run(cfg, web, telegram, t(2026, 12, 31, 11))
+    assert store.read("panel.json", {})["in_force"] == []
+
+    web.html(KGM_LIST, kgm_page(2027, 2027))
+    web.pdf(PDF_BASE + "2027Gecis_Ucret/1-15Temmuz-FSM.pdf", FIX / "1-15Temmuz-FSM-2027.pdf")
+    web.pdf(PDF_BASE + "2027Gecis_Ucret/7-Izmir-Aydin.pdf", FIX / "7-Izmir-Aydin-2027.pdf")
+    run(cfg, web, telegram, t(2027, 1, 1, 11, 32))
+    panel = store.read("panel.json", {})
+    assert panel["upcoming"] == [] and len(panel["in_force"]) == 1
+    zam = panel["in_force"][0]
+    assert zam["status"] == "yururlukte" and zam["effective_from"] == "2027-01-01T00:00:00+03:00"
+    assert zam["prices"]["15-temmuz-sehitler"]["old"]["1"] == "59.00"
+    assert zam["prices"]["15-temmuz-sehitler"]["new"]["1"] == "72.00"
+
+    run(cfg, web, telegram, t(2027, 1, 14, 12))
+    assert len(store.read("panel.json", {})["in_force"]) == 1
+    run(cfg, web, telegram, t(2027, 1, 15, 12))
+    assert store.read("panel.json", {})["in_force"] == []

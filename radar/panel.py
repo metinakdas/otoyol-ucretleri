@@ -15,10 +15,15 @@ from . import bolgeler, denetim, saat_dilimi
 from . import calendar as cal
 from . import prices as ledger
 from .config import Config
+from .matching import KIND_PRICE
 from .models import FLAG_LABELS, KIND_LABELS, STATUS_LABELS
 from .timeutil import from_iso, to_iso
 
 SCHEMA = 1
+
+# Yürürlüğe giren zam, yürürlük gününden sonra bu kadar gün Duyurular'da kalır. Zam çoğu kez yürürlükten
+# sonra yakalanır (KGM dosyayı gece yarısına doğru değiştirir); yalnızca ileri tarihliler gösterilse hiç görünmezdi.
+IN_FORCE_DAYS = 14
 
 
 def _event_summary(cfg: Config, ev: dict) -> dict:
@@ -91,6 +96,11 @@ def build(cfg: Config, *, events: dict, rules: dict, crossings_data: dict, state
          and from_iso(e["effective_from"]) > now),
         key=lambda e: e["effective_from"],
     )
+    in_force_events = sorted(
+        (e for e in events.values() if e["kind"] == KIND_PRICE and e["status"] == "yururlukte" and e.get("effective_from")
+         and timedelta(0) <= now - from_iso(e["effective_from"]) < timedelta(days=IN_FORCE_DAYS)),
+        key=lambda e: e["effective_from"], reverse=True,
+    )
     active_rules = [r for r in rules.values() if not r.get("cancelled")
                     and from_iso(r["valid_from"]) <= now <= (from_iso(r.get("valid_to")) or now + timedelta(days=1))]
     next_rules = sorted((r for r in rules.values() if not r.get("cancelled") and from_iso(r["valid_from"]) > now),
@@ -146,6 +156,7 @@ def build(cfg: Config, *, events: dict, rules: dict, crossings_data: dict, state
         "names": {c.id: c.name for c in cfg.crossings},
         "crossings": crossings,
         "upcoming": [_event_summary(cfg, e) for e in upcoming_events],
+        "in_force": [_event_summary(cfg, e) for e in in_force_events],
         "active_rules": active_rules,
         "next_rules": next_rules,
         "events": [_event_summary(cfg, e) for e in evs[:40]],

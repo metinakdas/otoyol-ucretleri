@@ -299,6 +299,7 @@
     cls_ = cls;
     if (!temp) store("radar.sinif", cls);
     renderCrossings(data_, now_);
+    if (data_) { renderPlate(data_, now_); renderFree(data_); }
     if (from !== "hesap" && hesapApi()) hesapApi().setClass(cls);
     if (window.RadarMap) window.RadarMap.setClass(cls);
   }
@@ -325,17 +326,29 @@
     $("#m-status-2").innerHTML = `<span class="dot ${cls}" aria-hidden="true"></span>${esc(text)}`;
   }
 
-  // Yeni tarife dönemi geri sayımı (yılbaşı) ve varsa resmî olarak yayımlanmış yeni tarife
+  // Yeni tarife dönemi geri sayımı (yılbaşı), varsa yayımlanmış yeni tarife (up) ve son günlerde yürürlüğe giren zam (done).
+  // Dönemin zammı yürürlüğe girdiyse geri sayım biter; yoksa zam gelmişken "henüz yayımlanmadı" yazardı.
   function nextTariff(data, now) {
     const up = (data.upcoming || []).filter((u) => u.effective_from && dayDiff(u.effective_from, now) >= 0)
       .sort((a, b) => new Date(a.effective_from) - new Date(b.effective_from))[0];
-    const cal = (data.calendar || []).find((p) => p.kind === "yilbasi" && dayDiff(p.end || p.start, now) >= 0);
-    return { up, cal };
+    const last = (data.in_force || [])[0];
+    const cal = (data.calendar || []).find((p) => p.kind === "yilbasi" && dayDiff(p.end || p.start, now) >= 0
+      && !(last && dayDiff(last.effective_from, new Date(p.start)) >= 0));
+    return { up, cal, done: up || cal ? null : last };
   }
   function renderCountdown(data, now) {
-    const { up, cal } = nextTariff(data, now);
+    const { up, cal, done } = nextTariff(data, now);
     const when = up ? up.effective_from : cal ? cal.start : null;
     const pill = $("#countdown"), chip = $("#m-countdown");
+    pill.onclick = chip.onclick = () => selectTab("duyuru");
+    if (done) {
+      const d = fmtShort.format(new Date(done.effective_from));
+      pill.hidden = chip.hidden = false;
+      pill.innerHTML = `${ICON.cal}Yeni tarife · <b>yürürlükte</b>`;
+      chip.innerHTML = `Yeni tarife · <b>yürürlükte</b>`;
+      [pill, chip].forEach((b) => b.setAttribute("aria-label", `Yeni tarife ${d} itibarıyla yürürlükte. Duyuruları aç`));
+      return;
+    }
     if (!when) { pill.hidden = true; chip.hidden = true; return; }
     const n = dayDiff(when, now);
     const d = fmtShort.format(new Date(when));
@@ -345,7 +358,6 @@
     chip.hidden = false;
     chip.innerHTML = `${esc(d)} · <b>${esc(n > 0 ? n + " gün" : "bugün")}</b>`;
     chip.setAttribute("aria-label", pill.getAttribute("aria-label"));
-    pill.onclick = chip.onclick = () => selectTab("duyuru");
   }
   function upcomingText() {
     if (!data_) return "";
@@ -370,6 +382,8 @@
     $("#announcements").innerHTML = items.map((x) => `<div class="ann ${x.cls}">
       <div class="k"><span>${esc(x.k)}</span><span class="tag ${x.tag}">${esc(x.cd)}</span></div><div class="t">${esc(x.t)}</div>
       <div class="m">${esc(x.m)}${x.src ? " · " + link(x.src.url, x.src.publisher || "kaynak") : ""}</div></div>`).join("");
+    // Yürürlüğe giren zammın kartı Resmî duyurular'dadır (renderFree); rozet ve harita şeridi onu da sayar.
+    (data.in_force || []).forEach((u) => items.push({ t: u.title, cd: "Yürürlükte", tag: "warn" }));
     ["#duyuru-badge", "#duyuru-badge-m"].forEach((id) => { const b = $(id); b.hidden = !items.length; b.textContent = items.length; });
     const n = $("#notice");
     if (!items.length) { n.hidden = true; return; }
@@ -380,7 +394,13 @@
   }
 
   function renderPlate(data, now) {
-    const { up, cal } = nextTariff(data, now);
+    const { up, cal, done } = nextTariff(data, now);
+    if (done) {
+      $("#cd-plate").innerHTML = `<div class="plate cd-plate"><div class="plate-in">
+        <div class="cd-l"><span class="cd-k">Yeni tarife yürürlükte</span><span class="cd-d">${esc(fmtDate.format(new Date(done.effective_from)))}</span></div>
+        <div class="cd-t">${esc(done.title)}.${priceRows(done).length ? " Eski ve yeni ücretler aşağıda." : ""}</div></div></div>`;
+      return;
+    }
     const when = up ? up.effective_from : cal ? cal.start : null;
     if (!when) { $("#cd-plate").innerHTML = ""; return; }
     const n = dayDiff(when, now);
@@ -393,9 +413,9 @@
 
   // Takvim: bayramlar (yılbaşı yukarıdaki plakada). Karar çıktıysa yeşil.
   function renderCalendar(data, now) {
-    const { cal } = nextTariff(data, now);
+    const { cal, done } = nextTariff(data, now);
     const rules = (data.next_rules || []).concat(data.active_rules || []);
-    const list = (data.calendar || []).filter((p) => p !== cal && dayDiff(p.end || p.start, now) >= 0).slice(0, 4);
+    const list = (data.calendar || []).filter((p) => p !== cal && !(p.kind === "yilbasi" && done) && dayDiff(p.end || p.start, now) >= 0).slice(0, 4);
     $("#calendar-sec").hidden = !list.length;
     $("#calendar").innerHTML = list.map((p) => {
       const d = new Date(p.start);
@@ -408,8 +428,26 @@
     }).join("");
   }
 
+  // Zam kartının satırları: seçili sınıfın geçebildiği köprülerde eski ve yeni ücret
+  function priceRows(ev) {
+    return Object.entries(ev.prices || {}).map(([id, p]) => {
+      const c = (data_.crossings || []).find((x) => x.id === id);
+      const no = ((c && c.gecemez_siniflar) || []).map(String).includes(cls_);
+      return { name: shortName((data_.names || {})[id] || id), old: p.old && p.old[cls_], now: no ? null : p.new && p.new[cls_] };
+    }).filter((x) => x.now != null);
+  }
+  function tariffCard(ev) {
+    const src = ev.sources && ev.sources[ev.sources.length - 1];
+    const rows = priceRows(ev);
+    return `<div class="ann change"><div class="k"><span>Geçiş ücretleri değişti</span><span class="tag warn">Yürürlükte</span></div>
+      <div class="t">${esc(ev.title)}</div>
+      <div class="m">Yürürlük ${esc(dateTime(ev.effective_from))}${src ? " · " + link(src.url, src.publisher || "kaynak") : ""}</div>
+      ${rows.length ? `<table class="zam"><caption>${esc(className(cls_))}</caption><thead class="visually-hidden"><tr><th scope="col">Geçiş</th><th scope="col">Eski</th><th scope="col">Yeni</th></tr></thead>
+        <tbody>${rows.map((x) => `<tr><th scope="row">${esc(x.name)}</th><td class="o">${x.old != null ? esc(money(x.old)) : ""}</td><td>${esc(money(x.now))}</td></tr>`).join("")}</tbody></table>` : ""}</div>`;
+  }
+
   function renderFree(data) {
-    const parts = [];
+    const parts = (data.in_force || []).map(tariffCard);
     (data.active_rules || []).forEach((r) => parts.push(`<div class="ann free-rule"><div class="k"><span>Ücretsiz geçiş sürüyor</span><span class="tag ok">Bitiş ${esc(fmtShorter.format(new Date(r.valid_to)))}</span></div>
       <div class="t">${esc(r.title)}</div><div class="m">${esc(names(data, r.crossings))} · bitiş ${esc(dateTime(r.valid_to))}</div></div>`));
     (data.next_rules || []).forEach((r) => parts.push(`<div class="ann free-rule"><div class="k"><span>Karar çıktı</span><span class="tag ok">${esc(fmtShorter.format(new Date(r.valid_from)))}</span></div>

@@ -734,6 +734,12 @@ details[open] > summary .chev { transform: rotate(180deg); }
 .ann .m { font-size: 13px; color: var(--text-2); }
 .ann.free-rule { border-color: color-mix(in srgb, var(--ok) 35%, var(--line)); }
 .ann.change { border-color: var(--warn-line); }
+.zam { width: 100%; margin-top: 6px; border-collapse: collapse; font-size: 13px; }
+.zam caption { padding-bottom: 4px; text-align: left; font-size: 12px; color: var(--muted); }
+.zam th[scope="row"] { padding: 6px 0; text-align: left; font-weight: 600; }
+.zam td { padding: 6px 0 6px 10px; text-align: right; white-space: nowrap; font: 800 14px var(--ov); font-variant-numeric: tabular-nums; }
+.zam td.o { font-weight: 500; color: var(--muted); text-decoration: line-through; }
+.zam tbody tr { border-top: 1px solid var(--line); }
 #announcements { display: flex; flex-direction: column; gap: 8px; }
 #announcements:empty { display: none; }
 .folds { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
