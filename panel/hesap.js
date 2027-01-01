@@ -18,7 +18,7 @@ window.RadarHesap = (function () {
   const S = {
     h: null, table: null, roads: [], stations: [], byKey: new Map(), entry: null, exit: null, cls: "1", onClass: null, onChange: null, map: null,
     links: new Map(), linkKeys: [], planCache: new Map(), bzCache: new Map(), alt: 0, stops: [], addStop: false, bz: null, gxId: null,
-    extras: [], extra: new Set(), reg: "", vehOpen: false, xOpen: false, more: "", view: "main", days: 5,
+    extras: [], extra: new Set(), rules: [], reg: "", vehOpen: false, xOpen: false, more: "", view: "main", days: 5,
   };
   const $ = (sel) => document.querySelector(sel);
   const narrow = () => window.matchMedia("(max-width: 900px)").matches;
@@ -78,9 +78,10 @@ window.RadarHesap = (function () {
     S.stations = [];
     S.byKey.clear();
     S.roads.forEach((o, oi) => o.istasyonlar.forEach((st, i) => {
+      const diger = st.diger_adlar || [];   // yalnızca aramada geçer (ör. Ş.Pınar → Şekerpınar): config/giseler.yaml
       const s = { key: `${oi}:${i}`, oi, i, ad: st.ad, lat: st.lat, lon: st.lon, il: st.il || null, bolge: st.bolge || null, road: o, serbest: !!st.serbest,
-        yon: st.yon || null,
-        search: fold([st.ad, st.yon, st.il, o.ad, o.yol].join(" ")), nameKey: fold(st.ad) };
+        yon: st.yon || null, diger,
+        search: fold([st.ad, ...diger, st.yon, st.il, o.ad, o.yol].join(" ")), nameKey: fold(st.ad) };
       S.stations.push(s);
       S.byKey.set(s.key, s);
     }));
@@ -127,6 +128,16 @@ window.RadarHesap = (function () {
       s.canEnter = same.some((x) => fares(s, x));
       s.canExit = same.some((x) => fares(x, s));
     });
+    // Aynı yerin iki yönü ayrı gişe olabilir: Batı Hereke'nin yalnız tablodaki önceki, Doğu Hereke'nin yalnız sonraki
+    // gişelerle ücreti vardır. es: öbür yönün gişesi; rota, yolculuğun yönüne uyan gişeden kurulur (routes).
+    const YON = /\b(bati|dogu|kuzey|guney)\b/;
+    const stem = (s) => (YON.test(s.nameKey) ? s.nameKey.replace(YON, "") : null);
+    const paid = (s, side) => S.stations.some((x) => x.oi === s.oi && side(x.i) && (fares(s, x) || fares(x, s)));
+    S.stations.forEach((s) => {
+      const t = S.byKey.get(`${s.oi}:${s.i + 1}`);
+      if (!t || stem(s) === null || stem(s) !== stem(t) || paid(s, (i) => i > s.i) || paid(t, (i) => i < t.i)) return;
+      s.es = t; t.es = s;
+    });
   }
 
   function cell(grid, a, b) {
@@ -134,12 +145,15 @@ window.RadarHesap = (function () {
     const v = row ? row[Math.min(a, b)] : null;
     return v == null ? null : v;
   }
-  // a = giriş, b = çıkış. ucret[i][j] (j < i): "j'den gir, i'den çık"; yöne bağlıysa ters yön ucret_geri[i][j].
+  // Bir tarifede (o: tablodaki otoyol ya da geçmişteki dönemi) g'den girip c'den çıkmanın ücretleri.
+  // ucret[i][j] (j < i): "j'den gir, i'den çık"; yöne bağlıysa ters yön ucret_geri[i][j].
+  function tariff(o, g, c) {
+    const f = cell(o.yonlu && g > c && Array.isArray(o.ucret_geri) ? o.ucret_geri : o.ucret, g, c);
+    return Array.isArray(f) ? f : null;
+  }
+  // a = giriş, b = çıkış
   function fares(a, b) {
-    if (!a || !b || a.oi !== b.oi || a.i === b.i) return null;
-    const o = a.road;
-    const c = o.yonlu && a.i > b.i && Array.isArray(o.ucret_geri) ? cell(o.ucret_geri, a.i, b.i) : cell(o.ucret, a.i, b.i);
-    return Array.isArray(c) ? c : null;
+    return !a || !b || a.oi !== b.oi || a.i === b.i ? null : tariff(a.road, a.i, b.i);
   }
   function fare(a, b, cls) {
     const f = fares(a, b);
@@ -278,13 +292,30 @@ window.RadarHesap = (function () {
   // İkisi de verilen sınıfa göre seçilir; "en ucuz" yalnızca o sınıf için gerçekten daha ucuzsa sunulur.
   const DIRECT = 1e5, CHEAP = 15;
   const sig = (p) => p.legs.map((l) => (l.gx ? "x:" + l.id : l.sgs ? "s:" + l.ad : l.link ? "" : l.a.key + ">" + l.b.key)).join(",");
-  function routes(a, b, cls, bz) {
-    cls = cls || S.cls;
+  function routesOf(a, b, cls, bz) {
     const d = planWith(a, b, DIRECT, cls, bz), c = a && b && a.oi !== b.oi ? planWith(a, b, CHEAP, cls, bz) : null;
     if (!d) return c ? [c] : [];
     if (!c || sig(c) === sig(d) || !(planFare(c, cls) < planFare(d, cls))) return [d];
     return [d, c];
   }
+  // İki yönü ayrı gişe olan yerde (es) yolculuğun yönüne uyan gişe kullanılır: daha az tarifeli, eşitse daha ucuz rota.
+  // Batı'dan gelip Doğu Hereke'yi seçen, Kuzey Marmara'dan dolanıp geri dönen rotayla değil Batı Hereke'yle hesaplanır.
+  function routes(a, b, cls, bz) {
+    cls = cls || S.cls;
+    if (!a || !b || !(a.es || b.es) || a.es === b) return routesOf(a, b, cls, bz);
+    const cost = (r) => { const v = planFare(r[0], cls); return v == null ? Infinity : v; };
+    let best = [];
+    [a, a.es].filter(Boolean).forEach((x) => [b, b.es].filter(Boolean).forEach((y) => {
+      const r = routesOf(x, y, cls, bz);
+      if (!r.length) return;
+      const less = best.length ? r[0].trips.length - best[0].trips.length : -1;
+      if (less < 0 || (less === 0 && cost(r) < cost(best))) best = r;
+    }));
+    return best;
+  }
+  // Rotanın gerçekten başladığı ve bittiği gişe (seçilen gişenin öbür yöndeki eşi olabilir)
+  const firstGise = (p) => { const l = p.legs.find((x) => x.link || x.a); return l.link ? l.from : l.a; };
+  const lastGise = (p) => { const l = [...p.legs].reverse().find((x) => x.link || x.b); return l.link ? l.to : l.b; };
 
   // Ara duraklı yolculuk: giriş → durak 1 → … → çıkış. Her durakta çıkılıp yeniden girilir; her parça kendi
   // başına bir yolculuktur ve ücretler toplanır. Birleşik plan tek parçalı planla aynı biçimdedir; parçalar
@@ -632,8 +663,9 @@ window.RadarHesap = (function () {
         if (!tokens.length && s.oi !== last) { items.push(head(s.road)); last = s.oi; }
         const f = addFare(planFare(p, S.cls), S.cls);
         const ts = [p.trips.length > 1 ? `${p.trips.length} tarife` : "", p.gx.length ? BZ_FROM[p.gx[0].id] : ""].filter(Boolean).join(" · ");
+        const used = role === "cikis" ? lastGise(p) : firstGise(p);
         items.push({ key: s.key, name: s.ad, current: current && current.key === s.key,
-          sub: [s.yon, tokens.length ? roadShort(s.road) : s.il, p.km != null ? fmtKm.format(p.km) + " km" : "", ts].filter(Boolean).join(" · "),
+          sub: [used.key === s.key ? s.yon : `bu yönde ${used.ad} kullanılır`, tokens.length ? roadShort(s.road) : s.il, p.km != null ? fmtKm.format(p.km) + " km" : "", ts].filter(Boolean).join(" · "),
           price: S.stops.length ? "Toplam " + tl(f) : tl(f) });
       });
       if (!rows.length) items.push({ note: tokens.length && pool.length ? `${other.ad} ile bu gişe arasında bağlantılı tarife yok` : "Eşleşen gişe yok" });
@@ -1058,6 +1090,41 @@ window.RadarHesap = (function () {
     return "";
   }
 
+  // Aynı adı taşıyan kesimler (Çukurova Otoyolu) bir kez yazılır.
+  const roadNames = (roads) => [...new Set(roads.map(roadShort))].join(", ");
+  // KGM yeni tarifeyi yürürlüğe girmeden yayımlarsa tablo yeni ücreti hemen gösterir; ne zaman başladığı da yazılsın.
+  // mixed: toplamda bugünkü ücretiyle eklenen köprü/tünel de var, tutarın tamamı yeni tarifeden değil.
+  function soonText(roads, mixed, when = S.h.dateTime) {
+    const soon = roads.filter((r) => r.gecerlilik && new Date(r.gecerlilik) > new Date());
+    if (!soon.length) return "";
+    const last = soon.map((r) => r.gecerlilik).sort((x, y) => new Date(y) - new Date(x))[0];
+    const what = soon.length === roads.length && !mixed ? "Bu tutar" : `${roadNames(soon)} ücreti`;
+    return `${what} yeni tarifeye göredir, ${when(last)} itibarıyla geçerli olacak. O zamana kadar eski ücret ödenir.`;
+  }
+  const routeRoads = (ps) => [...new Set(ps.filter(Boolean).flatMap((p) => p.trips.map((l) => l.a.road).concat(p.sgs.map((l) => l.road))))];
+
+  // Ücretsiz geçiş (bayram kararı) sürerken yolun hangi kısmının ne zamana kadar ücretsiz olduğu yazılır; tutar normal
+  // tarifede kalır. Kararda adı geçmeyen yol ve köprü ücretlidir, adı yazılmaz. Süre dolunca not kendiliğinden kalkar.
+  function freeText(ps, xs, rules = S.rules, when = S.h.dateTime) {
+    const now = new Date();
+    const live = rules.filter((r) => r.valid_to && new Date(r.valid_from) <= now && now < new Date(r.valid_to));
+    const end = (key, id) => live.filter((r) => (r[key] || []).includes(id)).map((r) => r.valid_to)
+      .sort((x, y) => new Date(y) - new Date(x))[0] || null;
+    const routes = ps.filter(Boolean);
+    const paid = routeRoads(routes).map((r) => ({ ad: roadShort(r), end: end("otoyollar", r.id) }))
+      .concat([...new Set(routes.flatMap((p) => p.gx.map((l) => l.c)).concat(xs))].map((c) => ({ ad: c.name, end: end("crossings", c.id) })));
+    // Ücreti otoyolun içinde olan köprü (ör. Osmangazi) tek başına da ücretsiz yapılabilir.
+    const inner = [...new Set(routes.flatMap(crossesIncluded))].map((c) => ({ ad: c.name, end: end("crossings", c.id) }));
+    const free = paid.concat(inner).filter((x) => x.end);
+    if (!free.length) return "";
+    const ends = [...new Set(free.map((x) => x.end))];
+    const all = paid.every((x) => x.end);
+    const what = all && routes.length && ends.length === 1 ? [`Bu yolculuğun tamamı · bitiş ${when(ends[0])}`]
+      : ends.map((e) => `${[...new Set(free.filter((x) => x.end === e).map((x) => x.ad))].join(", ")} · bitiş ${when(e)}`);
+    return `${what.join("; ")}. Tutar normal tarifeye göredir; ${all ? "" : "ücretsiz kısım "}bu süre içinde ödenmez.`;
+  }
+  const freeHtml = (text) => (text ? `<div class="result-empty is-free"><strong>Şu an ücretsiz</strong>${esc(text)}</div>` : "");
+
   function resultHtml(a, b) {
     const all = tripRoutes();
     const idx = Math.min(S.alt, Math.max(0, all.length - 1));
@@ -1077,7 +1144,7 @@ window.RadarHesap = (function () {
     const v = addFare(planFare(p, S.cls), S.cls);
     const blocked = blockedBy(S.cls).length > 0;
     const xs = picked();
-    const roads = [...new Set(p.trips.map((l) => l.a.road).concat(p.sgs.map((l) => l.road)))];
+    const roads = routeRoads([p]);
     // Doğrudan / En ucuz
     const label = (r, i) => {
       const t = r.trips.length - (r.segs ? r.segs.length : 1);
@@ -1113,11 +1180,17 @@ window.RadarHesap = (function () {
       ? `<div class="plate-off"><span class="plate-amount">— ₺</span><span class="plate-side">${esc(CLASSES[S.cls].l)} · tek yön<br>${esc(blockedBy(S.cls)[0].name)} ${blockedBy(S.cls)[0].id === S.gxId ? "değişince" : "çıkınca"} hesaplanır</span></div>`
       : `<div class="plate" aria-label="Toplam ücret"><div class="plate-in"><div class="plate-top"><span class="plate-amount">${v != null ? esc(fmtNum.format(v)) + " ₺" : "—"}</span><span class="plate-side">${side}</span></div>${note}</div></div>`;
     const noFare = !blocked && v == null ? `<div class="result-empty">Tarifede ${esc(S.cls)}. sınıf için ücret yazılmamış.</div>` : "";
+    const soon = soonText(roads, xs.length + p.gx.length > 0);
+    const soonNote = soon ? `<div class="result-empty">${esc(soon)}</div>` : "";
+    const freeNote = blocked || v == null ? "" : freeHtml(freeText([p], xs));
     const far = S.stops.length ? null : detour(p, a, b);
     const detourNote = far ? `<div class="result-empty">Bu otoyol güzergâhı yaklaşık ${esc(fmtKm.format(Math.round(far.path)))} km; gişeler arası kuş uçuşu ${esc(fmtKm.format(Math.round(far.line)))} km. Otoyol dışı yollar çok daha kısa olabilir.</div>` : "";
     // Seçilen gişe yalnızca bağlantının ucuysa (otoyola o gişeden girilmiyor / o gişeden çıkılmıyor) yazılır.
-    const ends = [];
-    (p.segs || [p]).forEach((q) => {
+    const ends = [], pts = tripPoints();
+    (p.segs || [p]).forEach((q, k) => {
+      const from = firstGise(q), to = lastGise(q);
+      if (from.key !== pts[k].key) ends.push(`${pts[k].ad} gişesinden bu yöne girilmez: ${from.ad} gişesinden girilir.`);
+      if (to.key !== pts[k + 1].key) ends.push(`${pts[k + 1].ad} gişesinden bu yönde çıkılmaz: ${to.ad} gişesinden çıkılır.`);
       // Boğaz bağlantısı (gecis) bir geçiştir, girilmeyen gişe notu yazılmaz.
       const first = q.legs[0], last = q.legs.filter((l) => !l.sgs && !l.gx).slice(-1)[0];
       if (first && first.link && !first.gecis) ends.push(`${first.from.ad} gişesinden otoyola girilmez: bağlantı yolundan ${first.to.ad} gişesine geçilir.`);
@@ -1125,7 +1198,7 @@ window.RadarHesap = (function () {
     });
     const endNote = ends.length ? `<div class="result-empty">${ends.map(esc).join("<br>")}</div>` : "";
     const noPos = tripPoints().some((s) => !hasPos(s)) ? `<div class="result-empty">Gişelerden birinin konumu kayıtlı değil; güzergâh haritada çizilemedi.</div>` : "";
-    return `${blockAlertHtml()}${bzPick}${chooser}${plate}${noFare}${detourNote}${endNote}${stripHtml(a, b, p)}${addedHtml(p)}${noPos}${actsHtml()}
+    return `${blockAlertHtml()}${bzPick}${chooser}${plate}${noFare}${freeNote}${soonNote}${detourNote}${endNote}${stripHtml(firstGise(p), lastGise(p), p)}${addedHtml(p)}${noPos}${actsHtml()}
       <div class="res-links"><button type="button" class="linkbtn" data-more="cls" aria-expanded="${S.more === "cls"}">Diğer sınıflar</button>
         <button type="button" class="linkbtn" data-more="docs" aria-expanded="${S.more === "docs"}">Tarife belgeleri ↗</button></div>
       ${moreHtml(p, roads)}`;
@@ -1136,7 +1209,7 @@ window.RadarHesap = (function () {
     const blocked = blockedBy(S.cls).length > 0;
     return `${blockAlertHtml()}${blocked ? "" : `<div class="plate"><div class="plate-in"><div class="plate-top"><span class="plate-amount">${esc(tl(v))}</span>
       <span class="plate-side"><span class="o">tek yön · ${esc(CLASSES[S.cls].l.toLocaleLowerCase("tr"))}</span></span></div></div></div>`}
-      ${addedHtml(null)}<div class="result-empty">Otoyol ücretini de eklemek için giriş ve çıkış gişesini seç.</div>`;
+      ${blocked ? "" : freeHtml(freeText([], picked()))}${addedHtml(null)}<div class="result-empty">Otoyol ücretini de eklemek için giriş ve çıkış gişesini seç.</div>`;
   }
 
   function emptyHtml() {
@@ -1152,7 +1225,7 @@ window.RadarHesap = (function () {
     const a = S.entry, b = S.exit;
     const xs = picked();
     const cards = [];
-    let goT = 0, backT = 0, ok = true;
+    let goT = 0, backT = 0, ok = true, soon = "", ways = [];
     const add = (go, back) => { if (go == null || back == null) ok = false; else { goT += go; backT += back; } };
     if (a && b) {
       // Dönüş ayrıca hesaplanır (yöne bağlı tarifeler); seçenek varsa gidişteki seçimle aynı tür (doğrudan / en ucuz).
@@ -1162,6 +1235,8 @@ window.RadarHesap = (function () {
       const pb = back.length ? back[Math.min(S.alt, back.length - 1)] : null;
       const vg = planFare(go, S.cls), vb = planFare(pb, S.cls);
       add(vg, vb);
+      ways = [go, pb];
+      soon = soonText(routeRoads(ways), xs.length > 0 || ways.some((p) => p && p.gx.length));
       const via = S.stops.length ? ` · ${S.stops.length} durak` : "";
       cards.push(`<section class="ay-card"><div class="ay-t">${shield(a.road, true)}<span>${esc(a.ad)} ↔ ${esc(b.ad)}${esc(via)}</span></div>
         <div class="ay-row"><span class="k">Gidiş</span><span class="d">${esc(a.ad)} → ${esc(b.ad)}</span><span class="v">${esc(tl(vg))}</span></div>
@@ -1179,10 +1254,10 @@ window.RadarHesap = (function () {
     const yearly = weekly != null ? weekly * 52 : null;
     const monthly = yearly != null ? yearly / 12 : null;
     const days = [1, 2, 3, 4, 5, 6, 7].map((n) => `<button type="button" role="radio" data-day="${n}" aria-checked="${n === S.days}" tabindex="${n === S.days ? 0 : -1}" aria-label="Haftada ${n} gün">${n}</button>`).join("");
-    const upcoming = S.h.upcomingText ? S.h.upcomingText() : "";
+    const upcoming = soon || (S.h.upcomingText ? S.h.upcomingText() : "");
     return `<div class="ay-head"><button type="button" class="icon-btn" data-ay="back" aria-label="Sonuca dön">${I.back}</button>
         <h2>Gidiş-dönüş</h2><span class="veh-chip" aria-label="${esc(S.cls)}. sınıf, ${esc(CLASSES[S.cls].l)}"><span class="n c${esc(S.cls)}">${esc(S.cls)}</span>${esc(CLASSES[S.cls].l)}</span></div>
-      ${cards.join("")}
+      ${cards.join("")}${round != null ? freeHtml(freeText(ways, xs)) : ""}
       <section class="ay-days" aria-labelledby="ay-gun"><h3 id="ay-gun">Haftada kaç gün?</h3><div class="cls-grid" role="radiogroup" aria-labelledby="ay-gun" id="ay-days">${days}</div></section>
       <div class="plate ay-plate"><div class="plate-in">
         <span class="ay-lbl">Aylık yaklaşık</span><span class="big">${esc(tl(monthly))}</span>
@@ -1466,7 +1541,7 @@ window.RadarHesap = (function () {
       };
     }
     S.map.showRoute({ segments: g.segments, transfers: g.transfers, stationKeys: g.keys, roadIds: g.roadIds, alt,
-      entry: a ? stop(a, "in") : null, exit: b ? stop(b, "out") : null,
+      entry: a ? stop(p ? firstGise(p) : a, "in") : null, exit: b ? stop(p ? lastGise(p) : b, "out") : null,
       vias: S.stops.map((s, n) => (hasPos(s) ? { lat: s.lat, lon: s.lon, name: s.ad, n: n + 1 } : null)).filter(Boolean), fit: !keepView });
   }
 
@@ -1547,6 +1622,7 @@ window.RadarHesap = (function () {
     S.onClass = opts.onClass;
     S.onChange = opts.onChange || null;
     S.map = opts.map || null;
+    S.rules = opts.rules || [];
     const d = Number(store("radar.gun"));
     if (d >= 1 && d <= 7) S.days = d;
     if (S.table) index(S.table);
@@ -1664,7 +1740,7 @@ window.RadarHesap = (function () {
     redraw: () => drawRoute(false),
     className: (k) => (CLASSES[k] ? CLASSES[k].l : ""),
     classes: () => CLASSES,
-    clsGridHtml, clsChipHtml, radioKeys, roadShort,
+    clsGridHtml, clsChipHtml, radioKeys, roadShort, tariff,
     canAddExtra: (id) => S.extras.some((c) => c.id === id),
     isIncluded: (id) => (S.included || []).some((c) => c.id === id),
     addExtra: (id) => { if (S.extras.some((c) => c.id === id)) { S.view = "main"; toggleExtra(id, true); } },
@@ -1673,7 +1749,7 @@ window.RadarHesap = (function () {
     _test: {
       load: (table, crossings, geo) => { S.table = table; index(table); indexExtras(crossings, table); indexGeometry(geo); },
       routes, routesVia, bridgesOf, planFare, fold, xFare, offRoute, crossesIncluded, detour, geometry, decodePolyline,
-      bzOptions, tripBz, optRoutes,
+      bzOptions, tripBz, optRoutes, soonText, freeText, firstGise, lastGise,
       stations: () => S.stations, extras: () => S.extras,
     },
   };

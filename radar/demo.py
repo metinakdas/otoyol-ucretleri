@@ -37,17 +37,18 @@ def sample_panel(cfg: Config, now: datetime) -> dict:
         current = upcoming = None
         history = []
         if values:
-            old = [f"{float(v) * 0.8:.2f}" for v in values]
+            old = _classes([f"{float(v) * 0.8:.2f}" for v in values])
             current = {"valid_from": to_iso(this_year), "valid_to": None, "classes": _classes(values),
                        "source_url": "https://www.kgm.gov.tr/", "note": "örnek"}
             history = [
-                {"valid_from": to_iso(last_year), "valid_to": to_iso(this_year - timedelta(seconds=1)), "class1": old[0]},
-                {"valid_from": to_iso(this_year), "valid_to": None, "class1": values[0]},
+                {"valid_from": to_iso(last_year), "valid_to": to_iso(this_year - timedelta(seconds=1)), "classes": old},
+                {"valid_from": to_iso(this_year), "valid_to": None, "classes": _classes(values)},
             ]
             if c.operator == "KGM":
-                new = [f"{float(v) * 1.25:.2f}" for v in values]
-                upcoming = {"valid_from": to_iso(jan1), "valid_to": None, "classes": _classes(new)}
-                history.append({"valid_from": to_iso(jan1), "valid_to": None, "class1": new[0]})
+                upcoming = {"valid_from": to_iso(jan1), "valid_to": None,
+                            "classes": _classes([f"{float(v) * 1.25:.2f}" for v in values])}
+                history[-1]["valid_to"] = to_iso(jan1 - timedelta(seconds=1))
+                history.append(dict(upcoming))
         crossings.append({
             "id": c.id, "name": c.name, "operator": c.operator,
             "current": current, "upcoming": upcoming, "history": history, "free_now": None,

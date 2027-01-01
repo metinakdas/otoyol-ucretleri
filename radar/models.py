@@ -29,6 +29,7 @@ FLAG_LABELS = {
     "degerler_okunamadi": "Değerler okunamadı",
     "kapsam_kontrol": "Kapsamı kontrol et",
     "saat_kontrol": "Saatleri kontrol et",
+    "bitis_varsayildi": "Bitişi kontrol et",
     "olagan_disi": "Olağan dışı değişim",
     "iptal_iddiasi": "İptal haberi var",
     "takvim": "Takvim uyarısı",

@@ -190,7 +190,8 @@ def run_once(
                            first_run=report.first_run, n_prices=n_prices, notes=report.notes,
                            kayitsiz_giseler=kayitsiz, izleme=izleme) + tz_messages
     if not report.first_run:   # ilk turda yalnızca kurulum mesajı gider
-        messages += resmi_gazete.mesajlar(cfg, state, sent, now) + denetim.mesajlar(state, sent, now)
+        messages += (resmi_gazete.mesajlar(cfg, state, sent, now) + denetim.mesajlar(state, sent, now)
+                     + ucret_tablosu.mesajlar(cfg, state, sent, now))
     if send or dry_run:
         report.messages = notify.deliver(cfg, messages, sent, now, dry_run=dry_run, client=notify_client)
     else:

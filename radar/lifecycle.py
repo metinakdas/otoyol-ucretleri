@@ -148,8 +148,12 @@ def merge(ev: dict, cand: Candidate, now: datetime) -> bool:
             _history(ev, now, f"Yürürlük tarihi güncellendi: {to_iso(cand.effective_from)}")
             ev["applied"] = False  # yeni tarihle yeniden uygulanacak
         ev["effective_from"] = to_iso(cand.effective_from)
-    if cand.effective_to and (ev.get("effective_to") is None or cand.tier == "resmi"):
+    assumed_end = "bitis_varsayildi" in ev["flags"]
+    if cand.effective_to and (ev.get("effective_to") is None or cand.tier == "resmi" or assumed_end):
         ev["effective_to"] = to_iso(cand.effective_to)
+        if assumed_end:
+            _drop_flag(ev, "bitis_varsayildi")
+            ev["applied"] = False  # gerçek bitiş geldi: kural yeniden yazılır
 
     for flag in cand.flags:
         if flag == "gorulme_tarihi" and old_from is not None:
@@ -244,6 +248,9 @@ def apply_decision(ev: dict, cfg: Config, crossings_data: dict, rules: dict, now
     else:
         start = from_iso(ev.get("effective_from"))
         end = from_iso(ev.get("effective_to"))
+        if "bitis_varsayildi" in ev["flags"]:  # varsayılan bitiş başlangıca bağlıdır, yeniden hesaplanır
+            _drop_flag(ev, "bitis_varsayildi")
+            end = None
         period = next((p for p in cfg.periods if p.id == ev.get("period_id")), None)
         if (start is None or end is None) and period:
             p_start, p_end = _period_window(period)
@@ -254,6 +261,12 @@ def apply_decision(ev: dict, cfg: Config, crossings_data: dict, rules: dict, now
             ev["effective_to"] = to_iso(end)
         if start is None:
             return notes
+        if end is None:
+            # Bitiş yazmıyorsa (tek günlük karar, tarih metinde bir kez geçiyor) yalnız o gün sayılır; bitişsiz kural
+            # geçişleri sitede süresiz "Ücretsiz" gösterirdi.
+            end = start.replace(hour=23, minute=59, second=59, microsecond=0)
+            _add_flag(ev, "bitis_varsayildi")
+            ev["effective_to"] = to_iso(end)
         rule_id = f"kural-{ev['id']}"
         rules[rule_id] = {
             "id": rule_id,

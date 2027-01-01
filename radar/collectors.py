@@ -22,6 +22,7 @@ from .extract import (
     TariffParse,
     domain_of,
     extract_links,
+    find_dates,
     find_effective_from,
     find_window,
     page_text,
@@ -42,10 +43,18 @@ _LEADING_NUM = re.compile(r"^\s*\d+\s*[-.)]\s*")
 _YEAR = re.compile(r"\b(?:19|20)\d{2}\b")
 # Haber listelerinde başlığın başında/sonunda duran yayın tarihi (ör. "... olacak 20.04.2027")
 _EDGE_DATE = re.compile(r"^\s*\d{1,2}[./]\d{1,2}[./]\d{4}[\s\-–|·]*|[\s\-–|·]*\d{1,2}[./]\d{1,2}[./]\d{4}\s*$")
+# Bakanlık aynı tarihi yazıyla koyar ("... ÜCRETSİZ ULAŞIM 18 Mart 2026"); "8-12 Mart 2027" gibi bir aralık değildir
+_SON_TARIH = re.compile(r"(?<![-–])\s+(\d{1,2}\s+[^\W\d_]+\s+\d{4})\s*$")
 
 
-def clean_title(text: str) -> str:
-    return clean_spaces(_EDGE_DATE.sub("", text)) or clean_spaces(text)
+def clean_title(text: str, now: datetime) -> str:
+    """Başlığın ucundaki yayın tarihini atar: okuyan onu kararın başlangıcı sanmasın. Gelecekteki tarih yayın tarihi
+    olamaz; başlıkta kalır."""
+    title = clean_spaces(_EDGE_DATE.sub("", text)) or clean_spaces(text)
+    m = _SON_TARIH.search(title)
+    if m and any(d.dt <= now for d in find_dates(m.group(1), now)[0]):
+        title = title[:m.start()].rstrip(" -–|·") or title
+    return title
 
 
 class CollectError(Exception):
@@ -295,7 +304,7 @@ def _candidate_from_item(
     published: datetime | None = None,
     publisher: str | None = None,
 ) -> Candidate | None:
-    title_cls = ctx.matcher.classify(title, src.crossings)
+    title_cls = ctx.matcher.classify(title, src.crossings) or ctx.matcher.classify_free_body(title, detail)
     if title_cls is None:
         return None
     full = title + "\n" + detail
@@ -309,14 +318,23 @@ def _candidate_from_item(
 
     flags: list[str] = []
     excluded = cls.excluded
+    adlar, genel = title_cls.crossings or cls.crossings, cls.generic or title_cls.generic
+    kapsam = None
+    if kind == KIND_FREE and not ctx.matcher.find_crossings(title):
+        # Haberde adı geçen her köprü ücretsiz değildir: kapsam, ücretsiz olduğunu söyleyen cümlelerden okunur
+        kapsam = ctx.matcher.free_scope(full)
+        adlar, genel = kapsam or (adlar, genel)
     # "... hariç" cümlesinde geçen adlar kapsam sayılmaz
-    named = [c for c in (title_cls.crossings or cls.crossings) if c not in excluded]
+    named = [c for c in adlar if c not in excluded]
     crossings = named or list(src.crossings)
     generic = False
-    if not crossings and (cls.generic or title_cls.generic):
+    if not crossings and genel:
         crossings = list(ctx.cfg.generic_scope)
         generic = True
         flags.append("kapsam_kontrol")
+    elif kapsam and genel:
+        # Köprüler adıyla sayılsa da otoyollar kapsamdadır; adı listesi boş olanlar yalnızca genel ifadeyle anılır
+        crossings += [c for c in ctx.cfg.generic_scope if c not in crossings and not ctx.cfg.crossing(c).aliases]
     crossings = [c for c in crossings if c not in excluded]
 
     eff_from = eff_to = None
@@ -377,8 +395,11 @@ def collect_liste(src: Source, st: dict, ctx: Context) -> CollectResult:
         new_count += 1
         if first_run:
             continue
+        metne_bak = False
         if ctx.matcher.classify(item.text, src.crossings) is None:
-            continue
+            metne_bak = ctx.matcher.free_title(item.text)   # geçişler yalnızca haberin metninde yazıyor olabilir
+            if not metne_bak:
+                continue
         detail = ""
         try:
             r = ctx.fetcher.get(item.url)
@@ -386,7 +407,10 @@ def collect_liste(src: Source, st: dict, ctx: Context) -> CollectResult:
                 detail = page_text(r.text)[:30000]
         except Exception as exc:
             ctx.notes.append(f"Ayrıntı sayfası okunamadı: {item.url} ({exc})")
-        cand = _candidate_from_item(src, ctx, title=clean_title(item.text), url=item.url, detail=detail)
+            if metne_bak:
+                seen.remove(h)   # metni okunmadan karar anlaşılamaz: haber sonraki turda yeniden denenir
+                continue
+        cand = _candidate_from_item(src, ctx, title=clean_title(item.text, ctx.now), url=item.url, detail=detail)
         if cand:
             candidates.append(cand)
 

@@ -34,9 +34,16 @@ class Store:
     def write(self, name: str, data) -> bool:
         return self._write_path(self.path(name), data)
 
+    def write_text(self, name: str, text: str) -> bool:
+        """Kendi JSON biçimi olan dosyalar için (ör. ucret-gecmisi.json)."""
+        return self._write_text(self.path(name), text)
+
+    @classmethod
+    def _write_path(cls, path: Path, data) -> bool:
+        return cls._write_text(path, dumps(data))
+
     @staticmethod
-    def _write_path(path: Path, data) -> bool:
-        text = dumps(data)
+    def _write_text(path: Path, text: str) -> bool:
         if path.exists() and path.read_text(encoding="utf-8") == text:
             return False
         path.parent.mkdir(parents=True, exist_ok=True)

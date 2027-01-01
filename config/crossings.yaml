@@ -12,6 +12,8 @@
 # gecemez_siniflar : Bu geçişi kullanamayan araç sınıfları, metin listesi (ör. ["3", "4", "5"]). Tarifede o
 #                sınıfa fiyat yazılı olsa da panel "geçemez" gösterir; fiyat verisi ve bildirimler değişmez.
 # kisit_notu   : Kısıtın kısa açıklaması ve istisnaları (panelde geçişin yanında gösterilir).
+# otoyollar    : Kaydın kapsadığı otoyollar (data/ucret-tablosu.json kimlikleri). Ücretsiz geçiş sürerken rota hesabı
+#                yolun hangi kısmının ücretsiz olduğunu buradan bilir.
 
 crossings:
   - id: 15-temmuz-sehitler
@@ -100,6 +102,17 @@ crossings:
     # Ad yerine aşağıdaki genel ifadelerle eşleşir.
     aliases: []
     tariff_match: []
+    # Bayram kararları "KGM işletmesindeki otoyollar"ı ücretsiz yapar: KGM'nin tarife sayfasında adı "KGM ..." ile
+    # başlayan 7 belge. Kalan otoyolların hepsi yap-işlet-devret (KGM proje sayfaları ve 2024 faaliyet raporu) ve
+    # bayramda ücretlidir. Biri KGM'ye devredilirse (ör. Yavuz Sultan Selim ve Kuzey Çevre) buraya eklenir.
+    otoyollar:
+      - anadolu-camlica-akinci
+      - avrupa-mahmutbey-edirne
+      - cukurova-nigde-mersin-adana
+      - cukurova-adana-gaziantep
+      - cukurova-gaziantep-sanliurfa
+      - izmir-aydin
+      - izmir-cesme
     panel: false
     tur: otoyol
 

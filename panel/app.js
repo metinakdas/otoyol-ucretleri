@@ -93,6 +93,7 @@
   const load = () => fetchFirst(sample() ? ["ornek-panel.json"] : ["data/panel.json", "../data/panel.json"]);
   const loadTable = () => fetchFirst(sample() ? ["ornek-ucret-tablosu.json"] : ["data/ucret-tablosu.json", "../data/ucret-tablosu.json"]);
   // Otoyol çizgileri (OpenStreetMap'ten üretilmiş); yoksa rota gişe noktalarından çizilir.
+  const loadHistory = () => (sample() ? Promise.resolve({}) : fetchFirst(["data/ucret-gecmisi.json", "../data/ucret-gecmisi.json"]));
   const loadGeometry = () => (sample() ? Promise.resolve(null) : fetchFirst(["data/yol-geometri.json", "../data/yol-geometri.json"]));
 
   // ---------------------------------------------------------------- sekmeler (masaüstü sekme, telefon alt çubuk)
@@ -302,6 +303,7 @@
     if (data_) { renderPlate(data_, now_); renderFree(data_); }
     if (from !== "hesap" && hesapApi()) hesapApi().setClass(cls);
     if (window.RadarMap) window.RadarMap.setClass(cls);
+    if (window.RadarGecmis) window.RadarGecmis.setClass(cls);
   }
 
   // ---------------------------------------------------------------- üst bilgi
@@ -419,12 +421,12 @@
     $("#calendar-sec").hidden = !list.length;
     $("#calendar").innerHTML = list.map((p) => {
       const d = new Date(p.start);
-      const [y, m, dd] = fmtYmd.format(d).split("-").map(Number);
+      const [, m, dd] = fmtYmd.format(d).split("-").map(Number);
       const decided = p.kind === "bayram" && rules.some((r) => r.valid_from && dayDiff(r.valid_from, new Date(p.start)) <= 3 && dayDiff(r.valid_from, new Date(p.start)) >= -3);
       const sub = p.kind === "bayram" ? (decided ? "Ücretsiz geçiş kararı çıktı" : "Ücretsiz geçiş kararı açıklanmadı") : "Ücret güncellemesi dönemi";
       return `<li><span class="cal-tile" aria-hidden="true"><b>${dd}</b><span>${MONTHS[m - 1]}</span></span>
         <span class="cal-t"><b>${esc(p.name.replace(/\s*\d{4}$/, ""))}</b><span class="${decided ? "ok" : ""}">${esc(sub)}</span></span>
-        <span class="cal-n">${esc(inDays(p.start, now))}</span><span class="visually-hidden">${esc(fmtDate.format(d))} ${y}</span></li>`;
+        <span class="cal-n">${esc(inDays(p.start, now))}</span><span class="visually-hidden">${esc(fmtDate.format(d))}</span></li>`;
     }).join("");
   }
 
@@ -443,7 +445,8 @@
       <div class="t">${esc(ev.title)}</div>
       <div class="m">Yürürlük ${esc(dateTime(ev.effective_from))}${src ? " · " + link(src.url, src.publisher || "kaynak") : ""}</div>
       ${rows.length ? `<table class="zam"><caption>${esc(className(cls_))}</caption><thead class="visually-hidden"><tr><th scope="col">Geçiş</th><th scope="col">Eski</th><th scope="col">Yeni</th></tr></thead>
-        <tbody>${rows.map((x) => `<tr><th scope="row">${esc(x.name)}</th><td class="o">${x.old != null ? esc(money(x.old)) : ""}</td><td>${esc(money(x.now))}</td></tr>`).join("")}</tbody></table>` : ""}</div>`;
+        <tbody>${rows.map((x) => `<tr><th scope="row">${esc(x.name)}</th><td class="o">${x.old != null ? esc(money(x.old)) : ""}</td><td>${esc(money(x.now))}</td></tr>`).join("")}</tbody></table>` : ""}
+      <button type="button" class="tz-card-go" data-ug-open hidden>Otoyollarla birlikte tüm eski ve yeni ücretler<span aria-hidden="true">→</span></button></div>`;
   }
 
   function renderFree(data) {
@@ -1120,6 +1123,7 @@
     const [data, table, geometri] = await Promise.all([load(), loadTable(), loadGeometry()]);
     if (!data) {
       $("#app").insertAdjacentHTML("beforeend", $("#error-tpl").innerHTML);
+      $("#app .error-box .local-only").hidden = !["localhost", "127.0.0.1"].includes(location.hostname);
       $(".panel").hidden = true;
       $("#status").textContent = "Veri yok";
       return;
@@ -1151,12 +1155,18 @@
     if (hesap) {
       try {
         const r = hesap.init({ table, geometri, crossings: data.crossings, helpers, cls: cls_, map: window.RadarMap,
+          rules: (data.active_rules || []).concat(data.next_rules || []),
           onClass: (c, temp) => setClassEverywhere(c, "hesap", temp), onChange: (st) => onHint(st) });
         if (r.fromHash) selectTab("rota");
       } catch (e) { console.error("Ücret hesabı açılamadı", e); }
     }
     bindCrossings();
     renderCrossings(data, now_);
+    if (hesap && window.RadarGecmis) {
+      try {
+        window.RadarGecmis.init({ data, table, helpers, cls: cls_, fetch: loadHistory, onClass: (k) => setClassEverywhere(k) });
+      } catch (e) { console.error("Ücret geçmişi açılamadı", e); }
+    }
     if (window.RadarMap) {
       try {
         window.RadarMap.init({

@@ -123,6 +123,8 @@ def test_full_year(cfg, web, telegram):
     assert store.load_events()[ev["id"]]["status"] == "yururlukte"
     panel = store.read("panel.json", {})
     assert panel["upcoming"] == [] and [e["id"] for e in panel["in_force"]] == [ev["id"]]
+    # Ücret geçmişindeki kayıt zamanı yürürlük anı değil, kararın görüldüğü andır
+    assert panel["crossings"][0]["history"][-1]["recorded_at"] == "2026-12-15T10:00:00+03:00"
 
     # 6) Bakanlık bayramda ücretsiz geçişi duyuruyor
     web.html(UAB, uab_page([BAYRAM_NEWS] + OLD_NEWS))
@@ -234,8 +236,129 @@ def test_gec_yakalanan_zam_panelde_gorunur(cfg, web, telegram):
     assert zam["status"] == "yururlukte" and zam["effective_from"] == "2027-01-01T00:00:00+03:00"
     assert zam["prices"]["15-temmuz-sehitler"]["old"]["1"] == "59.00"
     assert zam["prices"]["15-temmuz-sehitler"]["new"]["1"] == "72.00"
+    # Ücret geçmişi: bütün sınıflar, tarihleri ve radarın zammı kaydettiği an
+    eski, yeni = next(c for c in panel["crossings"] if c["id"] == "15-temmuz-sehitler")["history"]
+    assert (eski["valid_from"], eski["valid_to"]) == ("2026-01-01T00:00:00+03:00", "2026-12-31T23:59:59+03:00")
+    assert (eski["classes"]["1"], eski["classes"]["6"], eski["recorded_at"]) == ("59.00", "25.00", None)
+    assert (yeni["valid_from"], yeni["valid_to"], yeni["classes"]["1"]) == ("2027-01-01T00:00:00+03:00", None, "72.00")
+    assert yeni["recorded_at"] == "2027-01-01T11:32:00+03:00"
 
     run(cfg, web, telegram, t(2027, 1, 14, 12))
     assert len(store.read("panel.json", {})["in_force"]) == 1
     run(cfg, web, telegram, t(2027, 1, 15, 12))
     assert store.read("panel.json", {})["in_force"] == []
+
+
+def test_bayram_karari_gecis_adi_vermeyen_baslikla_da_yakalanir(cfg, web, telegram):
+    """Bakanlık 2025 ve 2026 bayram kararlarını "... ÜCRETSİZ ULAŞIM" başlığıyla duyurdu: köprü ve otoyollar yalnızca
+    metindeydi. Aynı başlık millî bayramlarda yalnızca raylı sistemler için kullanılıyor."""
+    for s in cfg.sources:
+        s.enabled = s.id == "uab-haberler"
+    store = Store(cfg.data_dir)
+    adres = "https://www.uab.gov.tr/haberler/ramazan-bayraminda-ucretsiz-ulasim"
+    bayram = ("ramazan-bayraminda-ucretsiz-ulasim", "RAMAZAN BAYRAMI’NDA ÜCRETSİZ ULAŞIM 07 Mart 2027")
+    web.html(UAB, uab_page(OLD_NEWS))
+    run(cfg, web, telegram, t(2027, 2, 20, 9))
+
+    def kararlar():
+        return [e for e in store.load_events().values() if e["kind"] == "ucretsiz_gecis" and e["status"] != "sinyal"]
+
+    # Haberin sayfası açılamazsa karar anlaşılamaz; haber "görüldü" sayılmaz ve sonraki turda yeniden denenir
+    web.html(UAB, uab_page([bayram] + OLD_NEWS))
+    web.error(adres, 503)
+    run(cfg, web, telegram, t(2027, 3, 7, 10))
+    assert kararlar() == []
+    telegram.take()
+
+    web.html(adres, """<html><body><article><h1>RAMAZAN BAYRAMI’NDA ÜCRETSİZ ULAŞIM</h1><p>07 Mart 2027</p>
+<p>Ramazan Bayramı süresince Karayolları Genel Müdürlüğü (KGM) işletmesindeki otoyollar ile 15 Temmuz Şehitler Köprüsü ve
+Fatih Sultan Mehmet Köprüsü ücretsiz olacak.</p>
+<p>Uygulama 8 Mart Pazartesi günü saat 00.00’da başlayacak ve 11 Mart Perşembe günü saat 24.00’e kadar sürecek.</p>
+<p>Osmangazi Köprüsü’nde geçişler her zamanki ücretle yapılacak. Marmaray ve Başkentray da ücretsiz.</p></article></body></html>""")
+    run(cfg, web, telegram, t(2027, 3, 7, 10, 30))
+    [karar] = kararlar()
+    kapsam = {"15-temmuz-sehitler", "fatih-sultan-mehmet", "kgm-otoyollari"}
+    assert karar["status"] == "karar_cikti" and karar["period_id"] == "ramazan-bayrami-2027"
+    assert karar["title"] == "RAMAZAN BAYRAMI’NDA ÜCRETSİZ ULAŞIM"   # listedeki yayın tarihi başlangıç sanılmasın
+    assert set(karar["crossings"]) == kapsam
+    assert (karar["effective_from"], karar["effective_to"]) == ("2027-03-08T00:00:00+03:00", "2027-03-12T00:00:00+03:00")
+    [kural] = store.load_rules().values()
+    assert set(kural["crossings"]) == kapsam and kural["fee"] == 0
+    msgs = telegram.take()
+    assert len(msgs) == 1 and "KARAR ÇIKTI" in msgs[0] and "KGM otoyolları" in msgs[0]
+
+    # Rota hesabı ücretsiz otoyolları panel verisinden bilir; liste karar kaydına yazılmaz
+    yollar = cfg.crossing("kgm-otoyollari").roads
+    panel = store.read("panel.json", {})
+    assert panel["active_rules"] == [] and [r["otoyollar"] for r in panel["next_rules"]] == [yollar]
+    run(cfg, web, telegram, t(2027, 3, 9, 12))
+    panel = store.read("panel.json", {})
+    assert panel["next_rules"] == [] and [r["otoyollar"] for r in panel["active_rules"]] == [yollar]
+    assert all("otoyollar" not in r for r in store.load_rules().values())
+
+    web.html(UAB, uab_page([("23-nisan", "23 NİSAN’DA ÜCRETSİZ ULAŞIM 22 Nisan 2027"), bayram] + OLD_NEWS))
+    web.html("https://www.uab.gov.tr/haberler/23-nisan", """<html><body><article><h1>23 NİSAN’DA ÜCRETSİZ ULAŞIM</h1>
+<p>Marmaray, Başkentray ve İZBAN 23 Nisan Cuma günü gün boyu ücretsiz olacak.</p></article></body></html>""")
+    run(cfg, web, telegram, t(2027, 4, 22, 10))
+    assert [e["id"] for e in kararlar()] == [karar["id"]] and len(store.load_rules()) == 1
+
+
+def test_bitisi_yazmayan_ucretsiz_gecis_o_gun_biter(cfg, web, telegram):
+    """Tek günlük kararda bitiş yazmaz. Kayıt bitişsiz kalınca köprüler o gün geçtikten sonra da "Ücretsiz" görünüyordu."""
+    for s in cfg.sources:
+        s.enabled = s.id == "uab-haberler"
+    store = Store(cfg.data_dir)
+
+    def ucretsiz():
+        panel = store.read("panel.json", {})
+        return {c["id"] for c in panel["crossings"] if c["free_now"]}, [r["valid_to"] for r in panel["active_rules"]]
+
+    web.html(UAB, uab_page(OLD_NEWS))
+    run(cfg, web, telegram, t(2027, 7, 1, 9))
+    telegram.take()
+    web.html(UAB, uab_page([("ucretsiz-gecis", "KÖPRÜ VE OTOYOLLAR ÜCRETSİZ")] + OLD_NEWS))
+    web.html("https://www.uab.gov.tr/haberler/ucretsiz-gecis", """<html><body><article><h1>KÖPRÜ VE OTOYOLLAR ÜCRETSİZ</h1>
+<p>15 Temmuz Perşembe günü Karayolları Genel Müdürlüğü işletmesindeki köprü ve otoyollar ücretsiz olacak.</p></article></body></html>""")
+    run(cfg, web, telegram, t(2027, 7, 13, 10))
+    [mesaj] = telegram.take()
+    assert "KARAR ÇIKTI" in mesaj and "Kararda bitiş yazmıyor" in mesaj
+
+    koprular = {"15-temmuz-sehitler", "fatih-sultan-mehmet"}
+    run(cfg, web, telegram, t(2027, 7, 15, 9))
+    assert ucretsiz() == (koprular, ["2027-07-15T23:59:59+03:00"])
+    telegram.take()
+    run(cfg, web, telegram, t(2027, 7, 16, 9))
+    assert ucretsiz() == (set(), [])
+    assert ["SONA ERDİ" in m for m in telegram.take()] == [True]
+
+
+def test_varsayilan_bitis_yeni_bilgiyle_duzelir(cfg, web, telegram):
+    """Günü kayan kararda varsayılan bitiş de kayar; sonraki duyuru bitişi yazarsa kural o bitişle yeniden yazılır."""
+    for s in cfg.sources:
+        s.enabled = s.id == "uab-haberler"
+    store = Store(cfg.data_dir)
+    web.html(UAB, uab_page(OLD_NEWS))
+    run(cfg, web, telegram, t(2027, 7, 1, 9))
+
+    def duyuru(items, now):
+        web.html(UAB, uab_page([(slug, baslik) for slug, baslik, _ in items] + OLD_NEWS))
+        for slug, baslik, metin in items:
+            web.html(f"https://www.uab.gov.tr/haberler/{slug}", f"<html><body><article><h1>{baslik}</h1><p>{metin}</p></article></body></html>")
+        run(cfg, web, telegram, now)
+        [ev] = [e for e in store.load_events().values() if e["kind"] == "ucretsiz_gecis"]
+        [kural] = store.load_rules().values()
+        return ev, (kural["valid_from"], kural["valid_to"])
+
+    ilk = ("ucretsiz-gecis", "KÖPRÜ VE OTOYOLLAR ÜCRETSİZ",
+           "15 Temmuz Perşembe günü Karayolları Genel Müdürlüğü işletmesindeki köprü ve otoyollar ücretsiz olacak.")
+    ev, sure = duyuru([ilk], t(2027, 7, 13, 10))
+    assert sure == ("2027-07-15T00:00:00+03:00", "2027-07-15T23:59:59+03:00") and "bitis_varsayildi" in ev["flags"]
+    kayan = ("ucretsiz-gecis-tarihi", "KÖPRÜ VE OTOYOLLARDA ÜCRETSİZ GEÇİŞ TARİHİ",
+             "Köprü ve otoyollar 16 Temmuz Cuma günü ücretsiz olacak.")
+    ev, sure = duyuru([kayan, ilk], t(2027, 7, 13, 12))
+    assert sure == ("2027-07-16T00:00:00+03:00", "2027-07-16T23:59:59+03:00") and "bitis_varsayildi" in ev["flags"]
+    sonra = ("ucretsiz-gecis-saatleri", "KÖPRÜ VE OTOYOLLARDA ÜCRETSİZ GEÇİŞ SAATLERİ",
+             "Ücretsiz geçiş 16 Temmuz Cuma günü saat 00.00’da başlayacak, 18 Temmuz Pazar günü saat 24.00’e kadar sürecek.")
+    ev, sure = duyuru([sonra, kayan, ilk], t(2027, 7, 14, 10))
+    assert sure == ("2027-07-16T00:00:00+03:00", "2027-07-19T00:00:00+03:00") and "bitis_varsayildi" not in ev["flags"]
+    assert ev["effective_to"] == sure[1]

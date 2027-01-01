@@ -112,14 +112,20 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             git commit -m "radar: veri güncellemesi"
-            for i in 1 2 3; do
-              git pull --rebase && git push && break
-              sleep 5
+            for bekle in 10 20 40 60 0; do
+              if git pull --rebase && git push; then
+                echo "changed=true" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+              git rebase --abort 2>/dev/null || true   # yarım kalan birleştirme sonraki denemeyi engellemesin
+              sleep "$bekle"
             done
-            echo "changed=true" >> "$GITHUB_OUTPUT"
+            # Kaydedilemeyen tur başarılı görünmesin: site eski veride kalır, bu turun kayıtları da yitirilir
+            echo "::error::Veri GitHub'a kaydedilemedi. Site eski veride kaldı; bu turda gönderilen bildirimler sonraki turda yeniden gidebilir."
+            exit 1
           fi
 
-  # Paneli GitHub Pages'e yayımlar. Yalnızca panel dosyaları ile panel.json ve ucret-tablosu.json yayımlanır.
+  # Paneli GitHub Pages'e yayımlar. Yalnızca panel dosyaları ile aşağıda sayılan veri dosyaları yayımlanır.
   # Veri değişmediyse yalnızca elle çalıştırmada yayımlanır; dış zamanlayıcı her turda yayın açmaz.
   panel:
     needs: radar
@@ -145,12 +151,12 @@ jobs:
           mkdir -p _site/data
           cp -r panel/. _site/
           rm -f _site/ornek-*.json
-          for f in panel.json ucret-tablosu.json saat-dilimleri.json yol-geometri.json; do
+          for f in panel.json ucret-tablosu.json ucret-gecmisi.json saat-dilimleri.json yol-geometri.json; do
             if [ -f "data/$f" ]; then cp "data/$f" "_site/data/$f"; fi
           done
           # Önbellek: sayfa ile betik/stil aynı sürümden gelsin (eski index.html + yeni hesap.js karışmasın)
           v=$(git rev-parse --short=8 HEAD)
-          sed -i -E "s#(src|href)=\"((theme|harita|hesap|app)\.js|style\.css)\"#\1=\"\2?v=$v\"#g" _site/index.html
+          sed -i -E "s#(src|href)=\"((theme|harita|hesap|gecmis|app)\.js|style\.css)\"#\1=\"\2?v=$v\"#g" _site/index.html
           grep -q "hesap.js?v=$v" _site/index.html
 
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa  # v3.0.1

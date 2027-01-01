@@ -310,6 +310,117 @@ if (mah && cam && CITY.every((id) => gxById.has(id))) {
   ok(g.segments.length === 1 && g.segments[0].path.length >= 3, `Mahmutbey → Çamlıca çizgisi: ${JSON.stringify(g.segments.map((x) => x.path.length))}`);
 }
 
+// Aynı yerin iki yönü ayrı gişe: Batı Hereke yalnız batısıyla, Doğu Hereke yalnız doğusuyla ücretli (KGM sorgusu da
+// ikisini ayrı listeler). Hangisi seçilirse seçilsin yolculuğun yönüne uyan gişe kullanılır.
+{
+  const bh = st("anadolu-camlica-akinci", "Batı Hereke"), dh = st("anadolu-camlica-akinci", "Doğu Hereke");
+  const es = T.stations().filter((s) => s.es).map((s) => s.ad).sort();
+  ok(bh && dh && bh.es === dh && dh.es === bh, "Batı ve Doğu Hereke birbirinin eşi olmalı");
+  ok(es.length === 2, `yalnızca Hereke eş gişe olmalı (Karacabey, Kumkısık, Pozantı değil): ${es}`);
+  if (bh && dh) {
+    const yonler = [
+      [bh, [["anadolu-camlica-akinci", "Gebze"], ["avrupa-mahmutbey-edirne", "Mahmutbey"], ["kmo-kinali-odayeri", "Kınalı"],
+        ["yss-kuzey-cevre", "Kurnaköy"], ["kmo-kurtkoy-akyazi", "Kurnaköy 2"], ["gebze-orhangazi-izmir-bursa-izmir", "Akhisar"]]],
+      [dh, [["anadolu-camlica-akinci", "Körfez"], ["anadolu-camlica-akinci", "Akıncı"], ["ankara-nigde", "Ankara Alın"],
+        ["kmo-kurtkoy-akyazi", "TEM Akyazı"]]],
+    ];
+    yonler.forEach(([dogru, uclar]) => uclar.forEach(([road, ad]) => CLS.forEach((c) => {
+      const x = st(road, ad);
+      if (!x) return;
+      [bh, dh].forEach((h) => {
+        const go = T.optRoutes([x, h], c, null)[0], back = T.optRoutes([h, x], c, null)[0];
+        ok(go && T.lastGise(go) === dogru && T.firstGise(go) === x, `${ad} → ${h.ad} ${c}. sınıf: ${dogru.ad} gişesinden çıkılmalı: ${go && fmt(go)}`);
+        ok(back && T.firstGise(back) === dogru && T.lastGise(back) === x, `${h.ad} → ${ad} ${c}. sınıf: ${dogru.ad} gişesinden girilmeli: ${back && fmt(back)}`);
+      });
+    })));
+    ok(!T.routes(bh, dh, "1").length && !T.routes(dh, bh, "1").length, "iki Hereke arasında rota olmamalı");
+    // Durakta Batı Hereke'den çıkılır, Doğu Hereke'den yeniden girilir
+    const geb = st("anadolu-camlica-akinci", "Gebze"), aki = st("anadolu-camlica-akinci", "Akıncı");
+    const via = T.optRoutes([geb, bh, aki], "1", null)[0];
+    const parca = T.planFare(T.routes(geb, bh, "1")[0], "1") + T.planFare(T.routes(dh, aki, "1")[0], "1");
+    ok(via && Math.abs(T.planFare(via, "1") - parca) < 0.01, `Gebze → Hereke (durak) → Akıncı: ${via && T.planFare(via, "1")} / ${parca}`);
+  }
+}
+
+// Yürürlüğe girmeden yayımlanan tarife: tutar yeni ücrettir, ne zaman başladığı yazılır.
+{
+  const gun = (n) => new Date(Date.now() + n * 864e5).toISOString();
+  const yol = (ad, n) => ({ ad, yol: "O-9", gecerlilik: n == null ? null : gun(n) });
+  const metin = (roads, mixed) => T.soonText(roads, mixed, (iso) => iso.slice(0, 10));
+  const tarih = (n) => gun(n).slice(0, 10);
+  ok(metin([yol("A Otoyolu", -1), yol("B Otoyolu", null)], false) === "", "yürürlükteki tarifede not yazılmamalı");
+  ok(metin([yol("A Otoyolu", 3)], false) === `Bu tutar yeni tarifeye göredir, ${tarih(3)} itibarıyla geçerli olacak. O zamana kadar eski ücret ödenir.`, `erken tarife notu: ${metin([yol("A Otoyolu", 3)], false)}`);
+  // Yolun bir kısmı ya da eklenen köprü bugünkü tarifedeyse yalnızca yeni tarifeli otoyol adıyla yazılır
+  const biri = metin([yol("Ankara – Niğde Otoyolu", 3), yol("B Otoyolu", -1)], false);
+  ok(/Niğde/.test(biri) && !/B Otoyolu|Bu tutar/.test(biri), `kısmen yeni tarife: ${biri}`);
+  ok(!/Bu tutar/.test(metin([yol("A Otoyolu", 3)], true)), "köprü/tünel eklenince tutarın tamamı yeni tarife sayılmamalı");
+  ok(metin([yol("A Otoyolu", 3), yol("B Otoyolu", 5)], false).includes(tarih(5)), "tamamı en geç başlayan tarifeyle geçerli olur");
+  const ayni = metin([yol("C Otoyolu (X – Y)", 3), yol("C Otoyolu (Y – Z)", 3), yol("B Otoyolu", -1)], false);
+  ok(ayni.startsWith("C Otoyolu ücreti"), `aynı adlı kesimler bir kez yazılmalı: ${ayni}`);
+}
+
+// Ücretsiz geçiş (bayram kararı) sürerken yolun ücretsiz kısmı ve bitişi yazılır. Kararda olmayan yol ve köprü
+// (yap-işlet-devret) ücretlidir: adı notta geçmez, yol yalnız onlardan oluşuyorsa not yazılmaz.
+{
+  const an = (n) => new Date(Date.now() + n * 864e5).toISOString();
+  const gun = (n) => an(n).slice(0, 10);
+  const KGM = ["anadolu-camlica-akinci", "avrupa-mahmutbey-edirne", "cukurova-nigde-mersin-adana", "cukurova-adana-gaziantep",
+    "cukurova-gaziantep-sanliurfa", "izmir-aydin", "izmir-cesme"];
+  const karar = (ek) => ({ crossings: ["15-temmuz-sehitler", "fatih-sultan-mehmet", "kgm-otoyollari"], otoyollar: KGM, valid_from: an(-1), valid_to: an(2), ...ek });
+  const not = (ps, xs = [], rules = [karar()]) => T.freeText(ps, xs, rules, (iso) => iso.slice(0, 10));
+  const rota = (x, y, bz = null) => T.optRoutes([x, y], "1", bz)[0];
+  const gecis = (id) => T.extras().find((c) => c.id === id) || crossings.find((c) => c.id === id);
+  const SON = "Tutar normal tarifeye göredir; ", KISMEN = `${SON}ücretsiz kısım bu süre içinde ödenmez.`;
+  const TAMAMI = `Bu yolculuğun tamamı · bitiş ${gun(2)}. ${SON}bu süre içinde ödenmez.`;
+  const geb = st("anadolu-camlica-akinci", "Gebze"), aki = st("anadolu-camlica-akinci", "Akıncı"), edi = st("avrupa-mahmutbey-edirne", "Edirne");
+  const anks = T.stations().filter((s) => s.road.id === "ankara-nigde");
+  const fsm = gecis("fatih-sultan-mehmet"), avrasya = gecis("avrasya-tuneli");
+
+  const kgm = rota(geb, aki);
+  ok(not([kgm]) === TAMAMI, `yalnız KGM otoyolu: ${not([kgm])}`);
+  ok(not([kgm], [], []) === "", "karar yokken not yazılmamalı");
+  ok(not([kgm], [], [karar({ valid_from: an(1) })]) === "", "başlamamış karar yazılmamalı");
+  ok(not([kgm], [], [karar({ valid_to: an(-0.01) })]) === "", "biten kararın notu kalkmalı");
+  ok(not([kgm], [], [karar({ valid_to: null })]) === "", "bitişi bilinmeyen karar yazılmamalı");
+  ok(not([kgm], [], [karar({ otoyollar: undefined })]) === "", "otoyol listesi olmayan (eski) veride otoyol ücretsiz sayılmamalı");
+
+  // Yap-işlet-devret: kendi başına not yok; karışık yolda yalnız KGM kısmı yazılır
+  const yid = rota(anks[0], anks[3]) || rota(anks[3], anks[0]);
+  ok(yid && not([yid]) === "", `yap-işlet-devret yolunda not olmamalı: ${yid && not([yid])}`);
+  const karisik = anks.map((s) => rota(geb, s)).find((p) => p && p.trips.length === 2);
+  ok(karisik && not([karisik]) === `Anadolu Otoyolu · bitiş ${gun(2)}. ${KISMEN}`, `karışık yol: ${karisik && not([karisik])}`);
+
+  // Boğaz: kararda adı geçen köprü ücretsiz, Avrasya Tüneli değil
+  if (edi && fsm && avrasya) {
+    const koprulu = rota(edi, geb, "fatih-sultan-mehmet"), tunelli = rota(edi, geb, "avrasya-tuneli");
+    ok(koprulu && koprulu.gx.length === 1 && not([koprulu]) === TAMAMI, `FSM'li yol: ${koprulu && not([koprulu])}`);
+    ok(tunelli && not([tunelli]) === `Avrupa Otoyolu, Anadolu Otoyolu · bitiş ${gun(2)}. ${KISMEN}`, `Avrasya'lı yol: ${tunelli && not([tunelli])}`);
+    ok(not([koprulu], [], [karar({ otoyollar: undefined })]) === `Fatih Sultan Mehmet Köprüsü · bitiş ${gun(2)}. ${KISMEN}`, "yalnız köprü ücretsizse otoyol yazılmamalı");
+    // Listeden eklenen köprü/tünel (gişe seçilmeden de)
+    ok(not([], [fsm]) === `Fatih Sultan Mehmet Köprüsü · bitiş ${gun(2)}. ${SON}bu süre içinde ödenmez.`, `yalnız köprü: ${not([], [fsm])}`);
+    ok(not([kgm], [avrasya]) === `Anadolu Otoyolu · bitiş ${gun(2)}. ${KISMEN}`, `KGM otoyolu + Avrasya: ${not([kgm], [avrasya])}`);
+    ok(not([], [avrasya]) === "", "Avrasya Tüneli'nde not olmamalı");
+    // İki ayrı karar: bitişler ayrı yazılır; aynı yer iki kararda da varsa geç biten geçerlidir
+    const iki = not([koprulu], [], [karar({ crossings: ["kgm-otoyollari"] }), karar({ crossings: ["fatih-sultan-mehmet"], otoyollar: [], valid_to: an(5) })]);
+    ok(iki === `Avrupa Otoyolu, Anadolu Otoyolu · bitiş ${gun(2)}; Fatih Sultan Mehmet Köprüsü · bitiş ${gun(5)}. ${SON}bu süre içinde ödenmez.`, `iki karar: ${iki}`);
+    ok(not([koprulu], [], [karar({ valid_to: an(5) }), karar()]).includes(`tamamı · bitiş ${gun(5)}`), "uzatılan kararda geç biten yazılmalı");
+  }
+
+  // Aynı adlı kesimler (Çukurova) bir kez yazılır
+  const cuk = (id) => T.stations().filter((s) => s.road.id === id);
+  const uzun = cuk("cukurova-nigde-mersin-adana").map((x) => cuk("cukurova-gaziantep-sanliurfa").map((y) => rota(x, y)).find((p) => p && p.trips.length === 3)).find(Boolean);
+  ok(uzun && not([uzun]) === TAMAMI, `Çukurova'nın üç kesimi: ${uzun && not([uzun])}`);
+  if (uzun && avrasya) ok(not([uzun], [avrasya]) === `Çukurova Otoyolu · bitiş ${gun(2)}. ${KISMEN}`, `aynı ad yinelenmemeli: ${not([uzun], [avrasya])}`);
+
+  // Ücreti otoyola dahil köprü (Osmangazi) tek başına ücretsiz yapılırsa otoyol ücretli kalır
+  if (GB) {
+    const osm = rota(T.stations().find((s) => s.road.id === GB.id && s.i === 0), st(GB.id, "Bursa Kuzey"));
+    const metin = not([osm], [], [karar({ crossings: ["osmangazi"], otoyollar: [] })]);
+    ok(osm && T.crossesIncluded(osm).length === 1 && metin === `Osmangazi Köprüsü · bitiş ${gun(2)}. ${KISMEN}`, `dahil köprü: ${metin}`);
+    ok(not([osm]) === "", "bayram kararı Osmangazi yolunu kapsamaz");
+  }
+}
+
 if (fails.length) {
   console.error(`${fails.length} hata (${checks} denetim):`);
   fails.slice(0, 40).forEach((f) => console.error(" - " + f));

@@ -21,7 +21,8 @@
       <span class="logo-t ov">Otoyol Ücretleri</span>
     </a>
     <span class="grow"></span>
-    <button type="button" class="tz-btn" data-tz-open aria-haspopup="dialog" aria-expanded="false" hidden>
+    <button type="button" class="ug-btn" title="Ücret geçmişi" data-ug-open aria-haspopup="dialog" aria-expanded="false" aria-label="Ücret geçmişi: eski ve yeni ücretler" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5M3.5 4v4.5H8"/><path d="M12 7.5V12l3 2"/></svg><span>Ücret geçmişi</span></button>
+    <button type="button" class="tz-btn" title="Saat dilimleri" data-tz-open aria-haspopup="dialog" aria-expanded="false" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span>Saat dilimleri</span><span class="tz-dot" aria-hidden="true" hidden></span>
     </button>
     <button type="button" class="tarif-pill" id="countdown" hidden></button>
@@ -205,6 +206,7 @@
         <div class="cls-grid k-classes" id="k-classes" role="radiogroup" aria-label="Araç sınıfı" hidden></div>
         <ul class="crossings" id="crossings"></ul>
         <p class="footnote" id="k-foot"></p>
+        <button type="button" class="tz-card-go ug-link" data-ug-open hidden>Eski ve yeni ücretler<span aria-hidden="true">→</span></button>
       </section>
 
       <section class="tab-panel" id="tab-duyuru" role="tabpanel" aria-labelledby="tab-btn-duyuru" hidden>
@@ -221,6 +223,11 @@
         </section>
         <div class="folds">
           <details class="fold" id="events-fold"><summary><span>Son kayıtlar</span><span class="fold-v" id="events-count"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul id="events" class="events"></ul></details>
+          <section class="tz-card" aria-label="Ücret geçmişi">
+            <div class="tz-card-h"><span class="tz-card-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5M3.5 4v4.5H8"/><path d="M12 7.5V12l3 2"/></svg></span>
+              <div class="tz-card-tx"><span class="tz-card-t">Ücret geçmişi</span><span class="tz-card-s">Köprü, tünel ve otoyolların önceki ücretleri</span></div></div>
+            <button type="button" class="tz-card-go" data-ug-open hidden>Eski ve yeni ücretleri gör<span aria-hidden="true">→</span></button>
+          </section>
           <section class="tz-card" id="tz-card" aria-label="Saat dilimleri" hidden>
             <div class="tz-card-h"><span class="tz-card-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span>
               <div class="tz-card-tx"><span class="tz-card-t" id="tz-card-t"></span><span class="tz-card-s" id="tz-card-s"></span></div></div>
@@ -246,7 +253,8 @@
   <template id="error-tpl">
     <div class="error-box">
       <h2>Veri okunamadı</h2>
-      <p>Radar henüz çalışmamış olabilir. Yerelde denemek için <code>python -m radar panel --ornek</code>.</p>
+      <p>Ücretler şu anda yüklenemiyor. İnternet bağlantını denetleyip sayfayı birazdan yenile.</p>
+      <p class="local-only" hidden>Yerelde örnek veriyle denemek için <code>python -m radar panel --ornek</code>.</p>
     </div>
   </template>
 
@@ -278,9 +286,26 @@
     </div>
   </dialog>
 
+  <dialog class="tz-dialog" id="ug-dialog" aria-labelledby="ug-title">
+    <div class="tz-top">
+      <div class="tz-head">
+        <button type="button" class="tz-x" id="ug-back" aria-label="Listeye dön" hidden></button>
+        <div class="tz-ht"><h2 id="ug-title" class="ov">Ücret geçmişi</h2><span class="tz-sub" id="ug-sub"></span></div>
+        <button type="button" class="tz-x" data-ug-close aria-label="Kapat (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="ug-bar">
+        <label class="ug-in" hidden><span>Değişiklik tarihi</span><select id="ug-day" aria-label="Değişiklik tarihi"></select></label>
+        <button type="button" class="veh-chip" id="ug-veh" aria-expanded="false" aria-controls="ug-classes"></button>
+      </div>
+      <div class="cls-grid" id="ug-classes" role="radiogroup" aria-label="Araç sınıfı" hidden></div>
+    </div>
+    <div class="tz-scroll" id="ug-scroll"><div id="ug-body" aria-live="polite"></div></div>
+  </dialog>
+
   <script src="vendor/leaflet/leaflet.js"></script>
   <script src="harita.js"></script>
   <script src="hesap.js"></script>
+  <script src="gecmis.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

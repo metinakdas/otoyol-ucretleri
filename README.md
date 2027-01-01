@@ -15,13 +15,18 @@ GitHub Pages (panel), Telegram, WhatsApp (isteğe bağlı) ve e-posta (bildirim)
 - **Duyuru ve haberler:** KGM duyuruları, Ulaştırma ve Altyapı Bakanlığı haber/duyuru/basın açıklamaları ve
   Altyapı Yatırımları Genel Müdürlüğü (AYGM) haberleri ve Avrasya Tüneli ücret haberleri (Bing Haberler, AA ve
   TRT Haber RSS akışlarından; aşağıdaki "Bilinen sınırlar"). Ücret değişikliği ve ücretsiz geçiş haberlerini ayıklar, hangi geçişleri
-  kapsadığını ve hangilerinin **hariç** tutulduğunu (ör. yap-işlet-devret köprüleri) çıkarır.
+  kapsadığını ve hangilerinin **hariç** tutulduğunu (ör. yap-işlet-devret köprüleri) çıkarır. Bakanlık bayram
+  kararını geçiş adı vermeden ("Ramazan Bayramı'nda ücretsiz ulaşım") duyurduğundan, böyle başlıklarda haberin metni
+  de okunur; yalnızca raylı sistemlerden söz eden haberler (millî bayramlar) karar sayılmaz.
 - **Resmî Gazete:** Her günün ve varsa mükerrer sayıların içindekiler sayfası okunur. Başlığında otoyol,
   köprü, tünel, geçiş ücreti, serbest geçiş ya da ücretle birlikte Karayolları Genel Müdürlüğü geçen maddeler
   bildirilir. Başlıktan ücret değişikliği ya da ücretsiz geçiş kararı anlaşılıyorsa olağan kayıt açılır (Resmî
   Gazete resmî kaynaktır, tek başına "karar" sayılır). Anlaşılmıyorsa (ör. özelleştirme kararı, yönetmelik
   değişikliği) ya da başlık bir iptal/erteleme bildiriyorsa bilgi amaçlı `[RESMÎ GAZETE]` bildirimi gider; açık
   bir kayıt kendiliğinden iptal edilmez. Acele kamulaştırma ve taşınmaz kararları ile ilan bölümü dışarıda kalır.
+  Bayramda köprü ve otoyolların ücretsiz olması, geçişlerden söz etmeyen genel bir başlıkla yayımlanır ("Kamu kurum
+  ve kuruluşlarının ürettikleri bazı mal ve hizmetlerden ücretsiz … faydalanacaklar"); bu başlık bayramın izleme
+  penceresinde bilgi amaçlı bildirilir, yılın geri kalanında (çoğu başka hizmetler içindir) bildirilmez.
 - **Otomatik doğruluk denetimi:** Haftada bir, gişeden gişeye ücret tablosundan rastgele 10 gişe çifti ve
   sınıf seçilir ve KGM'nin resmî ücret sorgulamasıyla (vatandas.kgm.gov.tr/Toll) karşılaştırılır. Farklı çıkan
   çiftler 24 saat sonra yeniden sorulur; iki denetimde üst üste farklıysa teknik gruba `[DOĞRULUK DENETİMİ]`
@@ -47,6 +52,9 @@ GitHub Pages (panel), Telegram, WhatsApp (isteğe bağlı) ve e-posta (bildirim)
   Giriş ile çıkış arasına ara durak eklenebilir: durakta çıkılıp yeniden girilir, parçaların ücretleri toplanır.
   Ücretine köprü dahil kalemlerde (Osmangazi, Yavuz Sultan Selim, 1915 Çanakkale) köprü ücreti ayrı satırda
   gösterilir; toplam değişmez.
+  Ücretsiz geçiş kararı (bayram) sürerken tutarın altında yolun hangi kısmının ne zamana kadar ücretsiz olduğu yazılır:
+  KGM'nin işlettiği 7 otoyol (`config/crossings.yaml` → `otoyollar`) ve kararda adı geçen köprüler. Tutar normal
+  tarifede kalır; kararda olmayan yap-işlet-devret yolları için not çıkmaz.
   Avrupa ↔ Asya yolculuğunda Boğaz'ı nereden geçeceğini kullanıcı seçer: YSS (Kuzey Çevre / Kuzey Marmara
   tablosuna dahil) ya da şehir içinden FSM, 15 Temmuz veya Avrasya Tüneli (Mahmutbey ↔ Anadolu (Çamlıca)
   bağlantısı; geçiş ücreti ayrı kalem olarak eklenir, şehir içi seçildiğinde YSS'den geçen kalem kullanılmaz).
@@ -62,6 +70,10 @@ GitHub Pages (panel), Telegram, WhatsApp (isteğe bağlı) ve e-posta (bildirim)
   Avrasya Tüneli / Boğaz köprüleri toplama eklenir (Avrasya gündüz ücretiyle; gece ücreti notta yazar). Doğrudan / en ucuz rota,
   gidiş-dönüş ve aylık maliyet, son rotalar (yalnızca bu cihazda), paylaşım kartı (PNG). Resmî KGM ücret
   sorgulama ve ihlalli geçiş sorgulama bağlantıları panelde.
+- **Ücret geçmişi:** Köprü, tünel ve otoyolların eski ve yeni ücreti tek tabloda: hangi gün değişti, yüzde kaç değişti,
+  sitede ne zaman güncellendi. Otoyola dokununca giriş gişesine göre bütün çıkışların eski ve yeni ücreti açılır.
+  Yeni tarife gelince radar eskisini silmeden önce tarihleriyle `data/ucret-gecmisi.json`'a alır (köprü ve tünellerinki
+  `data/crossings.json`'dadır). İlk kayıt 9 Kasım 2026'dır; daha eski tarifeler yoktur.
 - **Panel:** Köprü ve tünel ücretleri (sınıf seçerek; Avrasya Tüneli dahil), takvim (yılbaşı ücret dönemi,
   bayramlar), bayramda ücretsiz geçişler, kayıtlar; kaynakların durumu ve KGM belgeleri. Hepsi ücretsizdir,
   API anahtarı gerekmez.
@@ -295,7 +307,8 @@ hiçbir bildirim "gönderildi" sayılıp kaybolmaz.
 - GitHub Pages özel depolarda ücretsiz değildir. `radar.yml` içindeki `panel` işini silin ve paneli
   Cloudflare Pages (ücretsiz) + Cloudflare Access (50 kullanıcıya kadar ücretsiz giriş koruması) ile ya da
   kendi sunucunuzda yayınlayın. Panel için gereken dosyalar: `panel/` klasörünün tamamı ve yanında
-  `data/panel.json` ve `data/ucret-tablosu.json`.
+  `data/panel.json`, `data/ucret-tablosu.json`, `data/ucret-gecmisi.json`, `data/saat-dilimleri.json` ve
+  `data/yol-geometri.json`.
 
 ### Kendi bilgisayarınız ya da sunucunuz
 
@@ -403,6 +416,8 @@ mesajı gelir. Kapatmak için `config/settings.yaml` içinde `saat_dilimi_izle: 
 | Ücret tablosu iki denetimde üst üste KGM sorgulamasından farklı çıktığında | Teknik grup | `[DOĞRULUK DENETİMİ]` |
 | Doğruluk denetimi 14 günden uzun yapılamadığında | Teknik grup | `[DOĞRULUK DENETİMİ YAPILAMIYOR]` |
 | Bir kaynak 24 saatten uzun okunamadığında | Teknik grup | `[KAYNAK HATASI]` |
+| Bir ücret tarifesi okunamadığında (indirilemiyorsa 24 saat sonra) | Teknik grup | `[TARİFE OKUNAMADI]` |
+| KGM bir otoyolun tarifesini kaldırdığı için otoyol siteden kalktığında | Teknik grup | `[OTOYOL SİTEDEN KALKTI]` |
 | Her sabah 08:00'den sonra (anlatacak bir şey varsa) | E-posta | Günlük özet |
 | Pazartesi | E-posta | Haftalık özet |
 
@@ -411,7 +426,7 @@ WhatsApp ayarlıysa "Telegram" yazan ana bildirimlerin kopyası WhatsApp'a da gi
 Aynı bildirim iki kez gönderilmez (`data/notifications.json`). Gönderilemeyen bildirim bir sonraki turda
 yeniden denenir. Okunan bilgide belirsizlik varsa mesaja ve panele etiket eklenir (ör. "Kapsamı kontrol et":
 duyuru "köprü ve otoyollar" gibi genel bir ifade kullanmış; "Saatleri kontrol et": saat yazmıyor,
-bayram günleri varsayıldı; "Olağan dışı değişim": düşüş ya da %100'ün üzerinde artış).
+bayram günleri varsayıldı; "Bitişi kontrol et": bitiş yazmıyor, yalnız o gün ücretsiz sayıldı; "Olağan dışı değişim": düşüş ya da %100'ün üzerinde artış).
 
 ## Ayarlar
 
@@ -427,7 +442,8 @@ bayram günleri varsayıldı; "Olağan dışı değişim": düşüş ya da %100'
   (sıklık) ve `dogruluk_denetimi_ornek` (her denetimde karşılaştırılan gişe çifti).
 - **Harita:** Köprü ve tünel konumları `config/crossings.yaml` içindeki `konum` ve `il` alanlarındadır
   (yaklaşık; gerekirse düzeltin). Otoyol gişeleri `config/giseler.yaml` kaydındadır: otoyol kimliği altında,
-  tarifedeki adıyla `ad`, `konum: [enlem, boylam]` (bilinmiyorsa `null`), `il` ve isteğe bağlı `not`.
+  tarifedeki adıyla `ad`, `konum: [enlem, boylam]` (bilinmiyorsa `null`), `il` ve isteğe bağlı `not` ile
+  `diger_adlar` (aramada ve ücret geçmişinde geçen öbür adlar, ör. Ş.Pınar için Şekerpınar).
   Değişiklik bir sonraki radar turunda `data/ucret-tablosu.json`'a yansır. Tarifeye kayıtta olmayan bir
   gişe girerse teknik gruba bir kez "GİŞE KAYDI EKSİK" uyarısı gelir; gişe hesapta seçilebilir ama
   kayda eklenene kadar haritada görünmez.
@@ -441,6 +457,7 @@ bayram günleri varsayıldı; "Olağan dışı değişim": düşüş ya da %100'
 | `python -m radar test-bildirim` | Telegram ve e-postaya deneme mesajı |
 | `python -m radar panel` | Paneli yerelde açar. `--ornek`: örnek veri; `--port 8080` |
 | `python -m radar ucret-tablosu` | KGM tarife PDF'lerindeki gişe-gişe ücret tablolarını hemen okur, konumları gişe kaydından ekler; otoyol, gişe ve konum sayılarını ve kayıtta olmayan gişeleri yazdırır |
+| `python -m radar ucret-gecmisi` | Otoyol ücretlerinin hangi tarihler arasında geçerli olduğunu listeler. Geçmiş dosyası yoksa Git'teki eski tablolardan kurar |
 | `python -m radar denetim` | Ücret tablosunu KGM'nin resmî ücret sorgulamasıyla hemen karşılaştırır (kayıt yazmaz, bildirim göndermez). `--ornek 20`: örnek sayısı |
 | `python -m radar durum` | Güncel ücretler, açık kayıtlar ve kaynak durumu |
 | `python -m radar yayinla` | Güvenlik taramasından geçirip GitHub'da yayınlar. `--deneme`: yalnızca tarama; `--yalnizca-ayarlar`: anahtarları ve güvenlik ayarlarını yeniler; `--gizli`: gizli depo; `--depo ad`: depo adı |
@@ -470,7 +487,9 @@ GitHub'a her gönderimde de otomatik çalışır.
   tarihi yazmadığından değişiklik, görüldüğü an "kontrol et" etiketiyle bildirilir.
 - **Resmî Gazete** maddeleri yalnızca başlıktan seçilir. PDF olarak yayımlanan metinlerin çoğu yazı tipi
   kodlaması yüzünden metne çevrilemez; bu maddelerde bildirimde alıntı olmaz, bağlantı verilir. Başlığında
-  ilgili ifade geçmeyen düzenlemeler (ör. torba kanunlardaki bir madde) yakalanmaz.
+  ilgili ifade geçmeyen düzenlemeler (ör. torba kanunlardaki bir madde) yakalanmaz. Bayram kararlarının metni resim
+  olarak yayımlanır: Bakanlık kararı ayrıca duyurmazsa kapsamı ve tarihleri siteye kendiliğinden işlenmez, yalnızca
+  bildirim gelir.
 - **Doğruluk denetimi** yalnızca resmî sorgulamanın kapsadığı 7 KGM otoyolunda yapılabilir; köprülü ve
   yap-işlet-devret otoyollarının tabloları denetlenemez. KGM listesinde adı farklı yazılan gişeler (ör. serbest
   geçiş noktaları) atlanır.
@@ -484,8 +503,8 @@ GitHub'a her gönderimde de otomatik çalışır.
   `python -m radar kaynak-testi` sorunu gösterir.
 - Bayram tarihleri yaklaşık girilmiştir (yukarıdaki Ayarlar bölümüne bakın).
 - **Haritadaki gişeler** KGM tarifesinden, konumları `config/giseler.yaml` kaydından gelir. Kayıt Kasım
-  2026'da tarifedeki sıra ve km'lerle tek tek denetlenerek hazırlandı; Aralık 2026'dan beri 201 gişenin hepsi
-  konumlu. OSM'de gişe binası bulunamayan 3 gişenin (Liman, Küçükılıçlı, Ağaçlı) konumu tahminidir; kayıtta
+  2026'da tarifedeki sıra ve km'lerle tek tek denetlenerek hazırlandı; 202 gişenin hepsi konumlu. Hereke iki ayrı
+  gişedir: Batı Hereke yalnızca İstanbul, Doğu Hereke yalnızca Ankara yönünde kullanılır. OSM'de gişe binası bulunamayan 3 gişenin (Liman, Küçükılıçlı, Ağaçlı) konumu tahminidir; kayıtta
   notları "Tahmini konum" diye başlar ve gerekçeyi yazar. Konumsuz gişe haritada görünmez; testler buna izin
   vermez.
 - **Harita altlığı** OpenStreetMap'in ücretsiz karo sunucusundan gelir. Birkaç kişilik bir ekip paneli için

@@ -17,6 +17,9 @@
 #                                # "U dönüşü / en uzak mesafe" ceza ücretidir: ücret tablosundan çıkarılır ve
 #                                # "yapilamaz_hareketler" listesinde saklanır (kural kalkarsa ücret geri gelir).
 #       yon: Bursa yönü          # isteğe bağlı: panelde gişe adının yanında gösterilen kısa yön ipucu
+#       diger_adlar: [Şekerpınar] # isteğe bağlı: aramada ve eski ücretlerle eşlemede geçen adlar (kısaltmanın açık
+#                                # hâli, KGM'nin ücret sorgulamasındaki yazım, tabeladaki ad, gişenin eski adı).
+#                                # Ekranda yine tarifedeki ad yazar.
 #
 # Dosyanın sonunda iki bölüm daha var (ayrıntı başlıklarında):
 #   serbest_gecis: tarifelerin sabit ücretli serbest geçiş (SGS) satırlarının noktaları
@@ -69,9 +72,11 @@ anadolu-camlica-akinci:
     konum: [40.92673, 29.34398]
     il: İstanbul
   - ad: Ş.Pınar
+    diger_adlar: [Şekerpınar]
     konum: [40.86764, 29.39023]
     il: Kocaeli
   - ad: Gebze Org. San. Bölgeleri
+    diger_adlar: [Gebze Organize Sanayi, Gebze OSB]
     konum: [40.85407, 29.40925]
     il: Kocaeli
   - ad: Gebze
@@ -86,13 +91,20 @@ anadolu-camlica-akinci:
     il: Kocaeli
     not: "Tahmini konum (±1,5 km). OSM'de bu adla gişe yok. Tarifede Muallimköy ile 0 km ve ücretleri aynı: ikisi de Muallimköy kavşağının (O-4/O-5/O-7) kollarıdır. Kavşaktaki tek ücret noktası, O-5'in kavşaktan güneye (Bilişim Vadisi, Dilovası limanları, Osmangazi Köprüsü yönü) çıkan kolundaki adsız, iki yönlü serbest geçiş noktasıdır; O-5 tarifesi köprüden başladığından bu nokta büyük olasılıkla KGM'nindir. Kıyıdaki liman bölgesine inen kol olduğu varsayılarak 'Liman' sayıldı; Muallimköy kavşak konumunda kaldı (kuzey kolu, D-100 / Kuzey Marmara bağlantısı). Bunu destekleyen: noktanın arkasındaki Bilişim Vadisi kavşağının (K-1) çıkış rampalarının tabelası OSM'de 'Bilişim Vadisi;Liman' (liman simgeli); KGM 2026 tarifesinde ad yalnız 'LİMAN'. Aralık 2026'da yeniden denetlendi."
   - ad: Dil İskelesi
+    diger_adlar: [Dilovası]
     konum: [40.78102, 29.52908]
     il: Kocaeli
     not: OSM'de 'Dilovası Gişeleri'.
   - ad: Batı Hereke
     konum: [40.77788, 29.59619]
     il: Kocaeli
-    not: "OSM'de 'Hereke Batı Gişeleri'. Tarifenin satır adı 'BATI HEREKE', sütun başlığı ise 'DOĞU HEREKE'; mesafeler batıdaki gişeyle tutarlı (OSM'deki 'Hereke Doğu Gişeleri' 40.78638, 29.62144'te, tarifede ayrı istasyon değil)."
+    yon: İstanbul yönü
+    not: "OSM'de 'Hereke Batı Gişeleri'. Yalnız batısındaki gişelerle ücreti var. Tarifede Batı ve Doğu Hereke tek sırayı paylaşır: satır adı 'BATI HEREKE', sütun başlığı 'DOĞU HEREKE'. KGM'nin ücret sorgusu ikisini ayrı gişe olarak listeler (Ocak 2027'de sorguyla karşılaştırıldı)."
+  - ad: Doğu Hereke
+    konum: [40.78638, 29.62144]
+    il: Kocaeli
+    yon: Ankara yönü
+    not: "OSM'de 'Hereke Doğu Gişeleri'. Yalnız doğusundaki gişelerle ücreti var (KGM sorgusunda Körfez 13,2 km; Gebze için ücret yok)."
   - ad: Körfez
     konum: [40.77044, 29.76915]
     il: Kocaeli
@@ -140,6 +152,7 @@ anadolu-camlica-akinci:
     il: Düzce
     not: Gölyaka gişeleri. Eski OSM eşleşmesi Düzce gişelerini veriyordu; Hendek'e 32 km'lik tarifeye uymuyordu.
   - ad: Düzce Organize San.
+    diger_adlar: [Düzce Organize Sanayi, Düzce OSB]
     konum: [40.80403, 31.16756]
     il: Düzce
     not: OSM'de 'Düzce Gişeleri'.
@@ -244,6 +257,7 @@ cukurova-adana-gaziantep:
     konum: [37.10248, 36.24659]
     il: Osmaniye
   - ad: Osmaniye Org.San.
+    diger_adlar: [Osmaniye Organize Sanayi, Osmaniye OSB]
     konum: [37.00309, 36.11388]
     il: Osmaniye
     not: O-53 Organize Sanayi kavşağı gişesi (OSM'de adsız).
@@ -252,6 +266,7 @@ cukurova-adana-gaziantep:
     il: Hatay
     not: Erzin kavşağı gişesi (OSM'de adsız).
   - ad: Yumurtalık Serbest B.
+    diger_adlar: [Yumurtalık Serbest Bölge]
     konum: [36.96908, 36.01839]
     il: Hatay
     not: Yumurtalık Serbest Bölge kavşağı gişesi (OSM'de adsız gişe binası). 'Serbest B.' serbest bölge demektir; serbest geçiş noktası değildir.
@@ -263,6 +278,7 @@ cukurova-adana-gaziantep:
     il: Hatay
     not: Payas kavşağı gişesi (OSM'de adsız).
   - ad: İskenderun OSB
+    diger_adlar: [İskenderun Organize Sanayi]
     konum: [36.70188, 36.21694]
     il: Hatay
     not: İskenderun OSB kavşağı gişesi (OSM'de adsız).
@@ -353,6 +369,7 @@ cukurova-nigde-mersin-adana:
     il: Mersin
     not: OSM'de 'Tarsus Batı Gişeleri'.
   - ad: Tarsus OSB
+    diger_adlar: [Tarsus Organize Sanayi, Mersin OSB]
     konum: [36.94265, 34.77948]
     il: Mersin
     not: OSM'de 'Mersin OSB Gişeleri' (Mersin-Tarsus OSB).
@@ -385,6 +402,7 @@ avrupa-mahmutbey-edirne:
     konum: [41.08713, 28.51313]
     il: İstanbul
   - ad: K.Burgaz
+    diger_adlar: [Kumburgaz]
     konum: [41.04760, 28.46946]
     il: İstanbul
   - ad: Selimpaşa
@@ -399,6 +417,7 @@ avrupa-mahmutbey-edirne:
     il: İstanbul
     not: Kınalı kavşağındaki gişe (O-6 bağlantısı).
   - ad: Küçükılıçlı
+    diger_adlar: [Küçükkılıçlı]
     konum: [41.12705, 28.21053]
     il: İstanbul
     not: "Tahmini konum (±1 km). Kavşakta O-3'ün ayrı bir Küçükılıçlı gişesi yok (OSM, uydu görüntüsü; Aralık 2026'da yeniden denetlendi): ücretli yolların ücretsiz yollara bağlandığı yalnız iki yer var, O-3'ün güneye (O-6 / D-100) inen kolundaki Kınalı gişesi ve O-3'ten O-7'ye geçen kolların üzerindeki Kuzey Marmara Kınalı gişesi. Tarifede Kınalı ile 0 km ve aynı ücretli; O-3'ten Kuzey Marmara'ya geçiş noktası sayıldı ve KMO Kınalı gişesinin yerine konuldu (haritada onunla tek işaret). Bu konum O-3 çizgisine ~0,9 km; tablo sırası (Silivri → Kınalı → Küçükılıçlı → Çerkezköy) yer bilgisi taşımaz (Kınalı–Küçükılıçlı 0 km)."
@@ -642,6 +661,7 @@ menemen-aliaga-candarli:
     il: İzmir
     not: OSM'de 'Aliağa Gişeleri'.
   - ad: Aliağa OSB
+    diger_adlar: [Aliağa Organize Sanayi]
     konum: [38.80444, 27.03095]
     il: İzmir
   - ad: Yenişakran

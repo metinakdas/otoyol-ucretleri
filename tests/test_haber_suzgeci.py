@@ -2,7 +2,9 @@
 
 from datetime import datetime, timedelta
 
-from radar.collectors import Context, collect_rss
+import pytest
+
+from radar.collectors import Context, clean_title, collect_rss
 from radar.fetch import Fetcher
 from radar.matching import Matcher
 from radar.timeutil import TZ
@@ -76,3 +78,16 @@ def test_bing_baglantisi_cozulur_ve_her_turda_yeni_sayilmaz(cfg, web):
 def test_aygm_kaynagi_tanimli(cfg):
     src = next(s for s in cfg.sources if s.id == "aygm-haberler")
     assert src.enabled and src.type == "liste" and src.tier == "resmi"
+
+
+@pytest.mark.parametrize("baslik, beklenen", [
+    ("RAMAZAN BAYRAMI’NDA ÜCRETSİZ ULAŞIM 07 Mart 2027", "RAMAZAN BAYRAMI’NDA ÜCRETSİZ ULAŞIM"),
+    ("Köprüler bayramda ücretsiz olacak 07.03.2027", "Köprüler bayramda ücretsiz olacak"),
+    ("Köprüler ücretsiz: 8 Mart 2027", "Köprüler ücretsiz: 8 Mart 2027"),            # gelecekteki tarih yayın tarihi olamaz
+    ("Köprüler ücretsiz: 4-6 Mart 2027", "Köprüler ücretsiz: 4-6 Mart 2027"),        # aralığın sonu
+    ("15 Temmuz Şehitler Köprüsü ücretsiz", "15 Temmuz Şehitler Köprüsü ücretsiz"),
+    ("Otoyol ücretleri 1 Mart 2027 itibarıyla değişti", "Otoyol ücretleri 1 Mart 2027 itibarıyla değişti"),
+])
+def test_basligin_sonundaki_yayin_tarihi_atilir(baslik, beklenen):
+    """Bakanlığın haber listesinde başlığın sonunda yayın tarihi durur; bildirimde kararın başlangıcı sanılmasın."""
+    assert clean_title(baslik, datetime(2027, 3, 7, 10, tzinfo=TZ)) == beklenen

@@ -51,14 +51,15 @@ window.RadarMap = (function () {
       if (!c.konum) return;
       const status = c.free_now || freeSoon.has(c.id) ? "free" : c.upcoming ? "change" : "";
       pts.push({ id: "gecis:" + c.id, type: "kopru", kind: c.tur || "kopru", name: c.name, lat: c.konum[0], lon: c.konum[1],
-        bolge: c.bolge || null, iller: c.iller || [],
+        bolge: c.bolge || null, iller: c.iller || [], diger: c.diger_adlar || [],
         sub: [(c.iller || []).join(" / "), c.operator].filter(Boolean).join(" · "), crossing: c, status, n: 99 });
     });
     gates().forEach((g) => pts.push(g));
     freeFlow().forEach((g) => pts.push(g));
     pts.forEach((p) => {
       p.roadIds = p.roadIds || [];
-      p.q = fold([p.name, p.sub, (p.roads || []).join(" "), (p.iller || []).join(" ")].join(" "));
+      // diger: yalnızca aramada geçen adlar (FSM, 3. Köprü, Şekerpınar…)
+      p.q = fold([p.name, ...(p.diger || []), p.sub, ...(p.roads || []), ...(p.iller || [])].join(" "));
       S.byId.set(p.id, p);
     });
     return pts;
@@ -104,7 +105,7 @@ window.RadarMap = (function () {
         sub: [refs.join(", ") || first.road.ad, first.il].filter(Boolean).join(" · "),
         bolge: first.bolge || null, iller: [...new Set(g.stations.map((s) => s.il).filter(Boolean))],
         stations: g.stations.map((s) => s.key), roads: [...new Set(g.stations.map((s) => s.road.ad))],
-        roadIds: [...new Set(g.stations.map((s) => s.road.id))], n: 1,
+        roadIds: [...new Set(g.stations.map((s) => s.road.id))], n: 1, diger: g.stations.flatMap((s) => s.diger || []),
       };
     });
   }
@@ -309,8 +310,9 @@ window.RadarMap = (function () {
     const t = fold(q).split(" ").filter(Boolean);
     if (!t.length) return [];
     const k = fold(q);
+    const basta = (p) => [p.name, ...(p.diger || [])].some((ad) => fold(ad).startsWith(k));
     return S.points.filter((p) => t.every((x) => p.q.includes(x)))
-      .sort((a, b) => (fold(b.name).startsWith(k) - fold(a.name).startsWith(k)) || a.name.localeCompare(b.name, "tr"))
+      .sort((a, b) => (basta(b) - basta(a)) || a.name.localeCompare(b.name, "tr"))
       .slice(0, 8).map((p) => ({ id: p.id, name: p.name, sub: p.sub, type: p.type, kind: p.kind }));
   }
 

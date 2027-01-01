@@ -14,7 +14,8 @@ girdim, Akyazı'dan çıktım, 1. sınıf ne kadar?" sorusunu bu dosyadan yanıt
   "giriş bilgisi yoksa / U dönüşünde en uzak mesafe ücreti"dir. Bazı tablolarda ücret yöne göre değişir.
 
 Yenileme günde bir (ya da radar tarife belgesinin değiştiğini görünce) yapılır. Bir PDF okunamazsa o
-otoyolun önceki verisi korunur ve hata state.json'a yazılır; iyi veri hiçbir zaman silinmez.
+otoyolun önceki verisi korunur ve hata state.json'a yazılır; iyi veri hiçbir zaman silinmez. Okuma eksik
+kaldıysa belge kontrol sıklığıyla (belge_kontrol_saat) yeniden denenir ve teknik gruba bildirilir (mesajlar).
 
 Gişe konumları, illeri ve bölgeleri yalnızca bizim tuttuğumuz config/giseler.yaml kaydından gelir
 (otoyol kimliği + istasyon adıyla eşlenir). Radar çalışırken dışarıdan konum alınmaz. Kayıtta olmayan
@@ -52,13 +53,14 @@ log = logging.getLogger(__name__)
 SCHEMA = 1
 # Ayrıştırma kuralları (ör. köprü girişi, aşağıda) değişince artırılır: PDF'in özeti aynı olsa da belge
 # yeniden okunur, önceki kurallarla üretilmiş veri olduğu gibi kalmaz.
-SURUM = 3
+SURUM = 4
 STATE_KEY = "_ucret_tablosu"
 DOSYA = "ucret-tablosu.json"
 KAYNAK = "KGM geçiş ücreti tarifeleri"
 
 YENILEME_SAAT = 24          # belgeler en fazla bu sıklıkla yeniden indirilir
-TEKRAR_DENEME_SAAT = 6      # sayfa okunamazsa en erken bu kadar sonra yeniden denenir
+TEKRAR_DENEME_SAAT = 6      # tablo hiç yokken sayfa okunamazsa en erken bu kadar sonra yeniden denenir
+BILDIRIM_GUN = 7            # siteden kalkan otoyol uyarısı bu kadar gün gönderilemezse bırakılır
 
 # Araç sınıfları: KGM'nin 15 Temmuz/FSM tarifesinde (1 numaralı PDF) yazan tanımlar.
 SINIFLAR = {
@@ -191,6 +193,16 @@ def _ad_benzer(a: str, b: str) -> float:
     return SequenceMatcher(None, ka, kb).ratio()
 
 
+_YONLER = {"bati", "dogu", "kuzey", "guney"}
+
+
+def _karsi_gise(a: str, b: str) -> bool:
+    """Yalnızca yön sözcüğü farklı iki ad: aynı yerin iki ayrı gişesi ("BATI HEREKE" ↔ "DOĞU HEREKE")."""
+    ka, kb = (set(re.findall(r"[a-z0-9]+", fold(x))) for x in (a, b))
+    ya, yb = ka & _YONLER, kb & _YONLER
+    return bool(ya and yb) and ya != yb and ka - ya == kb - yb
+
+
 # ============================================================================ tablo çözümleme
 
 @dataclass
@@ -297,10 +309,16 @@ def _ucgen(header_names: list[str], blocks: list[_Blok]) -> _Tablo:
     if any(b < a for a, b in zip(diags, diags[1:])):
         raise UcretTablosuHatasi("istasyon sırası sütun sırasıyla uyuşmuyor")
 
-    # Her sütunun sahibi: o köşegene sahip bloklardan adı başlıkla uyuşan, yoksa sonuncusu
+    # Her sütunun sahibi: o köşegene sahip bloklardan adı başlıkla uyuşan, yoksa sonuncusu. Satır ile sütun aynı
+    # yerin iki ayrı gişesiyse sütun sahipsiz kalır, iki istasyon olur: satırda BATI HEREKE (yalnız önceki gişelerle
+    # ücreti var), sütunda DOĞU HEREKE (yalnız sonraki gişelerle). KGM'nin ücret sorgusu da ikisini ayrı listeler.
     owner: dict[int, int] = {}
     for d in sorted(set(diags)):
         group = [k for k, x in enumerate(diags) if x == d]
+        if all(_karsi_gise(blocks[k].ad, header_names[d]) for k in group):
+            uyarilar += [f"{baslik_harfi(blocks[k].ad)}: tabloda kendi sütunu yok ('{baslik_harfi(header_names[d])}' "
+                         "ayrı gişedir); yalnızca önceki istasyonlardan gelen ücretler var" for k in group]
+            continue
         named = [k for k in group if _ad_benzer(blocks[k].ad, header_names[d]) >= 0.9]
         owner[d] = named[-1] if named else group[-1]
         if len(group) > 1:
@@ -884,11 +902,12 @@ def _ogeler(oid, items, ne: str) -> list[tuple[str, dict]]:
 
 
 def gise_kaydi_oku(path) -> dict[str, dict[str, dict]]:
-    """config/giseler.yaml → {otoyol kimliği: {ad anahtarı: {ad, lat, lon, il, bolge, serbest, yalniz, yon}}}.
+    """config/giseler.yaml → {otoyol kimliği: {ad anahtarı: {ad, lat, lon, il, bolge, serbest, yalniz, yon, diger_adlar}}}.
 
     İsteğe bağlı alanlar: "yalniz" ("onceki" | "sonraki": yarım kavşak gişesi yalnızca tablodaki önceki ya da
-    sonraki istasyonlarla kullanılır, öbür yöndeki ceza hücreleri kaldırılır) ve "yon" (panelde gösterilen kısa
-    yön ipucu, ör. "Bursa yönü"; üretilen istasyon kaydına "yon" olarak yazılır).
+    sonraki istasyonlarla kullanılır, öbür yöndeki ceza hücreleri kaldırılır), "yon" (panelde gösterilen kısa
+    yön ipucu, ör. "Bursa yönü"; üretilen istasyon kaydına "yon" olarak yazılır) ve "diger_adlar" (paneldeki
+    aramada geçen öbür adlar, ör. Ş.Pınar için "Şekerpınar"; istasyon kaydına aynen yazılır).
 
     "serbest_gecis" ve "baglantilar" bölümleri burada okunmaz (serbest_kaydi_oku, baglanti_kaydi_oku).
     Biçim hatası GiseKaydiHatasi verir; dosya yoksa boş kayıt döner (tüm gişeler "kayıtsız" sayılır).
@@ -914,8 +933,12 @@ def gise_kaydi_oku(path) -> dict[str, dict[str, dict]]:
             yon = item.get("yon")
             if yon is not None and (not isinstance(yon, str) or not yon.strip()):
                 raise GiseKaydiHatasi(f"giseler.yaml: {yer}: yon kısa bir metin olmalı")
+            diger = item.get("diger_adlar", [])
+            if not isinstance(diger, list) or not all(isinstance(x, str) and x.strip() for x in diger):
+                raise GiseKaydiHatasi(f"giseler.yaml: {yer}: diger_adlar ad listesi olmalı")
             gises[key] = {"ad": ad, **_nokta(item, yer), "serbest": bool(item.get("serbest")),
-                          "yalniz": yalniz, "yon": clean_spaces(yon) if yon else None}
+                          "yalniz": yalniz, "yon": clean_spaces(yon) if yon else None,
+                          "diger_adlar": [clean_spaces(x) for x in diger]}
         out[str(oid)] = gises
     return out
 
@@ -1038,12 +1061,14 @@ def konumlari_uygula(otoyollar: list[dict], kayit: dict[str, dict[str, dict]],
             g = gises.get(_ad_anahtari(s["ad"]))
             lat, lon = (g["lat"], g["lon"]) if g else (None, None)
             s.update(lat=_yuvarla(lat), lon=_yuvarla(lon), il=g["il"] if g else None, bolge=g["bolge"] if g else None)
-            s.pop("serbest", None)
-            s.pop("yon", None)
+            for alan in ("serbest", "yon", "diger_adlar"):
+                s.pop(alan, None)
             if g and g.get("serbest"):
                 s["serbest"] = True
             if g and g.get("yon"):
                 s["yon"] = g["yon"]
+            if g and g.get("diger_adlar"):
+                s["diger_adlar"] = list(g["diger_adlar"])
             if g is None:
                 kayitsiz.append({"otoyol": o["id"], "otoyol_adi": o.get("ad") or o["id"], "ad": s["ad"]})
         if serbest is None:
@@ -1221,6 +1246,9 @@ def needs_refresh(cfg: Config, state: dict, existing: dict | None, now: datetime
     st = state.get(STATE_KEY) or {}
     if not existing or not existing.get("otoyollar"):
         return hours_since(st.get("son_deneme"), now) >= TEKRAR_DENEME_SAAT
+    # Son okuma eksik kaldıysa (sayfa ya da belge hatası) yeni ücret bekliyor olabilir: 24 saat beklenmez
+    if st.get("hata") or st.get("hatalar"):
+        return hours_since(st.get("son_deneme"), now) >= cfg.settings.doc_recheck_hours
     if st.get("imza") != _imza(state, cfg) and hours_since(st.get("son_deneme"), now) >= 1:
         return True
     # Üreteç kuralları değiştiyse (SURUM) belgeler bir sonraki turda yeniden okunur, 24 saat beklenmez.
@@ -1239,6 +1267,7 @@ def _icerik(data: dict) -> dict:
 def refresh(cfg: Config, store: Store, state: dict, now: datetime, *, force: bool = False,
             transport: httpx.BaseTransport | None = None) -> str | None:
     """Gerekiyorsa gişeden gişeye ücret tablosunu yeniler. Bir not döner (yenileme yoksa None)."""
+    from . import ucret_gecmisi
     from .collectors import PDF_RE, _is_tariff, doc_key
     from .extract import extract_links
     from .fetch import Fetcher
@@ -1250,8 +1279,12 @@ def refresh(cfg: Config, store: Store, state: dict, now: datetime, *, force: boo
     if not force and not needs_refresh(cfg, state, existing, now):
         return konumlari_tazele(cfg, store, state, existing)
     st = state.setdefault(STATE_KEY, {})
+    imza = _imza(state, cfg)
+    # Önceki okumada yalnızca bazı belgeler okunamadıysa ve radar yeni bir değişiklik görmediyse öbürleri yeniden
+    # indirilmez. Sayfanın kendisi okunamadıysa (hata) hangi belgenin değiştiği bilinmez: hepsine bakılır.
+    yalniz_eksikler = bool(not force and st.get("hatalar") and not st.get("hata") and st.get("imza") == imza)
     st["son_deneme"] = to_iso(now)
-    st["imza"] = _imza(state, cfg)
+    st["imza"] = imza
     belgeler: dict = st.setdefault("belgeler", {})
     # Kopya: önceki kayıtlar aşağıda güncellenir (konumlar), değişiklik karşılaştırması bozulmasın
     old_by_id = {o["id"]: copy.deepcopy(o) for o in (existing or {}).get("otoyollar") or []}
@@ -1259,6 +1292,7 @@ def refresh(cfg: Config, store: Store, state: dict, now: datetime, *, force: boo
     delay = 0 if transport is not None else cfg.settings.request_delay
     hatalar: list[str] = []
     otoyollar: list[dict] = []
+    degisen: set[str] = set()          # belgesinin içeriği değişen otoyollar
     try:
         with Fetcher(cfg.settings.user_agent, min_delay=delay, transport=transport) as fetcher:
             page = fetcher.get(src.url)
@@ -1273,14 +1307,19 @@ def refresh(cfg: Config, store: Store, state: dict, now: datetime, *, force: boo
                     continue
                 seen.add(key)
                 prev = belgeler.get(key) or {}
+                kept = [old_by_id[i] for i in prev.get("otoyollar") or [] if i in old_by_id]
+                # Önceki veri bu sürümün kurallarıyla üretildiyse yeniden okunmasına gerek yok. Son okuma hatalıysa
+                # etag sorulmaz: "değişmedi" (304) yanıtı eski ücretleri kalıcı kılardı.
+                gecerli = prev.get("url") == link.url and prev.get("surum") == SURUM and not prev.get("hata")
+                if (yalniz_eksikler and gecerli and (kept or prev.get("matris") is False)
+                        and hours_since(prev.get("kontrol"), now) < YENILEME_SAAT):
+                    otoyollar += kept
+                    continue
                 entry = dict(prev)
                 entry.update(url=link.url, ad=link.text, kontrol=to_iso(now))
                 belgeler[key] = entry
-                kept = [old_by_id[i] for i in prev.get("otoyollar") or [] if i in old_by_id]
+                indirildi = False
                 try:
-                    # Önceki veri bu sürümün kurallarıyla üretildiyse yeniden okunmasına gerek yok. Son okuma hatalıysa
-                    # etag sorulmaz: "değişmedi" (304) yanıtı eski ücretleri kalıcı kılardı.
-                    gecerli = prev.get("url") == link.url and prev.get("surum") == SURUM and not prev.get("hata")
                     r = fetcher.get(link.url, etag=prev.get("etag") if gecerli and kept else None,
                                     last_modified=prev.get("last_modified") if gecerli and kept else None)
                     if r.not_modified:
@@ -1288,6 +1327,7 @@ def refresh(cfg: Config, store: Store, state: dict, now: datetime, *, force: boo
                         continue
                     if not r.is_pdf:
                         raise UcretTablosuHatasi("bağlantı PDF döndürmedi")
+                    indirildi = True
                     digest = hashlib.sha256(r.content).hexdigest()[:32]
                     entry.update(etag=r.headers.get("etag"), last_modified=r.headers.get("last-modified"))
                     if (digest == prev.get("sha256") and prev.get("surum") == SURUM and not prev.get("hata")
@@ -1296,14 +1336,23 @@ def refresh(cfg: Config, store: Store, state: dict, now: datetime, *, force: boo
                         continue
                     tablolar = parse_matrix_pdf(r.content, ref=now)
                     kayitlar = otoyol_kayitlari(tablolar, link.url, link.text)
+                    if len(kayitlar) < len(kept):
+                        # Tablo biçimi değişmiş olabilir: tanınmayan tablo, otoyolu sessizce siteden düşürmesin
+                        raise UcretTablosuHatasi(f"belgede {len(kept)} yerine {len(kayitlar)} ücret tablosu tanındı")
+                    if prev.get("sha256") not in (None, digest):
+                        degisen.update(k["id"] for k in kayitlar)
                     entry.update(sha256=digest, surum=SURUM, matris=bool(kayitlar),
                                  otoyollar=[k["id"] for k in kayitlar], hata=None)
+                    for alan in ("hata_zamani", "hata_ilk", "hata_turu"):
+                        entry.pop(alan, None)
                     otoyollar += kayitlar
                 except Exception as exc:
                     log.debug("Ücret tablosu okunamadı: %s", link.url, exc_info=True)
                     msg = redact(exc, cfg.settings)[:300]
                     entry["hata"] = msg
                     entry["hata_zamani"] = to_iso(now)
+                    entry.setdefault("hata_ilk", to_iso(now))
+                    entry["hata_turu"] = "okuma" if indirildi else "indirme"
                     hatalar.append(f"{link.text}: {msg}")
                     otoyollar += kept          # önceki iyi veri korunur
             # Listeden kalkan belgeler: bu turda okunamayan belge varsa (ör. bağlantı adı değişti ve yeni
@@ -1341,11 +1390,28 @@ def refresh(cfg: Config, store: Store, state: dict, now: datetime, *, force: boo
         "otoyollar": otoyollar,
         "baglantilar": [],
     }
+    # Belgesi KGM sayfasından kalkan otoyolun ücretleri de kalkar; sessiz kalmasın diye bildirilir (mesajlar)
+    kimlikler = {o["id"] for o in otoyollar}
+    giden = [o for i, o in old_by_id.items() if i not in kimlikler]
+    kalkan = [k for k in st.pop("kalkan", None) or []
+              if k["id"] not in kimlikler and hours_since(k["zaman"], now) < BILDIRIM_GUN * 24]
+    kalkan += [{"id": o["id"], "ad": o.get("ad") or o["id"], "zaman": to_iso(now)} for o in giden]
+    if kalkan:
+        st["kalkan"] = kalkan
     # Kayıt bozuksa ücretler yine güncellenir; konumlar ve bağlantılar öncekiler kalır
     kayitsiz, baglanti_eksik, kayit_hatasi = kayitlari_yansit(data, cfg, existing)
     kayit_notu = f"gişe kaydı okunamadı, önceki konumlar kullanıldı: {kayit_hatasi}" if kayit_hatasi else None
     st.update(hata=None, son_basari=to_iso(now), hatalar=hatalar, otoyol=len(otoyollar),
               konum=_konum_ozeti(otoyollar), kayitsiz=kayitsiz, baglanti_eksik=baglanti_eksik)
+    # Üzerine yazılacak ücretler önce geçmişe alınır. Geçmiş yazılamazsa ücretler yine güncellenir (mesajlar bildirir)
+    st.pop("gecmis_hatasi", None)
+    try:
+        gecmis = ucret_gecmisi.oku(store)
+        ucret_gecmisi.isle(gecmis, old_by_id, {o["id"]: o for o in otoyollar}, now, degisen)
+        ucret_gecmisi.yaz(store, gecmis)
+    except Exception as exc:
+        log.debug("Ücret geçmişi yazılamadı", exc_info=True)
+        st["gecmis_hatasi"] = {"zaman": to_iso(now), "hata": redact(exc, cfg.settings)[:300] or type(exc).__name__}
     if existing and _icerik(existing) == _icerik(data):
         if hatalar:
             return f"Ücret tablosu: {len(hatalar)} belge okunamadı, önceki veri korundu"
@@ -1354,10 +1420,47 @@ def refresh(cfg: Config, store: Store, state: dict, now: datetime, *, force: boo
     note = f"Ücret tablosu: {len(otoyollar)} otoyol, {sum(len(o['istasyonlar']) for o in otoyollar)} istasyon güncellendi"
     if hatalar:
         note += f" ({len(hatalar)} belge okunamadı, önceki veri korundu)"
+    if giden:
+        note += "; siteden kalkan otoyol: " + ", ".join(o.get("ad") or o["id"] for o in giden)
     note += _kayit_notlari(kayitsiz, baglanti_eksik)
     if kayit_notu:
         note += f"; {kayit_notu}"
     return note
+
+
+def mesajlar(cfg: Config, state: dict, sent: dict, now: datetime) -> list:
+    """Teknik gruba ücret tablosu uyarıları; her olay bir kez.
+
+    - Okunamayan tarife: belge indirildi ama tablosu okunamadıysa hemen (yeniden denemek sonucu değiştirmez),
+      indirilemediyse kaynak hatalarındaki süre (kaynak_hata_saat) dolunca. Ücret matrisi olmayan belgeler
+      (tek ücretli köprüler) hesaplayıcıyı etkilemez, burada bildirilmez.
+    - Siteden kalkan otoyol: KGM belgeyi sayfasından kaldırınca.
+    - Yazılamayan ücret geçmişi: yeni ücretler sitededir ama eskileri geçmişe geçmemiştir.
+    """
+    from . import messages as msg
+    from .notify import Message
+
+    out = []
+
+    def ekle(key: str, parts: tuple[str, str, str]) -> None:
+        if key not in sent:
+            out.append(Message(key=key, channels=("tech",), subject=parts[0], html=parts[1], plain=parts[2]))
+
+    st = state.get(STATE_KEY) or {}
+    for key, d in (st.get("belgeler") or {}).items():
+        if not d.get("hata") or d.get("matris") is False or d.get("kaldirildi"):
+            continue
+        saat = hours_since(d.get("hata_ilk"), now) if d.get("hata_ilk") else 0
+        okuma = d.get("hata_turu") == "okuma"
+        if okuma or saat >= cfg.settings.source_error_hours:
+            ekle(f"ucret-tablosu:{key}:{d.get('hata_ilk')}",
+                 msg.tarife_okunamadi(d.get("ad") or key, d.get("url") or "", d["hata"],
+                                      None if okuma else saat, bool(d.get("otoyollar"))))
+    for k in st.get("kalkan") or []:
+        ekle(f"ucret-tablosu-kalkti:{k['id']}:{k['zaman']}", msg.otoyol_kalkti(k["ad"]))
+    if st.get("gecmis_hatasi"):
+        ekle(f"ucret-gecmisi:{st['gecmis_hatasi']['zaman'][:10]}", msg.ucret_gecmisi_yazilamadi(st["gecmis_hatasi"]["hata"]))
+    return out
 
 
 def _kayit_tablodan(existing: dict | None) -> tuple[dict[str, dict[str, dict]], dict[str, dict[str, dict]]]:
@@ -1368,7 +1471,8 @@ def _kayit_tablodan(existing: dict | None) -> tuple[dict[str, dict[str, dict]], 
         gises[o["id"]] = {_ad_anahtari(s["ad"]): {"ad": s["ad"], "lat": s.get("lat"), "lon": s.get("lon"),
                                                   "il": s.get("il"), "bolge": s.get("bolge"),
                                                   "serbest": bool(s.get("serbest")), "yalniz": None,
-                                                  "yon": s.get("yon")} for s in o["istasyonlar"]}
+                                                  "yon": s.get("yon"), "diger_adlar": s.get("diger_adlar")}
+                         for s in o["istasyonlar"]}
         serbest[o["id"]] = {_ad_anahtari(r["ad"]): {"ad": r["ad"], "lat": r.get("lat"), "lon": r.get("lon"),
                                                     "il": r.get("il"), "bolge": r.get("bolge")}
                             for r in o.get("serbest_gecis") or [] if "lat" in r}

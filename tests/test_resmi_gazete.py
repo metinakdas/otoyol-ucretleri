@@ -3,6 +3,8 @@ Sahte siteyle, internete çıkmadan."""
 
 from datetime import date, datetime, timedelta
 
+import pytest
+
 from radar import resmi_gazete as rg
 from radar.pipeline import run_once
 from radar.store import Store
@@ -190,6 +192,31 @@ def test_uctan_uca(cfg, web, telegram):
     rep = tur(t(2026, 12, 11, 6, 30))
     assert mesajlar() == []
     assert any("mukerrer=2" in u for u in web.requests[istek:])
+
+
+@pytest.mark.parametrize("gun, bildirilir", [(date(2027, 3, 5), True), (date(2027, 4, 5), False)], ids=["bayram", "olagan"])
+def test_bayram_karari_gecisten_soz_etmeyen_baslikla_da_bildirilir(cfg, web, telegram, gun, bildirilir):
+    """2024-2026'daki bütün bayram kararları bu başlıkla, metni resim olarak yayımlandı. Aynı başlık yıl boyunca başka
+    hizmetler için de çıktığından yalnızca bayramın izleme penceresinde bildirilir."""
+    for s in cfg.sources:
+        s.enabled = s.id == "resmi-gazete"
+    gz = Gazete(web)
+    for g in range(0, 5):
+        gz.koy(gun - timedelta(days=g), gunluk(gun - timedelta(days=g)))
+    dun = gun - timedelta(days=1)
+    gz.yayinla(dun)
+    run_once(cfg, now=t(dun.year, dun.month, dun.day, 9), transport=web.transport, notify_client=telegram.client)
+    telegram.take()
+    dosya = f"{gun:%Y/%m}/{gun:%Y%m%d}-9.pdf"
+    gz.koy(gun, gunluk(gun) + [("CUMHURBAŞKANI KARARI", dosya, "Kamu Kurum ve Kuruluşlarının Ürettikleri Bazı Mal ve "
+                                "Hizmetlerden Ücretsiz veya İndirimli Olarak Faydalanacakların Tespitine İlişkin Karar")])
+    gz.yayinla(gun)
+    web.routes[f"{SITE}/eskiler/{dosya}"] = (200, b"%PDF-1.4 resim", "application/pdf")
+    run_once(cfg, now=t(gun.year, gun.month, gun.day, 9), transport=web.transport, notify_client=telegram.client)
+    bilgi = [m for m in telegram.take() if "[RESMÎ GAZETE]" in m]
+    assert len(bilgi) == (1 if bildirilir else 0)
+    if bildirilir:
+        assert "Bayramda köprü ve otoyolların ücretsiz olması bu başlıkla yayımlanır" in bilgi[0] and dosya in bilgi[0]
 
 
 def test_site_okunamazsa_kaynak_hatasi(cfg, web, telegram):

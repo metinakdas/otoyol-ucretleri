@@ -63,6 +63,18 @@ def crossing_place(c) -> dict:
     }
 
 
+def _rule_view(cfg: Config, rule: dict) -> dict:
+    """Ücretsiz geçiş kuralı ve kapsadığı otoyollar (rota hesabındaki "şu an ücretsiz" notu için)."""
+    return {**rule, "otoyollar": [o for c in cfg.crossings if c.id in rule["crossings"] for o in c.roads]}
+
+
+def _price_view(entry: dict, events: dict) -> dict:
+    """Ücret geçmişindeki bir satır: tarihli ücretler ve radarın onları ne zaman kaydettiği (kararın çıktığı an)."""
+    log = (events.get(entry.get("event_id")) or {}).get("history", [])
+    return {**{k: entry[k] for k in ("valid_from", "valid_to", "classes", "gece", "gunduz_saat", "source_url") if k in entry},
+            "recorded_at": next((h["at"] for h in log if h["status"] == "karar_cikti"), None)}
+
+
 def build(cfg: Config, *, events: dict, rules: dict, crossings_data: dict, state: dict,
           health: dict, now: datetime, last_run: str | None) -> dict:
     crossings = []
@@ -82,10 +94,7 @@ def build(cfg: Config, *, events: dict, rules: dict, crossings_data: dict, state
             "operator": c.operator,
             "current": current,
             "upcoming": upcoming,
-            "history": [
-                {"valid_from": e["valid_from"], "valid_to": e.get("valid_to"), "class1": e["classes"].get("1")}
-                for e in ledger.entries(crossings_data, c.id)
-            ],
+            "history": [_price_view(e, events) for e in ledger.entries(crossings_data, c.id)],
             "free_now": {"title": free_now["title"], "valid_to": free_now.get("valid_to")} if free_now else None,
             **crossing_place(c),
         })
@@ -157,8 +166,8 @@ def build(cfg: Config, *, events: dict, rules: dict, crossings_data: dict, state
         "crossings": crossings,
         "upcoming": [_event_summary(cfg, e) for e in upcoming_events],
         "in_force": [_event_summary(cfg, e) for e in in_force_events],
-        "active_rules": active_rules,
-        "next_rules": next_rules,
+        "active_rules": [_rule_view(cfg, r) for r in active_rules],
+        "next_rules": [_rule_view(cfg, r) for r in next_rules],
         "events": [_event_summary(cfg, e) for e in evs[:40]],
         "documents": documents,
         "sources": sources,
@@ -169,9 +178,9 @@ def build(cfg: Config, *, events: dict, rules: dict, crossings_data: dict, state
     }
 
 
-# Yerel sunucunun verebileceği dosyalar: panel klasörü ve iki veri dosyası. Proje kökündeki
+# Yerel sunucunun verebileceği dosyalar: panel klasörü ve aşağıdaki veri dosyaları. Proje kökündeki
 # .env (anahtarlar) ya da data/ altındaki diğer kayıtlar hiçbir koşulda sunulmaz.
-_SERVE_DATA = {"/data/panel.json", "/data/ucret-tablosu.json", "/data/saat-dilimleri.json"}
+_SERVE_DATA = {"/data/panel.json", "/data/ucret-tablosu.json", "/data/ucret-gecmisi.json", "/data/saat-dilimleri.json"}
 _LOCAL_HOSTS = {"localhost", "127.0.0.1", "[::1]"}
 
 

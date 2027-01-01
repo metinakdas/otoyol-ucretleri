@@ -7,6 +7,9 @@ geçiş ücreti, Karayolları Genel Müdürlüğü ya da yap-işlet-devret geçe
   Resmî Gazete resmî kaynaktır, tek başına "karar" sayılır.
 - Değilse (ör. özelleştirme kararı, yönetmelik değişikliği) bilgi amaçlı "[RESMÎ GAZETE]" bildirimi gider.
 
+Bayramda köprü ve otoyolların ücretsiz olması, geçişlerden söz etmeyen genel bir başlıkla yayımlanır (YARARLANMA); dinî
+bayramların izleme penceresinde o başlık da bilgi olarak bildirilir.
+
 Site, olmayan bir sayı istenince hata vermeden bugünün sayısını gösterir. Bu yüzden her madde, adresindeki
 tarih damgasıyla (ör. 20261209-3.pdf, mükerrerde 20261027M1-1.pdf) istenen sayıya ait mi diye denetlenir.
 İlan bölümü (ihale ilanları) izlenmez.
@@ -22,6 +25,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from urllib.parse import urljoin, urlsplit
 
+from .calendar import in_watch
 from .guvenlik import safe_url
 from .matching import best_quote
 from .models import Candidate
@@ -56,6 +60,12 @@ ILGILI = [
 # Ücretle ilgisiz, sık yayımlanan karar türleri (ör. "… Otoyolu Projesi Kapsamında Araziye Girilerek …
 # Taşınmazların Acele Kamulaştırılması"): başlıkta geçerse madde ilgili sayılmaz.
 ILGISIZ = re.compile(r"kamulastir\w*|\btasinmaz\w*|araziye girilerek|acele el koy\w*")
+
+# "Kamu Kurum ve Kuruluşlarının Ürettikleri Bazı Mal ve Hizmetlerden Ücretsiz veya İndirimli Olarak Faydalanacakların
+# Tespitine İlişkin Karar": 2024-2026'daki bütün bayram kararlarının başlığı. Metin resim olarak basıldığından kapsamı
+# okunamaz; aynı başlık ayda birkaç kez başka hizmetler için de çıktığından yalnızca bayram yaklaşırken bildirilir.
+YARARLANMA = re.compile(r"\bhizmetlerden ucretsiz\b.*\bfaydalan")
+YARARLANMA_ADI = "bayram öncesi ücretsiz yararlanma kararı"
 
 _PARCA = re.compile(
     r'<div class="card-title html-title"[^>]*>(?P<bolum>.*?)</div>'
@@ -166,6 +176,7 @@ def collect(src, st: dict, ctx):
     seen: list[str] = st.setdefault("seen", [])
     seen_set = set(seen)
     bildirimler: list[dict] = st.setdefault("bildirimler", [])
+    bayram_yakin = any(p.kind == "bayram" and in_watch(p, now) for p in ctx.cfg.periods)
 
     # Hangi sayılar okunacak: yayımlanmamış günlük sayılar (son GERI_GUN gün) ve bugünün/dünün mükerrerleri
     istekler: list[tuple[date, int]] = []
@@ -207,6 +218,8 @@ def collect(src, st: dict, ctx):
                 seen_set.add(h)
                 yeni += 1
                 ifadeler = eslesen(madde.baslik)
+                if not ifadeler and bayram_yakin and YARARLANMA.search(fold(madde.baslik)):
+                    ifadeler = [YARARLANMA_ADI]
                 if ilk or not ifadeler:
                     continue
                 ilgili += 1
@@ -276,7 +289,10 @@ def _satirlar(cfg, b: dict) -> tuple[str, str, str]:
     if b.get("ozet"):
         t.line(f"<i>“{esc(shorten(b['ozet'], 280))}”</i>", f"“{shorten(b['ozet'], 280)}”")
     t.line(f"Metin: {_link(b['url'], 'Resmî Gazete')}", f"Metin: {b['url']}")
-    t.line("Başlıktan ücret ya da ücretsiz geçiş kararı anlaşılmadı; bilgi amaçlı. Ücreti etkiliyorsa metni kontrol edin.")
+    if YARARLANMA_ADI in (b.get("eslesen") or []):
+        t.line("Bayramda köprü ve otoyolların ücretsiz olması bu başlıkla yayımlanır. Kararı açıp kapsamına ve tarihlerine bakın.")
+    else:
+        t.line("Başlıktan ücret ya da ücretsiz geçiş kararı anlaşılmadı; bilgi amaçlı. Ücreti etkiliyorsa metni kontrol edin.")
     h, p = t.render()
     return f"[Tarife Radarı] {head}: {shorten(b['baslik'], 120)}", h, p
 

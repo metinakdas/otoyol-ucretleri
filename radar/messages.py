@@ -17,6 +17,7 @@ FLAG_NOTES = {
     "tarih_belirsiz": "Yürürlük tarihi okunamadı; kaynağı kontrol edin.",
     "kapsam_kontrol": "Kapsam genel ifadeyle duyuruldu; hangi geçişlerin dahil olduğunu kaynaktan kontrol edin.",
     "saat_kontrol": "Başlangıç ve bitiş saatleri okunamadı; bayram günleri varsayıldı.",
+    "bitis_varsayildi": "Kararda bitiş yazmıyor; yalnız başladığı gün ücretsiz sayıldı. Kaynağı kontrol edin.",
     "olagan_disi": "Ücret değişimi olağan dışı (düşüş ya da çok yüksek artış).",
     "kontrol_et": "Okunan değerleri kaynakla karşılaştırın.",
     "gorulme_tarihi": "Kaynakta yürürlük tarihi yazmıyor; değişikliğin radarca ilk görüldüğü an esas alındı.",
@@ -201,6 +202,44 @@ def source_error(cfg: Config, name: str, url: str, hours: float, error: str) -> 
     t.line("Site yapısı değişmiş ya da erişim engellenmiş olabilir. \"python -m radar kaynak-testi\" ile kontrol edin.")
     h, p = t.render()
     return f"[Tarife Radarı] {head}: {name}", h, p
+
+
+def tarife_okunamadi(belge: str, url: str, hata: str, saat: float | None, sitede: bool) -> tuple[str, str, str]:
+    """saat None: belge indirildi ama tablosu okunamadı; sayı: bu kadar saattir indirilemiyor."""
+    head = "TARİFE OKUNAMADI"
+    t = Text().line(f"<b>[{head}] {esc(belge)}</b>", f"[{head}] {belge}")
+    t.line("KGM'nin belgesi açıldı ama içindeki ücret tablosu okunamadı." if saat is None
+           else f"KGM'nin belgesi {int(saat)} saattir indirilemiyor.")
+    t.line("Sitede bu otoyolun önceki ücretleri duruyor; zam geldiyse eski kalmıştır." if sitede
+           else "Bu belgedeki ücretler sitede yok.")
+    t.line(f"Hata: <code>{esc(hata[:300])}</code>", f"Hata: {hata[:300]}")
+    t.line(f"Belge: {_link(url, url)}", f"Belge: {url}")
+    t.line("Radar saatte bir yeniden dener; okununca site kendiliğinden güncellenir.")
+    h, p = t.render()
+    return f"[Tarife Radarı] {head}: {belge}", h, p
+
+
+def otoyol_kalkti(otoyol: str) -> tuple[str, str, str]:
+    head = "OTOYOL SİTEDEN KALKTI"
+    t = Text().line(f"<b>[{head}] {esc(otoyol)}</b>", f"[{head}] {otoyol}")
+    t.line("KGM'nin sayfasında bu otoyolun tarifesi artık yok (belge kalktı ya da adı değişti). Ücretleri "
+           "hesaplayıcıdan da kalktı.")
+    t.line("Tarife geri gelirse otoyol bir sonraki okumada kendiliğinden döner.")
+    h, p = t.render()
+    return f"[Tarife Radarı] {head}: {otoyol}", h, p
+
+
+def ucret_gecmisi_yazilamadi(hata: str) -> tuple[str, str, str]:
+    head = "ÜCRET GEÇMİŞİ YAZILAMADI"
+    t = Text().line(f"<b>[{head}]</b>", f"[{head}]")
+    t.line("Otoyol ücretleri sitede güncel, ama eski ücretler geçmişe eklenemedi.")
+    t.line(f"Hata: <code>{esc(hata[:300])}</code>", f"Hata: {hata[:300]}")
+    t.line("Eski ücretler Git'te duruyor: <code>data/ucret-gecmisi.json</code> silinip "
+           "<code>python -m radar ucret-gecmisi</code> çalıştırılırsa geçmiş yeniden kurulur.",
+           "Eski ücretler Git'te duruyor: data/ucret-gecmisi.json silinip "
+           "python -m radar ucret-gecmisi çalıştırılırsa geçmiş yeniden kurulur.")
+    h, p = t.render()
+    return f"[Tarife Radarı] {head}", h, p
 
 
 def gise_kaydi_eksik(cfg: Config, giseler: list[dict]) -> tuple[str, str, str]:

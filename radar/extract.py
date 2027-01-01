@@ -27,6 +27,7 @@ MONTHS = {
 _NUM_DATE = re.compile(r"(?<![\d.])(\d{1,2})[./-](\d{1,2})[./-](\d{4})(?!\d)")
 _TEXT_DATE = re.compile(
     r"(?<!\d)(\d{1,2})\s+(" + "|".join(MONTHS) + r")[a-z']*(?:\s+(\d{4}))?(?!\d)"
+    r"(?!\s+(?:ve\s+)?(?:sehitler|kopru|fatih sultan|fsm))"   # "15 Temmuz Şehitler Köprüsü" bir addır, tarih değildir
 )
 _DAY_WORDS = r"(?:pazartesi|sali|carsamba|persembe|cuma|cumartesi|pazar|gunu|tarihinde|tarihi|itibariyle|itibariyla|gece|aksami|sabahi)"
 _TIME_AFTER = re.compile(

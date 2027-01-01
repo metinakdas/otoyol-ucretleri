@@ -95,6 +95,28 @@ def test_anadolu_otoyolu_adapazari_akyazi():
     assert any("Körfez" in w and "satırı yok" in w for w in t["uyarilar"])
 
 
+def test_satirda_bati_sutunda_dogu_yazan_gise_iki_ayri_gisedir():
+    """5 numaralı tarifede Hereke: satır BATI HEREKE, sütun DOĞU HEREKE. KGM'nin ücret sorgusunda ikisi ayrı gişe."""
+    def satirlar(*ilk):
+        return [[v + 5 * s for v in ilk] for s in range(6)]
+
+    header = ["İSTASYON", "ARAÇ SINIFI", "DİL İSKELESİ", "DOĞU HEREKE", "KÖRFEZ"]
+    rows = [header] + _blok("DİL İSKELESİ", [], satirlar(390)) + _blok("BATI HEREKE", [7.5], satirlar(40, 390))
+    rows += _blok("KÖRFEZ", [23.7, 13.2], satirlar(63, 51, 390))
+    t = ut.tablo_coz([r + [""] * (len(header) - len(r)) for r in rows]).to_dict()
+    assert t["istasyonlar"] == ["Dil İskelesi", "Batı Hereke", "Doğu Hereke", "Körfez"]
+    assert t["ucret"][1][0][0] == 40 and t["km"][1][0] == 7.5          # Batı Hereke: yalnız batısıyla
+    assert t["ucret"][3][2][0] == 51 and t["km"][3][2] == 13.2         # Doğu Hereke: yalnız doğusuyla
+    assert t["ucret"][2] == [None, None] and t["ucret"][3][1] is None
+    assert t["ucret"][3][0][0] == 63                                   # Dil İskelesi ↔ Körfez değişmedi
+    assert t["azami"][1][0] == 390 and t["azami"][2] is None
+
+    assert ut._karsi_gise("BATI HEREKE", "DOĞU HEREKE") and ut._karsi_gise("X (KUZEY)", "X (GÜNEY)")
+    for a, b in (("BATI İZMİT", "KANDIRA"), ("BATI İZMİT", "DOĞU HEREKE"), ("BATI HEREKE", "BATI HEREKE"),
+                 ("HEREKE", "DOĞU HEREKE"), ("KARACABEY 1", "KARACABEY 2")):
+        assert not ut._karsi_gise(a, b), (a, b)
+
+
 def test_bozuk_hucre_sessizce_kabul_edilmez():
     table = anadolu_tablosu()
     table[-3][4] = "1l5,00"   # Akyazı 5. sınıf, yanlış okunmuş hücre
@@ -562,6 +584,108 @@ def test_okunamayan_belge_degismese_de_yeniden_denenir(cfg, web, monkeypatch):
     assert sorulan == [None, '"v1"', None] and state[ut.STATE_KEY]["hatalar"] == []
     ut.refresh(cfg, store, state, T0 + timedelta(days=6), transport=tr)
     assert sorulan[-1] == '"v2"'          # hata yokken etag yine sorulur
+
+
+def test_eksik_okuma_saatte_bir_yalniz_eksik_belgeyle_denenir(cfg, web):
+    """İndirilemeyen tarife ertesi günü beklemez; okunabilen belgeler her denemede yeniden indirilmez."""
+    store, state = _setup(cfg, web)
+    ut.refresh(cfg, store, state, T0, transport=web.transport)
+    st = state[ut.STATE_KEY]
+    t1 = T0 + timedelta(hours=25)
+
+    def dene(saat):
+        web.requests.clear()
+        ut.refresh(cfg, store, state, t1 + timedelta(hours=saat), transport=web.transport)
+        return {u for u in web.requests if u.lower().endswith((".pdf", ".aspx"))}
+
+    web.error(IZMIR, 503)
+    assert dene(0) == {KGM_LIST, FSM, IZMIR, KMO} and len(st["hatalar"]) == 1
+    assert dene(0.5) == set()                                 # belge kontrol sıklığından önce denenmez
+    assert dene(1) == {KGM_LIST, IZMIR} and len(st["hatalar"]) == 1
+    # Sayfa da okunamazsa hangi belgenin değiştiği bilinmez: düzelince hepsine bakılır
+    web.error(KGM_LIST, 503)
+    assert dene(2) == {KGM_LIST} and st["hata"]
+    web.html(KGM_LIST, kgm_page())
+    assert dene(3) == {KGM_LIST, FSM, IZMIR, KMO} and st["hata"] is None
+    # Radar başka bir belgenin değiştiğini gördüyse de hepsine bakılır
+    kaynak = next(s.id for s in cfg.sources if s.type == "tarife_listesi")
+    state[kaynak] = {"docs": {"x": {"sha256": "yeni"}}}
+    assert dene(4) == {KGM_LIST, FSM, IZMIR, KMO}
+    # Belge düzelince hata kalkar, sıradaki kontrol yine bir gün sonradır
+    web.pdf(IZMIR, FIX / "ucret-7-Izmir-Aydin-2026.pdf")
+    assert dene(5) == {KGM_LIST, IZMIR} and st["hatalar"] == []
+    belge = next(d for d in st["belgeler"].values() if d["url"] == IZMIR)
+    assert belge["hata"] is None and not {"hata_ilk", "hata_turu", "hata_zamani"} & set(belge)
+    assert dene(7) == set() and dene(29.5) == {KGM_LIST, FSM, IZMIR, KMO}
+
+
+def test_tablosu_taninmayan_belge_otoyolu_sessizce_dusurmez(cfg, web):
+    """Belge açıldı ama içinde ücret tablosu tanınmadı (biçim değişti): hata sayılır, eski ücretler durur."""
+    store, state = _setup(cfg, web)
+    ut.refresh(cfg, store, state, T0, transport=web.transport)
+    before = store.read("ucret-tablosu.json", None)
+    web.pdf(IZMIR, FIX / "1-15Temmuz-FSM-2026.pdf")           # PDF sağlam, gişe-gişe tablosu yok
+    note = ut.refresh(cfg, store, state, T0 + timedelta(days=2), transport=web.transport)
+    assert note == "Ücret tablosu: 1 belge okunamadı, önceki veri korundu"
+    assert "1 yerine 0 ücret tablosu" in state[ut.STATE_KEY]["hatalar"][0]
+    assert store.read("ucret-tablosu.json", None) == before
+
+
+def _teknik(telegram, baslik):
+    msgs = [m for m in telegram.sent if baslik in m["text"]]
+    telegram.take()
+    assert all(m["chat_id"] == "-200" for m in msgs)
+    return [m["text"] for m in msgs]
+
+
+def test_okunamayan_tarife_teknik_gruba_bir_kez_bildirilir(cfg, web, telegram):
+    _setup(cfg, web)
+
+    def tur(saat):
+        run_once(cfg, now=T0 + timedelta(hours=saat), notify_client=telegram.client, transport=web.transport)
+        return _teknik(telegram, "TARİFE OKUNAMADI")
+
+    assert tur(0) == [] and tur(1) == []
+    # Belge açıldı ama okunamadı: yeniden denemek sonucu değiştirmez, hemen bildirilir
+    web.routes[IZMIR] = (200, b"%PDF-1.4 bozuk dosya", "application/pdf")
+    [msg] = tur(26)
+    assert "7- KGM İzmir - Aydın Otoyolu" in msg and "içindeki ücret tablosu okunamadı" in msg
+    assert "önceki ücretleri duruyor" in msg and IZMIR in msg
+    assert tur(27) == [] and tur(60) == []
+    # Düzeldikten sonra yeni bir hata yeni olaydır; indirilemeyen belge ancak 24 saat sonra bildirilir
+    web.pdf(IZMIR, FIX / "ucret-7-Izmir-Aydin-2026.pdf")
+    assert tur(62) == []
+    web.error(IZMIR, 503)
+    assert tur(87) == [] and tur(100) == []
+    [msg] = tur(112)
+    assert "25 saattir indirilemiyor" in msg
+    assert tur(113) == []
+    # Gişe tablosu olmayan belge (köprü) hesaplayıcıyı etkilemez; onu asıl radar izler
+    web.pdf(IZMIR, FIX / "ucret-7-Izmir-Aydin-2026.pdf")
+    web.error(FSM, 503)
+    assert tur(140) == [] and tur(170) == []
+
+
+def test_siteden_kalkan_otoyol_teknik_gruba_bir_kez_bildirilir(cfg, web, telegram):
+    _setup(cfg, web)
+
+    def tur(saat):
+        rapor = run_once(cfg, now=T0 + timedelta(hours=saat), notify_client=telegram.client, transport=web.transport)
+        return rapor, _teknik(telegram, "OTOYOL SİTEDEN KALKTI")
+
+    tur(0), tur(1)
+    web.html(KGM_LIST, "\n".join(l for l in kgm_page().splitlines() if IZMIR not in l))
+    rapor, [msg] = tur(26)
+    assert "İzmir – Aydın Otoyolu" in msg
+    assert any("siteden kalkan otoyol: İzmir – Aydın Otoyolu" in n for n in rapor.notes)
+    tablo = json.loads((cfg.data_dir / "ucret-tablosu.json").read_text(encoding="utf-8"))
+    assert [o["id"] for o in tablo["otoyollar"]] == ["kmo-kinali-odayeri"]
+    assert tur(27)[1] == [] and tur(52)[1] == []
+    # Geri gelirse kendiliğinden döner ve uyarı kaydı silinir
+    web.html(KGM_LIST, kgm_page())
+    assert tur(78)[1] == []
+    state = json.loads((cfg.data_dir / "state.json").read_text(encoding="utf-8"))
+    assert "kalkan" not in state[ut.STATE_KEY] and state[ut.STATE_KEY]["otoyol"] == 2
 
 
 def test_radar_turu_ucret_tablosunu_yazar_ve_hata_turu_bozmaz(cfg, web, monkeypatch):

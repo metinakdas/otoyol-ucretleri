@@ -6,6 +6,7 @@
     python -m radar panel           Paneli yerelde açar (--ornek: örnek veriyle)
     python -m radar ucret-tablosu   Otoyolların gişeden gişeye ücret tablolarını KGM PDF'lerinden yeniler
                                     (gişe konumları config/giseler.yaml kaydından gelir)
+    python -m radar ucret-gecmisi   Otoyol ücretlerinin hangi tarihler arasında geçerli olduğunu listeler
     python -m radar yol-geometri    Otoyolların gerçek yol çizgisini OSRM'den bir kez çekip data/yol-geometri.json'a
                                     yazar (elle çalıştırılır; radar turunda yok)
     python -m radar denetim         Ücret tablosunu KGM'nin resmî ücret sorgulamasıyla hemen karşılaştırır
@@ -22,7 +23,7 @@ from datetime import datetime
 
 from . import __version__
 from .config import ConfigError, load_config
-from .timeutil import TZ, fmt_datetime, from_iso, now as tz_now
+from .timeutil import TZ, fmt_date, fmt_datetime, from_iso, now as tz_now
 
 
 def _utf8_console() -> None:
@@ -250,6 +251,24 @@ def cmd_ucret_tablosu(args, cfg) -> int:
     return 1 if (note or "").startswith("Ücret tablosu alınamadı") else 0
 
 
+def cmd_ucret_gecmisi(args, cfg) -> int:
+    from . import ucret_gecmisi
+    from .store import Store
+
+    store = Store(cfg.data_dir)
+    if not store.path(ucret_gecmisi.DOSYA).exists():
+        print("Ücret geçmişi yok; Git'teki eski tablolardan kuruluyor…")
+        ucret_gecmisi.yaz(store, ucret_gecmisi.gitten_kur(store))
+    adlar = {o["id"]: o["ad"] for o in (store.read("ucret-tablosu.json", None) or {}).get("otoyollar") or []}
+    for oid, y in ucret_gecmisi.oku(store)["otoyollar"].items():
+        print(adlar.get(oid) or (y["donemler"][-1]["ad"] if y["donemler"] else oid))
+        for d in [*y["donemler"], *([y["guncel"]] if y["guncel"] else [])]:
+            bitis = fmt_date(from_iso(d["bitis"])) if d.get("bitis") else "…"
+            kayit = f" · radar {fmt_datetime(from_iso(d['kayit']))} tarihinde kaydetti" if d.get("kayit") else ""
+            print(f"    {fmt_date(from_iso(d['baslangic']))} – {bitis}{' (KGM sayfasından kalktı)' if d.get('kalkti') else ''}{kayit}")
+    return 0
+
+
 def cmd_yol_geometri(args, cfg) -> int:
     from .yol_geometri import calistir
 
@@ -373,6 +392,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     u = sub.add_parser("ucret-tablosu", help="Otoyolların gişeden gişeye ücret tablolarını KGM PDF'lerinden yeniler")
     u.set_defaults(func=cmd_ucret_tablosu)
+
+    ug = sub.add_parser("ucret-gecmisi", help="Otoyol ücretlerinin dönemlerini listeler; geçmiş dosyası yoksa Git'teki "
+                                              "eski tablolardan kurar")
+    ug.set_defaults(func=cmd_ucret_gecmisi)
 
     g = sub.add_parser("yol-geometri", help="Otoyolların yol çizgisini OSRM'den çekip data/yol-geometri.json'a yazar")
     g.add_argument("--osrm", default="https://router.project-osrm.org", help="OSRM sunucusunun adresi")

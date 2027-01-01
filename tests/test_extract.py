@@ -51,6 +51,15 @@ def test_window_without_year_and_until_only():
     assert start is None and end == dt(2027, 3, 9, 23, 59, 59)
 
 
+def test_kopru_adindaki_15_temmuz_tarih_sayilmaz():
+    text = ("29 Mart 2025 tarihli kararla otoyollar, 15 Temmuz Şehitler Köprüsü ve Fatih Sultan Mehmet Köprüsü bayramda ücretsiz. "
+            "Bugün başlayan uygulama 2 Nisan Çarşamba günü saat 07.00'ye kadar sürecek.")
+    assert find_window(text, dt(2025, 3, 29, 12)) == (dt(2025, 3, 29), dt(2025, 4, 2, 7))
+    assert find_window("15 Temmuz ve Fatih Sultan Mehmet köprüleri ücretsiz", REF) == (None, None)
+    # Köprü adının parçası değilse yine tarihtir
+    assert find_window("15 Temmuz Demokrasi ve Millî Birlik Günü'nde köprüler ücretsiz", dt(2026, 7, 11))[0] == dt(2026, 7, 15)
+
+
 def test_amounts_skip_measurements():
     line = "1 iki dingilli, dingil araligi 3,20 m'den kucuk araclar 59,00 8,75"
     assert amounts_in_line(line) == [Decimal("59.00"), Decimal("8.75")]

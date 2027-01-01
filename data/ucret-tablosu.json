@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "olusturma": "2027-01-01T12:33:05+03:00",
+  "olusturma": "2027-01-01T13:35:39+03:00",
   "kaynak": "KGM geçiş ücreti tarifeleri",
   "kaynak_adres": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Otoyollar/UcretlerYeni.aspx",
   "siniflar": {
@@ -69,14 +69,21 @@
           "lat": 40.86764,
           "lon": 29.39023,
           "il": "Kocaeli",
-          "bolge": "marmara"
+          "bolge": "marmara",
+          "diger_adlar": [
+            "Şekerpınar"
+          ]
         },
         {
           "ad": "Gebze Org. San. Bölgeleri",
           "lat": 40.85407,
           "lon": 29.40925,
           "il": "Kocaeli",
-          "bolge": "marmara"
+          "bolge": "marmara",
+          "diger_adlar": [
+            "Gebze Organize Sanayi",
+            "Gebze OSB"
+          ]
         },
         {
           "ad": "Gebze",
@@ -104,14 +111,26 @@
           "lat": 40.78102,
           "lon": 29.52908,
           "il": "Kocaeli",
-          "bolge": "marmara"
+          "bolge": "marmara",
+          "diger_adlar": [
+            "Dilovası"
+          ]
         },
         {
           "ad": "Batı Hereke",
           "lat": 40.77788,
           "lon": 29.59619,
           "il": "Kocaeli",
-          "bolge": "marmara"
+          "bolge": "marmara",
+          "yon": "İstanbul yönü"
+        },
+        {
+          "ad": "Doğu Hereke",
+          "lat": 40.78638,
+          "lon": 29.62144,
+          "il": "Kocaeli",
+          "bolge": "marmara",
+          "yon": "Ankara yönü"
         },
         {
           "ad": "Körfez",
@@ -205,7 +224,11 @@
           "lat": 40.80403,
           "lon": 31.16756,
           "il": "Düzce",
-          "bolge": "karadeniz"
+          "bolge": "karadeniz",
+          "diger_adlar": [
+            "Düzce Organize Sanayi",
+            "Düzce OSB"
+          ]
         },
         {
           "ad": "Kaynaşlı",
@@ -894,6 +917,21 @@
           ]
         ],
         [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
           [
             93,
             105,
@@ -983,6 +1021,7 @@
             189,
             26
           ],
+          null,
           [
             51,
             58,
@@ -1082,6 +1121,7 @@
             189,
             26
           ],
+          null,
           [
             63,
             72,
@@ -1189,6 +1229,7 @@
             215,
             26
           ],
+          null,
           [
             63,
             72,
@@ -1297,6 +1338,7 @@
             215,
             26
           ],
+          null,
           [
             63,
             72,
@@ -1413,6 +1455,7 @@
             215,
             26
           ],
+          null,
           [
             63,
             72,
@@ -1537,6 +1580,7 @@
             247,
             42
           ],
+          null,
           [
             63,
             72,
@@ -1669,6 +1713,7 @@
             327,
             42
           ],
+          null,
           [
             93,
             105,
@@ -1809,6 +1854,7 @@
             327,
             42
           ],
+          null,
           [
             93,
             105,
@@ -1957,6 +2003,7 @@
             327,
             42
           ],
+          null,
           [
             93,
             105,
@@ -2024,6 +2071,7 @@
           ]
         ],
         [
+          null,
           null,
           null,
           null,
@@ -2137,6 +2185,7 @@
             344,
             46
           ],
+          null,
           [
             114,
             153,
@@ -2309,6 +2358,7 @@
             405,
             46
           ],
+          null,
           [
             114,
             153,
@@ -2489,6 +2539,7 @@
             405,
             68
           ],
+          null,
           [
             114,
             153,
@@ -2677,6 +2728,7 @@
             405,
             68
           ],
+          null,
           [
             171,
             199,
@@ -2873,6 +2925,7 @@
             776,
             130
           ],
+          null,
           [
             309,
             373,
@@ -3077,6 +3130,7 @@
             848,
             147
           ],
+          null,
           [
             364,
             432,
@@ -3289,6 +3343,7 @@
             848,
             147
           ],
+          null,
           [
             364,
             432,
@@ -3509,6 +3564,7 @@
             871,
             147
           ],
+          null,
           [
             369,
             441,
@@ -3737,6 +3793,7 @@
             871,
             147
           ],
+          null,
           [
             369,
             441,
@@ -3973,6 +4030,7 @@
             871,
             147
           ],
+          null,
           [
             369,
             441,
@@ -4217,6 +4275,7 @@
             951,
             147
           ],
+          null,
           [
             369,
             441,
@@ -4469,6 +4528,7 @@
             951,
             147
           ],
+          null,
           [
             369,
             441,
@@ -4729,6 +4789,7 @@
             993,
             157
           ],
+          null,
           [
             390,
             458,
@@ -5014,6 +5075,21 @@
           6.1
         ],
         [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
           63.2,
           60.0,
           55.5,
@@ -5026,6 +5102,7 @@
           25.2,
           25.2,
           22.3,
+          null,
           13.2
         ],
         [
@@ -5041,6 +5118,7 @@
           32.2,
           32.2,
           29.3,
+          null,
           20.2,
           7.0
         ],
@@ -5057,6 +5135,7 @@
           44.2,
           44.2,
           41.3,
+          null,
           32.2,
           19.0,
           null
@@ -5074,6 +5153,7 @@
           49.45,
           49.45,
           46.55,
+          null,
           37.45,
           24.25,
           null,
@@ -5092,6 +5172,7 @@
           51.55,
           51.55,
           48.65,
+          null,
           39.55,
           26.35,
           null,
@@ -5111,6 +5192,7 @@
           71.05,
           71.05,
           68.15,
+          null,
           59.05,
           45.85,
           null,
@@ -5131,6 +5213,7 @@
           84.55,
           84.55,
           81.65,
+          null,
           72.55,
           59.35,
           null,
@@ -5152,6 +5235,7 @@
           90.63,
           90.63,
           87.73,
+          null,
           78.63,
           65.43,
           null,
@@ -5174,6 +5258,7 @@
           100.35,
           100.35,
           97.45,
+          null,
           88.35,
           75.15,
           null,
@@ -5197,6 +5282,7 @@
           107.65,
           107.65,
           104.75,
+          null,
           95.65,
           82.45,
           null,
@@ -5221,6 +5307,7 @@
           113.85,
           113.85,
           110.95,
+          null,
           101.85,
           88.65,
           null,
@@ -5246,6 +5333,7 @@
           145.85,
           145.85,
           142.95,
+          null,
           133.85,
           120.65,
           null,
@@ -5272,6 +5360,7 @@
           157.8,
           157.8,
           154.9,
+          null,
           145.8,
           132.6,
           null,
@@ -5299,6 +5388,7 @@
           165.45,
           165.45,
           162.55,
+          null,
           153.45,
           140.25,
           null,
@@ -5327,6 +5417,7 @@
           188.08,
           188.08,
           185.18,
+          null,
           176.08,
           162.88,
           null,
@@ -5356,6 +5447,7 @@
           195.88,
           195.88,
           192.98,
+          null,
           183.88,
           170.68,
           null,
@@ -5386,6 +5478,7 @@
           215.38,
           215.38,
           212.48,
+          null,
           203.38,
           190.18,
           null,
@@ -5417,6 +5510,7 @@
           238.38,
           238.38,
           235.48,
+          null,
           226.38,
           213.18,
           null,
@@ -5449,6 +5543,7 @@
           248.49,
           248.49,
           245.59,
+          null,
           236.49,
           223.29,
           null,
@@ -5482,6 +5577,7 @@
           250.88,
           250.88,
           247.98,
+          null,
           238.88,
           225.68,
           null,
@@ -5516,6 +5612,7 @@
           295.88,
           295.88,
           292.98,
+          null,
           283.88,
           270.68,
           null,
@@ -5551,6 +5648,7 @@
           311.68,
           311.68,
           308.78,
+          null,
           299.68,
           286.48,
           null,
@@ -5587,6 +5685,7 @@
           342.68,
           342.68,
           339.78,
+          null,
           330.68,
           317.48,
           null,
@@ -5717,6 +5816,7 @@
           993,
           157
         ],
+        null,
         [
           390,
           458,
@@ -5908,8 +6008,9 @@
       ],
       "uyarilar": [
         "Gebze Org. San. Bölgeleri: tabloda kendi sütunu yok; yalnızca önceki istasyonlardan gelen ücretler var (sonraki istasyonlarla ücret yazılmamış)",
-        "Batı Hereke: sütun başlığında 'Doğu Hereke' yazıyor; satırdaki ad kullanıldı",
-        "Batı İzmit: tabloda kendi sütunu yok; yalnızca önceki istasyonlardan gelen ücretler var (sonraki istasyonlarla ücret yazılmamış)"
+        "Batı Hereke: tabloda kendi sütunu yok ('Doğu Hereke' ayrı gişedir); yalnızca önceki istasyonlardan gelen ücretler var",
+        "Batı İzmit: tabloda kendi sütunu yok; yalnızca önceki istasyonlardan gelen ücretler var (sonraki istasyonlarla ücret yazılmamış)",
+        "Doğu Hereke: tabloda satırı yok; yalnızca sonraki istasyonlardan gelen ücretler var"
       ],
       "dahil_gecisler": [],
       "dahil_gecis_yerleri": {},
@@ -6047,7 +6148,7 @@
           ]
         },
         {
-          "giris": "Batı Hereke",
+          "giris": "Doğu Hereke",
           "cikis": "Topağaç",
           "ucret": [
             390,
@@ -6754,7 +6855,11 @@
           "lat": 37.00309,
           "lon": 36.11388,
           "il": "Osmaniye",
-          "bolge": "akdeniz"
+          "bolge": "akdeniz",
+          "diger_adlar": [
+            "Osmaniye Organize Sanayi",
+            "Osmaniye OSB"
+          ]
         },
         {
           "ad": "Erzin",
@@ -6768,7 +6873,10 @@
           "lat": 36.96908,
           "lon": 36.01839,
           "il": "Hatay",
-          "bolge": "akdeniz"
+          "bolge": "akdeniz",
+          "diger_adlar": [
+            "Yumurtalık Serbest Bölge"
+          ]
         },
         {
           "ad": "Dörtyol",
@@ -6789,7 +6897,10 @@
           "lat": 36.70188,
           "lon": 36.21694,
           "il": "Hatay",
-          "bolge": "akdeniz"
+          "bolge": "akdeniz",
+          "diger_adlar": [
+            "İskenderun Organize Sanayi"
+          ]
         },
         {
           "ad": "İskenderun",
@@ -8592,7 +8703,11 @@
           "lat": 36.94265,
           "lon": 34.77948,
           "il": "Mersin",
-          "bolge": "akdeniz"
+          "bolge": "akdeniz",
+          "diger_adlar": [
+            "Tarsus Organize Sanayi",
+            "Mersin OSB"
+          ]
         },
         {
           "ad": "Mersin Alın",
@@ -9745,7 +9860,10 @@
           "lat": 41.0476,
           "lon": 28.46946,
           "il": "İstanbul",
-          "bolge": "marmara"
+          "bolge": "marmara",
+          "diger_adlar": [
+            "Kumburgaz"
+          ]
         },
         {
           "ad": "Selimpaşa",
@@ -9773,7 +9891,10 @@
           "lat": 41.12705,
           "lon": 28.21053,
           "il": "İstanbul",
-          "bolge": "marmara"
+          "bolge": "marmara",
+          "diger_adlar": [
+            "Küçükkılıçlı"
+          ]
         },
         {
           "ad": "Çerkezköy",
@@ -17968,7 +18089,10 @@
           "lat": 38.80444,
           "lon": 27.03095,
           "il": "İzmir",
-          "bolge": "ege"
+          "bolge": "ege",
+          "diger_adlar": [
+            "Aliağa Organize Sanayi"
+          ]
         },
         {
           "ad": "Yenişakran",
@@ -21405,7 +21529,7 @@
     {
       "a": {
         "otoyol": "anadolu-camlica-akinci",
-        "i": 16,
+        "i": 17,
         "ad": "Kartepe"
       },
       "b": {
@@ -21445,7 +21569,7 @@
       },
       "b": {
         "otoyol": "anadolu-camlica-akinci",
-        "i": 22,
+        "i": 23,
         "ad": "Topağaç"
       },
       "tek_yon": false,
@@ -21810,7 +21934,7 @@
     {
       "a": {
         "otoyol": "anadolu-camlica-akinci",
-        "i": 35,
+        "i": 36,
         "ad": "Akıncı"
       },
       "b": {

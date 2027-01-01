@@ -495,6 +495,8 @@ details[open] > summary .chev { transform: rotate(180deg); }
 .result:empty { display: none; }
 .result-empty { padding: 12px 14px; border-radius: 12px; background: var(--surface-2); color: var(--muted); font-size: 13px; }
 .result-empty strong { display: block; color: var(--text); font-size: 14px; font-weight: 600; }
+.result-empty.is-free { background: var(--ok-soft); color: var(--text); }
+.result-empty.is-free strong { color: var(--ok-ink); }
 
 .route-choice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-2); }
 .route-choice button {
@@ -868,11 +870,20 @@ details[open] > summary .chev { transform: rotate(180deg); }
 .zoom svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 
 .notice {
-  position: absolute; z-index: 8; bottom: 24px; left: calc(var(--panel-w) + 32px); max-width: min(520px, calc(100% - var(--panel-w) - 380px));
+  position: absolute; z-index: 8; bottom: 24px; left: calc(var(--panel-w) + 32px); max-width: min(520px, calc(100% - var(--panel-w) - 404px));
   display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; cursor: pointer; text-align: left;
   border: 0; border-radius: var(--r-pill); background: var(--surface); box-shadow: var(--sh-2); font-size: 13px; color: var(--text);
 }
 .notice span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Dar masaüstü: arama, katmanlar ve filtre alt alta dizilir; ipucu altlarında kalmasın diye göstergenin üstüne iner. */
+@media (min-width: 901px) and (max-width: 1279px) {
+  .map-hint { top: auto; bottom: 160px; left: calc(var(--panel-w) + 32px); }
+}
+@media (min-width: 901px) and (max-width: 1100px) {
+  .map-legend { max-width: 216px; }
+  .notice { max-width: calc(100% - var(--panel-w) - 328px); }
+}
 
 /* ------------------------------------------------------------------ Leaflet */
 
@@ -1199,15 +1210,74 @@ body.has-route .filter-btn .i-layers, body.has-route .filter-btn .fb-l2 { displa
 .q-row .q-p { color: var(--brand-ink); }
 .strip .st-pin.b, [data-theme="dark"] .strip .st-pin.b { background: var(--dest); border: 0; color: #fff; }
 
+/* ------------------------------------------------------------------ ücret geçmişi (pencere, kart ve düğme: saat dilimleriyle ortak) */
+.ug-link { width: 100%; margin-top: 12px; }
+.ann .tz-card-go { margin-top: 8px; }
+.ug-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ug-in { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 13px; font-weight: 600; color: var(--text-2); }
+.ug-in[hidden] { display: none; }
+.ug-in select { min-width: 0; height: 44px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface); color: var(--text); font: 600 15px "Inter", sans-serif; }
+.ug-sum { margin: 12px 0 8px; font-size: 14px; color: var(--text-2); }
+.ug-sum b { color: var(--text); }
+.ug-sum span { display: block; font-size: 13px; color: var(--muted); }
+.ug-fail { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0; padding: 10px 12px; border: 1px solid var(--warn-line); border-radius: 12px; background: var(--warn-soft); color: var(--warn-ink); font-size: 13px; }
+.ug-fail .tz-ebtn { margin: 0; }
+.ug-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ug-table thead th { position: sticky; top: -4px; z-index: 1; padding: 10px 0 8px 12px; background: var(--surface); box-shadow: inset 0 -1px var(--line-2); text-align: right; vertical-align: bottom; font-size: 13px; font-weight: 700; }
+.ug-table thead th:first-child, .ug-table tbody th { padding-left: 0; text-align: left; }
+.ug-table small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.ug-table tbody tr { border-top: 1px solid var(--line); }
+.ug-table tbody th { padding: 10px 0; font-weight: 500; }
+.ug-table .ug-grp th { padding: 18px 0 6px; font-size: 13px; font-weight: 700; color: var(--text-2); }
+.ug-table .ug-grp small { display: inline; white-space: normal; }
+.ug-table td { padding: 10px 0 10px 12px; text-align: right; white-space: nowrap; font: 800 15px var(--ov); font-variant-numeric: tabular-nums; }
+.ug-table td.o { font-weight: 500; color: var(--muted); }
+.ug-table tr[data-ug] { cursor: pointer; }
+.ug-table tr[data-ug]:hover { background: var(--surface-2); }
+.ug-row { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 0; cursor: pointer; border: 0; background: transparent; color: var(--text); text-align: left; font: 600 14px "Inter", sans-serif; }
+.ug-nm .shield { margin-right: 6px; vertical-align: middle; }
+.ug-last { white-space: nowrap; }
+.ug-go { width: 14px; height: 14px; margin-left: 4px; vertical-align: -2px; fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.ug-sub { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
+.ug-c { font: 700 13px "Inter", sans-serif; color: var(--muted); }
+.ug-c.up { color: var(--warn-ink); }
+.ug-c.down { color: var(--ok-ink); }
+.ug-n { display: none; }
+.ug-hist { list-style: none; margin: 12px 0 4px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.ug-hist li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding-left: 12px; border-left: 3px solid var(--line-2); font-size: 14px; }
+.ug-hist li.on { border-color: var(--brand); font-weight: 600; }
+.ug-hist b { font: 800 15px var(--ov); }
+.ug-hist small { grid-column: 1 / -1; font-size: 12px; font-weight: 400; color: var(--muted); }
+.ug-hist + .ug-in { margin-top: 16px; }
+.ug-h { margin: 24px 0 0; font-size: 15px; }
+@media (max-width: 600px) {
+  .ug-w { display: none; }
+  .ug-n { display: block; }
+  .ug-table thead th { top: 0; background: var(--tz-list); }
+  .ug-table thead th, .ug-table td { padding-left: 8px; }
+  .ug-table td { font-size: 14px; }
+  .ug-bar { flex-wrap: wrap; }
+  .ug-bar .ug-in { flex: 1 1 170px; }
+  .ug-bar .ug-in span { display: none; }
+  .ug-bar select { width: 100%; }
+  #ug-back:not([hidden]) + .tz-ht h2 { font-size: 18px; line-height: 22px; }
+}
+
 /* ------------------------------------------------------------------ saat dilimleri */
 /* Üst çubuk düğmesi (masaüstü) ve harita arama çubuğundaki ikon (telefon) */
-.tz-btn {
+.tz-btn, .ug-btn {
   position: relative; flex: none; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 12px; cursor: pointer;
   border: 1px solid var(--line-2); border-radius: var(--r-pill); background: var(--surface); color: var(--text); font: 600 14px "Inter", sans-serif;
 }
-.tz-btn:hover { background: var(--surface-2); }
-.tz-btn[aria-expanded="true"] { border-color: var(--chip-on); background: var(--chip-on); color: var(--chip-on-ink); }
-.tz-btn svg, .tz-mbtn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.tz-btn:hover, .ug-btn:hover { background: var(--surface-2); }
+.tz-btn[aria-expanded="true"], .ug-btn[aria-expanded="true"] { border-color: var(--chip-on); background: var(--chip-on); color: var(--chip-on-ink); }
+.tz-btn svg, .tz-mbtn svg, .ug-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tz-btn[hidden], .ug-btn[hidden] { display: none; }
+/* Dar masaüstü: üst çubuk sığsın diye iki düğmenin yalnızca simgesi kalır */
+@media (min-width: 901px) and (max-width: 1100px) {
+  .tz-btn, .ug-btn { padding: 0 12px; }
+  .tz-btn > span:not(.tz-dot), .ug-btn > span { display: none; }
+}
 .tz-dot { position: absolute; top: 6px; left: 26px; width: 10px; height: 10px; border-radius: 50%; background: var(--tz-change-dot); border: 2px solid var(--surface); box-sizing: border-box; }
 .tz-btn[aria-expanded="true"] .tz-dot { border-color: var(--chip-on); }
 .tz-mbtn { position: relative; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--text-2); cursor: pointer; }

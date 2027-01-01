@@ -12,26 +12,65 @@ KIND_PRICE = "ucret_degisikligi"
 KIND_FREE = "ucretsiz_gecis"
 
 _FREE = [r"ucretsiz", r"ucret alinmayacak", r"ucret alinmaz", r"bedava", r"ucret odemeden"]
+# "Ücretsiz" sözcüğü her zaman ücretsiz geçiş kararı değildir. Olumsuz ve soru biçimleri metinden çıkarılır; aynı
+# cümlede kalan başka bir "ücretsiz" yine sayılır ("köprüler ücretsiz, Avrasya Tüneli ücretsiz değil").
+_FREE_DEGIL = re.compile(
+    r"\b(?:ucretsiz|bedava)\s+(?:(?:gecis|hak|kapsam|uygulama)\w*\s+){0,3}"
+    r"(?:degil|yok|olmayacak|olmaz|olmadi|uygulanmayacak|disinda)"
+    r"|\b(?:ucretsiz|bedava)\s+(?:\S+\s+){0,2}?m[iu]\b"
+)
+# Bayramdan sonraki kullanım sayıları: "ücretsiz köprü ve otoyollardan 15 milyon araç geçti"
+_KULLANIM = re.compile(
+    r"\b(?:arac|tasit|vatandas|kisi|yolcu|surucu)\w*\s+(?:\S+\s+){0,6}?"
+    r"(?:gecti|gecis yapti|yararlandi|faydalandi|kullandi)\b"
+)
+_GELECEK = re.compile(r"olacak|alinmayacak|uygulanacak")
 # Güçlü ücret ifadeleri: tek başına yeterli
 _PRICE_STRONG = [
-    r"\bzam\w*", r"\btarife\w*", r"yeni ucret\w*",
+    r"\bzam(?!an)\w*", r"\btarife\w*", r"yeni ucret\w*",
     r"\bucret\w*\s+(?:artis\w*|guncelle\w*|belirlen\w*|degis\w*)",
 ]
 # Zayıf ücret ifadeleri: ceza, ihale gibi gürültü kelimeleriyle birlikteyse sayılmaz
 _PRICE_WEAK = [r"gecis ucret\w*", r"\bfiyat\w*", r"\bindirim\w*"]
 _NOISE = [r"\bceza\w*", r"\bihlal\w*", r"\bkacak\w*", r"\bbakiye\w*", r"\bihale\w*", r"\bkaza\w*"]
 _PRICE = _PRICE_STRONG + _PRICE_WEAK
+# Zam olmadığını söyleyen sözler: "zam yok" metinden çıkarılır, yalanlama cümlesi bütünüyle sayılmaz.
+_ZAM_YOK = re.compile(r"\bzam\w*\s+(?:yok|yapilm(?:adi|ayacak|iyor)|gelme(?:di|yecek)|olmayacak|soz konusu degil)\w*")
+_YALANLAMA = re.compile(
+    r"\biddia\w*.*\b(?:dogru degil|gercegi yansitm|gercek degil|gercek disi)|\b(?:asilsiz|yalanla|dezenformasyon)"
+)
 # İptal yalnızca başlıktan okunur; gövdedeki "uygulanmayacak" gibi ifadeler çoğu zaman kapsam dışını anlatır.
 _CANCEL = [r"\biptal\w*", r"\berte(?:le|len)\w*", r"vazgec\w*", r"geri cekil\w*"]
 _EXCLUDE = re.compile(
-    r"haric|dahil degil|kapsam disi|kapsamina girmiyor|ucretli olacak|ucretli olmaya devam|"
+    r"haric|dahil degil|(?:kapsam|uygulama)\w* disi|kapsamina girmiyor|ucretli olacak|ucretli olmaya devam|"
     r"uygulanmayacak|gecerli olmayacak"
 )
 _YID = re.compile(r"yap[- ]?islet[- ]?devret|\byid\b")
+# "Karayolları Genel Müdürlüğü işletmesindeki otoyollar": köprüler adıyla sayılınca genel ifade yerine böyle yazılır
+_KGM_OTOYOL = re.compile(r"\b(?:karayollari genel mudurlug\w*|kgm)\b.{0,60}?\botoyol")
 
 
 def _any(patterns: list[str], text: str) -> bool:
     return any(re.search(p, text) for p in patterns)
+
+
+def _ucretsiz_cumleler(text: str) -> list[str]:
+    """Bir şeyin ücretsiz olduğunu ya da olacağını söyleyen cümleler."""
+    out = []
+    for cumle in sentences(text):
+        c = _FREE_DEGIL.sub(" ", fold(cumle))
+        if _any(_FREE, c) and not c.endswith("?") and (_GELECEK.search(c) or not _KULLANIM.search(c)):
+            out.append(cumle)
+    return out
+
+
+def _ucret_degisikligi_mi(text: str) -> bool:
+    """Yalanlama cümleleri dışında ücret değişikliğinden söz ediliyor mu?"""
+    t = fold(text)
+    kalan = " ".join(_ZAM_YOK.sub(" ", c) for c in map(fold, sentences(text)) if not _YALANLAMA.search(c))
+    # Konu ücretsiz geçişse ("bayramda ücretsiz mi, geçiş ücreti var mı?") zayıf ifade fiyat haberi sayılmaz
+    zayif = _any(_PRICE_WEAK, kalan) and not _any(_NOISE, t) and not _any(_FREE, t)
+    return _any(_PRICE_STRONG, kalan) or zayif
 
 
 @dataclass
@@ -97,14 +136,36 @@ class Matcher:
         generic = self.is_generic(text)
         if not (crossings or generic or default_crossings):
             return None
-        free = _any(_FREE, t)
-        price = _any(_PRICE_STRONG, t) or (_any(_PRICE_WEAK, t) and not _any(_NOISE, t))
         cancel = _any(_CANCEL, t)
-        kind = KIND_FREE if free else (KIND_PRICE if price else None)
+        kind = KIND_FREE if _ucretsiz_cumleler(text) else KIND_PRICE if _ucret_degisikligi_mi(text) else None
         if kind is None and not cancel:
             return None
         return Classification(kind=kind, cancel=cancel, crossings=crossings, generic=generic,
                               excluded=self.find_excluded(text))
+
+    def free_title(self, title: str) -> bool:
+        """Geçiş adı vermeden ücretsiz ulaşım duyuran başlık mı?
+
+        Bakanlık bayram kararını "RAMAZAN BAYRAMI'NDA ÜCRETSİZ ULAŞIM" diye duyurur; köprü ve otoyollar yalnızca
+        haberin metninde geçer. Aynı başlık millî bayramlarda yalnızca raylı sistemler için kullanılır."""
+        return bool(_ucretsiz_cumleler(title)) and self.classify(title) is None
+
+    def free_scope(self, text: str) -> tuple[list[str], bool] | None:
+        """Ücretsiz denen cümlelerdeki geçişler ve "köprü ve otoyollar" gibi genel bir ifade geçip geçmediği."""
+        adlar: list[str] = []
+        genel = False
+        for cumle in _ucretsiz_cumleler(text):
+            adlar += [c for c in self.find_crossings(cumle) if c not in adlar]
+            genel = genel or self.is_generic(cumle) or bool(_KGM_OTOYOL.search(fold(cumle)))
+        return (adlar, genel) if adlar or genel else None
+
+    def classify_free_body(self, title: str, body: str) -> Classification | None:
+        """Başlığı geçiş adı vermeyen ücretsiz ulaşım haberini (free_title) metninden sınıflandırır."""
+        kapsam = self.free_scope(body) if self.free_title(title) else None
+        if kapsam is None:
+            return None
+        return Classification(kind=KIND_FREE, cancel=_any(_CANCEL, fold(title)), crossings=kapsam[0], generic=kapsam[1],
+                              excluded=self.find_excluded(body))
 
     def crossings_for_document(self, link_text: str, url: str) -> list[CrossingCfg]:
         """KGM tarife PDF'inin hangi geçişlere ait olduğunu tariff_match ifadeleriyle bulur."""

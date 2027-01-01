@@ -54,6 +54,8 @@ def test_gecis_konumlari_yapilandirmadan(cfg):
     ("    gecemez_siniflar: \"3\"\n", "gecemez_siniflar"),
     ("    gecemez_siniflar: [\"3\", \"3\"]\n", "tekrarsız"),
     ("    kisit_notu: \"\"\n", "kisit_notu"),
+    ("    otoyollar: izmir-cesme\n", "otoyollar"),
+    ("    otoyollar: [izmir-cesme, izmir-cesme]\n", "otoyollar"),
 ])
 def test_yanlis_konum_ayari_yakalanir(tmp_path, ek, hata):
     shutil.copytree(ROOT / "config", tmp_path / "config")
@@ -64,6 +66,17 @@ def test_yanlis_konum_ayari_yakalanir(tmp_path, ek, hata):
     path.write_text(text, encoding="utf-8")
     with pytest.raises(ConfigError, match=hata):
         load_config(tmp_path)
+
+
+def test_bayramda_ucretsiz_otoyollar_kgmnin_islettikleridir(cfg):
+    """Rota hesabındaki "şu an ücretsiz" notu bu listeye dayanır. Yap-işlet-devret yolları bayramda ücretlidir:
+    liste, KGM'nin kendi ücret sorgusundaki 7 otoyolla aynı olmalı."""
+    from radar.denetim import KGM_OTOYOLLARI
+    tablo = json.loads((ROOT / "data" / "ucret-tablosu.json").read_text(encoding="utf-8"))
+    yollar = cfg.crossing("kgm-otoyollari").roads
+    assert sorted(yollar) == sorted(KGM_OTOYOLLARI)
+    assert set(yollar) <= {o["id"] for o in tablo["otoyollar"]}
+    assert [c.id for c in cfg.crossings if c.roads] == ["kgm-otoyollari"]
 
 
 def test_gecis_kisitlari_yapilandirmadan_panele(cfg):
@@ -225,10 +238,35 @@ izmir-aydin:
     ("a:\n  - ad: X\n    yalniz: ileri\n", "yalniz 'onceki' ya da 'sonraki'"),
     ("a:\n  - ad: X\n    yon: \"\"\n", "yon kısa bir metin"),
     ("a:\n  - ad: X\n    yon: [a]\n", "yon kısa bir metin"),
+    ("a:\n  - ad: X\n    diger_adlar: Y\n", "diger_adlar ad listesi"),
+    ("a:\n  - ad: X\n    diger_adlar: [\"\"]\n", "diger_adlar ad listesi"),
 ])
 def test_bozuk_kayit_yakalanir(tmp_path, text, hata):
     with pytest.raises(ut.GiseKaydiHatasi, match=hata):
         ut.gise_kaydi_oku(_yaz(tmp_path, text))
+
+
+def test_arama_adlari_tabloya_yazilir_ve_kayitla_birlikte_kalkar(tmp_path):
+    kayit = ut.gise_kaydi_oku(_yaz(tmp_path, "a:\n  - ad: Ş.Pınar\n    diger_adlar: [Şekerpınar]\n  - ad: Gebze\n"))
+    otoyollar = [{"id": "a", "istasyonlar": [{"ad": "Ş.Pınar"}, {"ad": "Gebze"}]}]
+    ut.konumlari_uygula(otoyollar, kayit)
+    pinar, gebze = otoyollar[0]["istasyonlar"]
+    assert pinar["ad"] == "Ş.Pınar" and pinar["diger_adlar"] == ["Şekerpınar"] and "diger_adlar" not in gebze
+    # Kayıt okunamazsa önceki tablodaki adlar korunur; kayıttan silinen ad tablodan da kalkar
+    assert ut._kayit_tablodan({"otoyollar": otoyollar})[0]["a"][ut._ad_anahtari("Ş.Pınar")]["diger_adlar"] == ["Şekerpınar"]
+    ut.konumlari_uygula(otoyollar, ut.gise_kaydi_oku(_yaz(tmp_path, "a:\n  - ad: Ş.Pınar\n  - ad: Gebze\n")))
+    assert "diger_adlar" not in otoyollar[0]["istasyonlar"][0]
+
+
+def test_hereke_iki_ayri_gisedir():
+    """KGM'nin tarifesi ve ücret sorgulaması: Batı Hereke yalnızca İstanbul, Doğu Hereke yalnızca Ankara yönünde kullanılır."""
+    [o] = [o for o in _tablo()["otoyollar"] if o["id"] == "anadolu-camlica-akinci"]
+    adlar = [s["ad"] for s in o["istasyonlar"]]
+    bati, dogu = adlar.index("Batı Hereke"), adlar.index("Doğu Hereke")
+    assert dogu == bati + 1
+    ucretli = {i: {j for j in range(len(adlar)) if j != i and any(ut.ucret_hucresi(o, i, j) or [])} for i in (bati, dogu)}
+    assert ucretli[bati] and all(j < bati for j in ucretli[bati])
+    assert ucretli[dogu] and all(j > dogu for j in ucretli[dogu])
 
 
 def test_kayit_dosyasi_yoksa_bos(tmp_path):
