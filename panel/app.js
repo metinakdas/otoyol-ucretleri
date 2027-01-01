@@ -316,12 +316,14 @@
     const enabled = data.sources.filter((s) => s.enabled);
     const failing = enabled.filter((s) => s.ok === false);
     const stale = data.last_run && now - new Date(data.last_run) > 6 * 3600 * 1000;
-    const cls = failing.length ? "bad" : stale ? "warn" : "good";
+    const audit = Boolean(data.denetim && data.denetim.hata);   // fiyat karşılaştırması yapılamıyor: kaynaklar okunsa da sorunsuz denmez
+    const cls = failing.length ? "bad" : stale || audit ? "warn" : "good";
     const text = failing.length ? `${failing.length} kaynak okunamıyor` : `Kontrol · ${ago(data.last_run, now)}`;
     // last_run, panel verisinin son yazıldığı turdur: değişiklik yokken en fazla saatte bir yazılır
     const title = `Son kayıt: ${data.last_run ? dateTime(data.last_run) : "—"} · `
       + `Radar ${data.run_interval_minutes || 30} dakikada bir kontrol eder · `
-      + (failing.length ? failing.length + " kaynak okunamıyor; ücretler son doğrulanan tarifeden" : "tüm kaynaklar çalışıyor");
+      + (failing.length ? failing.length + " kaynak okunamıyor; ücretler son doğrulanan tarifeden"
+        : audit ? "kaynaklar okunuyor, doğruluk denetimi yapılamıyor" : "tüm kaynaklar çalışıyor");
     const el = $("#status");
     el.title = title;
     el.innerHTML = `<span class="dot ${cls}" aria-hidden="true"></span>${esc(text)}`;
@@ -845,13 +847,21 @@
 
   function renderSources(data, now) {
     const enabled = data.sources.filter((s) => s.enabled);
-    const failing = enabled.filter((s) => s.ok === false).length;
+    // Yapılamayan doğruluk denetimi de sorun sayılır; yoksa "Tümü okunuyor" yazısı onu gizlerdi
+    const failing = enabled.filter((s) => s.ok === false).length + (data.denetim && data.denetim.hata ? 1 : 0);
     const sum = $("#source-summary");
     sum.textContent = failing ? `${failing} sorunlu` : "Tümü okunuyor";
     sum.className = "fold-v " + (failing ? "bad" : "good");
     $("#sources").innerHTML = enabled.map((s) => `<li><span class="dot ${s.ok === true ? "good" : s.ok === false ? "bad" : ""}" aria-hidden="true"></span>
       <span>${link(s.url, s.name)}</span><span class="when">${esc(ago(s.last_success, now))}</span>
-      ${s.ok === false ? `<span class="err">${esc((s.error || "").slice(0, 120))}</span>` : ""}</li>`).join("") + auditItem(data.denetim, now);
+      ${s.ok === false ? `<span class="err">${esc((s.error || "").slice(0, 120))}</span>` : ""}${filesNote(s, now)}</li>`).join("") + auditItem(data.denetim, now);
+  }
+
+  // Sayfanın okunması dosyaların açıldığı anlamına gelmez: fiyatlar dosyaların içinde. 3 saati geçerse uyarı rengi.
+  function filesNote(s, now) {
+    if (!s.files_opened_at) return "";
+    const stale = now - new Date(s.files_opened_at) > 3 * 3600e3;
+    return `<span class="${stale ? "err" : "note"}">Tarife dosyaları en son ${esc(ago(s.files_opened_at, now))} açıldı</span>`;
   }
 
   // Doğruluk denetimi: ücret tablosu, KGM'nin resmî ücret sorgulamasıyla haftada bir karşılaştırılır
@@ -861,7 +871,8 @@
     const cls = d.hata || diff.length ? "bad" : d.son_basari ? "good" : "";
     const label = "Doğruluk denetimi · KGM ücret sorgulaması";
     let note = "";
-    if (d.ertelendi) note = `Yeni tarife ${date(d.ertelendi.yururluk)} günü yürürlüğe girince denetlenecek`;
+    if (d.ertelendi) note = (d.hata ? `${d.hata_baslangic ? date(d.hata_baslangic) + " gününden beri denetlenemiyor" : "Son deneme başarısız"}. ` : "")
+      + (d.denetim_gunu ? `Yeni tarife ${date(d.denetim_gunu)} günü denetlenecek` : "Yeni tarife yürürlüğe girince denetlenecek");
     else if (d.hata) note = `Denetlenemedi: ${String(d.hata).slice(0, 120)}`;
     else if (diff.length) note = `${diff.length} ücret farklı: ` + diff.slice(0, 3).map((r) =>
       `${r.giris} → ${r.cikis} ${r.sinif}. sınıf (tablo ${r.tablo} ₺, KGM ${r.kgm} ₺)`).join("; ");

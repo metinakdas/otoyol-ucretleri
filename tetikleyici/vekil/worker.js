@@ -10,7 +10,8 @@
 // - Yönlendirmeler izlenmez, olduğu gibi döner: radar yeni adresi yine buradan ister ve izin denetimi
 //   her istekte yeniden yapılır.
 
-import { adresBul, soketleGetir } from "./soket.js";
+import { adresBul, adresUnut } from "./adres.js";
+import { soketleGetir } from "./soket.js";
 
 const IZINLI_SITELER = new Set([
   "www.kgm.gov.tr",
@@ -71,7 +72,13 @@ export default {
       yanit = await fetch(hedef.toString(), secenek);
       // 530: Cloudflare'in DNS'i adı çözemedi (soket.js)
       if (yanit.status === 530 && /(^|\.)kgm\.gov\.tr$/.test(hedef.hostname)) {
-        yanit = await soketleGetir(hedef, await adresBul(hedef.hostname, secenek.signal), secenek);
+        const ip = await adresBul(hedef.hostname, secenek.signal);
+        try {
+          yanit = await soketleGetir(hedef, ip, secenek);
+        } catch (e) {
+          adresUnut(hedef.hostname);
+          throw e;
+        }
       }
     } catch (e) {
       return hata(502, `Hedefe ulaşılamadı: ${String(e).slice(0, 200)}`);

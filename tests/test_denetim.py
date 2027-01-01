@@ -11,7 +11,7 @@ import httpx
 from radar import denetim, ucret_tablosu
 from radar.pipeline import run_once
 from radar.store import Store
-from radar.timeutil import TZ
+from radar.timeutil import TZ, to_iso
 
 T0 = datetime(2026, 12, 9, 12, tzinfo=TZ)
 
@@ -272,8 +272,15 @@ def test_sorgu_uzun_sure_yapilamazsa_bir_kez_uyarir(cfg, telegram):
     rep = run_once(cfg, now=T0, transport=kgm.transport, notify_client=telegram.client)
     assert any("Doğruluk denetimi yapılamadı" in n for n in rep.notes)
     assert telegram.texts() == []
-    # Hata varken günde bir yeniden denenir; 14 gün dolunca teknik gruba bir kez uyarı
-    for gun in range(1, 16):
+    # Hata varken 3 saatte bir yeniden denenir; 2 gün dolunca teknik gruba bir kez uyarı
+    n = len(kgm.istekler)
+    run_once(cfg, now=T0 + timedelta(hours=2), transport=kgm.transport, notify_client=telegram.client)
+    assert len(kgm.istekler) == n
+    run_once(cfg, now=T0 + timedelta(hours=3, minutes=1), transport=kgm.transport, notify_client=telegram.client)
+    assert len(kgm.istekler) > n
+    run_once(cfg, now=T0 + timedelta(hours=47), transport=kgm.transport, notify_client=telegram.client)
+    assert not any("YAPILAMIYOR" in m for m in telegram.texts())
+    for gun in range(2, 16):
         run_once(cfg, now=T0 + timedelta(days=gun, minutes=1), transport=kgm.transport, notify_client=telegram.client)
     uyarilar = [m for m in telegram.sent if "DOĞRULUK DENETİMİ YAPILAMIYOR" in m["text"]]
     assert len(uyarilar) == 1 and uyarilar[0]["chat_id"] == "-200"
@@ -282,6 +289,37 @@ def test_sorgu_uzun_sure_yapilamazsa_bir_kez_uyarir(cfg, telegram):
     run_once(cfg, now=T0 + timedelta(days=17), transport=kgm.transport, notify_client=telegram.client)
     st = store.read("state.json", {})["_denetim"]
     assert "hata" not in st and st["sonuc"]["ayni"] == 6
+
+
+def test_yapilamayan_denetim_ozet_epostasinda_yazar(cfg):
+    from radar import notify
+    state = {"_denetim": {"hata": "aktarıcı 502", "hata_baslangic": to_iso(T0)}}
+    assert denetim.sorun(state, T0 + timedelta(hours=23)) is None
+    an = T0.replace(hour=9) + timedelta(days=3)
+    ek = [denetim.sorun(state, an)]
+    [ozet] = [m for m in notify.plan(cfg, {}, [], [], {}, {f"haftalik:{an.isocalendar()[0]}-{an.isocalendar()[1]:02d}": "x"}, an,
+                                     ek_sorunlar=ek) if m.channels]
+    assert "saattir yapılamıyor (aktarıcı 502)" in ozet.plain
+    assert "1 kaynak okunamıyor" in ozet.email_html and "Doğruluk denetimi" in ozet.email_html
+    assert "Tüm kaynaklar okunuyor" not in ozet.email_html
+    assert denetim.sorun({"_denetim": {"sonuc": {}}}, an) is None
+
+
+def test_acilistaki_tek_kopukluk_denetimi_dusurmez(cfg, telegram):
+    store = hazirla(cfg)
+    kgm = KgmSitesi()
+    eski, kopan = kgm.handler, set()
+
+    def kopuk(request):
+        url = str(request.url)
+        if url in (denetim.SORGU, denetim.GISELER) and url not in kopan:
+            kopan.add(url)
+            raise httpx.ConnectError("aktarıcı 502", request=request)
+        return eski(request)
+    kgm.handler = kopuk
+    run_once(cfg, now=T0, transport=kgm.transport, notify_client=telegram.client)
+    st = store.read("state.json", {})["_denetim"]
+    assert len(kopan) == 2 and "hata" not in st and st["sonuc"]["ayni"] == 6
 
 
 def test_kapali_ayarla_hic_sorulmaz(cfg, telegram):

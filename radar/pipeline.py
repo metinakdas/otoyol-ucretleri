@@ -6,7 +6,7 @@ import hashlib
 import json
 import logging
 from copy import deepcopy
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 
 import httpx
@@ -15,7 +15,7 @@ from . import calendar as cal
 from . import denetim, eposta, lifecycle, notify, resmi_gazete, saat_dilimi, ucret_tablosu
 from . import panel as panel_mod
 from . import prices as ledger
-from .collectors import Context, collect
+from .collectors import Context, collect, son_acilis, yeniden_ac
 from .config import Config
 from .fetch import Fetcher
 from .guvenlik import redact
@@ -58,9 +58,31 @@ def _panel_signature(data: dict) -> str:
     for s in d.get("sources", []):
         s.pop("last_success", None)
         s.pop("info", None)
+        s.pop("files_opened_at", None)
     for doc in d.get("documents", []):
         doc.pop("checked_at", None)
     return hashlib.sha256(json.dumps(d, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
+
+
+def _tablonun_gordugu(cfg: Config, state: dict, health: dict, ctx: Context, report: RunReport, delay: float,
+                      transport: httpx.BaseTransport | None) -> list:
+    """Ücret tablosunun gördüğü ama tarife izleyicisinin henüz açmadığı değişiklikler: aynı turda okunur, bildirilir."""
+    yeni = ucret_tablosu.radarin_gormedigi(cfg, state)
+    if not yeni:
+        return []
+    sid, anahtarlar = yeni
+    src = next(s for s in cfg.sources if s.id == sid)
+    st = deepcopy(state[sid])   # okuma yarıda kalırsa eski kayıt dursun, fark sonraki turda yine görülsün
+    yeniden_ac(st, anahtarlar)
+    with Fetcher(cfg.settings.user_agent, min_delay=delay, transport=transport) as fetcher:
+        sonuc = collect(src, st, replace(ctx, fetcher=fetcher))
+    for k in anahtarlar:
+        if st["docs"][k].get("error"):   # bu belge inmedi: eski kaydı geri konur
+            st["docs"][k] = state[sid]["docs"][k]
+    state[sid] = st
+    health.setdefault(sid, {})["info"] = sonuc.info
+    report.notes.append(f"Ücret tablosunda {len(anahtarlar)} belge değişti; tarife izleyicisi de aynı turda okudu: {sonuc.info}")
+    return sonuc.candidates
 
 
 def run_once(
@@ -130,6 +152,13 @@ def run_once(
             report.notes.append(note)
             if note.startswith("Ücret tablosu:") and "güncellendi" in note:
                 report.written.append(ucret_tablosu.DOSYA)
+        try:
+            candidates.extend(_tablonun_gordugu(cfg, state, health, ctx, report, delay, transport))
+            report.candidates = len(candidates)
+        except Exception as exc:
+            log.debug("Tarife belgeleri yeniden okunamadı", exc_info=True)
+            report.notes.append(f"Ücret tablosunda değişen belgeler tarife izleyicisine okutulamadı, sonraki turda yeniden "
+                                f"denenecek: {redact(exc, cfg.settings)[:200]}")
 
     # 1c) Otomatik doğruluk denetimi: tablo, KGM'nin resmî ücret sorgulamasıyla (haftada bir). Hata turu etkilemez.
     if not dry_run:
@@ -183,15 +212,20 @@ def run_once(
     n_prices = sum(1 for c in cfg.crossings if ledger.entries(crossings_data, c.id))
     kayitsiz = (state.get(ucret_tablosu.STATE_KEY) or {}).get("kayitsiz") or []
     def izleme() -> dict:  # özet e-postasındaki "İzlenenler" ve yaklaşan saat dilimi değişiklikleri
-        return eposta.izleme_ozeti(cfg, store.read(ucret_tablosu.DOSYA, None), store.read(saat_dilimi.DOSYA, None),
+        ozet = eposta.izleme_ozeti(cfg, store.read(ucret_tablosu.DOSYA, None), store.read(saat_dilimi.DOSYA, None),
                                    saat_dilimi.panel_ozeti(state), now)
+        ozet["dosya_acilis"] = from_iso(next((son_acilis(state.get(s.id) or {}) for s in cfg.sources
+                                              if s.type == "tarife_listesi" and s.enabled), None))
+        return ozet
 
     messages = notify.plan(cfg, events, transitions, created_watch, health, sent, now,
                            first_run=report.first_run, n_prices=n_prices, notes=report.notes,
-                           kayitsiz_giseler=kayitsiz, izleme=izleme) + tz_messages
+                           kayitsiz_giseler=kayitsiz, izleme=izleme,
+                           ek_sorunlar=[x for x in [denetim.sorun(state, now) if cfg.settings.denetim else None] if x],
+                           ) + tz_messages
     if not report.first_run:   # ilk turda yalnızca kurulum mesajı gider
         messages += (resmi_gazete.mesajlar(cfg, state, sent, now) + denetim.mesajlar(state, sent, now)
-                     + ucret_tablosu.mesajlar(cfg, state, sent, now))
+                     + ucret_tablosu.mesajlar(cfg, state, sent, now) + cal.mesajlar(cfg, state, sent, now))
     if send or dry_run:
         report.messages = notify.deliver(cfg, messages, sent, now, dry_run=dry_run, client=notify_client)
     else:

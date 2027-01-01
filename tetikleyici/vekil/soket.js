@@ -1,6 +1,6 @@
 // Cloudflare'in DNS'i kgm.gov.tr'yi çözemediğinde (HTTP 530) kullanılan yedek yol.
 // 21 Aralık 2026'dan beri KGM'nin DNS sunucuları Cloudflare'e yanıt vermiyor (EDE 22: No Reachable Authority).
-// Adres Google DNS'ten alınır, IP'ye TCP ile bağlanılır. Cloudflare'in kendi TLS'i sertifikayı IP'ye göre denetlediği
+// Adres Google DNS'ten alınır (adres.js), IP'ye TCP ile bağlanılır. Cloudflare'in kendi TLS'i sertifikayı IP'ye göre denetlediği
 // için (expectedServerHostname canlıda desteklenmiyor) TLS burada kurulur; sertifika hedef ada göre doğrulanır.
 import { connect } from "cloudflare:sockets";
 import { makeTLSClient, setCryptoImplementation } from "@reclaimprotocol/tls";
@@ -9,14 +9,6 @@ import { webcryptoCrypto } from "@reclaimprotocol/tls/webcrypto";
 setCryptoImplementation(webcryptoCrypto);
 
 const EN_BUYUK = 20 * 1024 * 1024;
-
-export async function adresBul(ad, sinyal) {
-  const y = await fetch(`https://dns.google/resolve?name=${encodeURIComponent(ad)}&type=A`, { signal: sinyal });
-  if (!y.ok) throw new Error(`Google DNS ${y.status}`);
-  const kayit = ((await y.json()).Answer || []).find((k) => k.type === 1);
-  if (!kayit) throw new Error("Google DNS adres döndürmedi");
-  return kayit.data;
-}
 
 function birlestir(parcalar) {
   const cikti = new Uint8Array(parcalar.reduce((t, p) => t + p.length, 0));

@@ -193,6 +193,25 @@ def watch_started(cfg: Config, ev: dict, now: datetime) -> tuple[str, str, str]:
     return f"[Tarife Radarı] {head}: {ev['title']}", h, p
 
 
+def yeni_tarife_yok(cfg: Config, donem: str, baslangic: datetime, eski: list[str], toplam: int,
+                    acilis: datetime | None, url: str) -> tuple[str, str, str]:
+    head = "YENİ TARİFE GÖRÜLMEDİ"
+    t = Text().line(f"<b>[{head}] {esc(donem)}</b>", f"[{head}] {donem}")
+    t.line(f"Dönem {fmt_datetime(baslangic)} itibarıyla başladı, ama KGM'nin {toplam} tarife belgesinden "
+           + ("hiçbirinde yeni ücret yok." if len(eski) == toplam else f"{len(eski)} tanesi hâlâ eski tarihli:"))
+    if len(eski) < toplam:
+        for ad in eski[:10]:
+            t.line(f"• {esc(ad)}", f"- {ad}")
+        if len(eski) > 10:
+            t.line(f"… ve {len(eski) - 10} belge daha")
+    t.line(f"Dosyalar en son {fmt_datetime(acilis)} açıldı." if acilis else "Dosyalar henüz açılamadı.")
+    t.line("Zam gelmemiş olabilir ya da KGM belgeleri geç yayımlıyor. Ücretleri elle kontrol edin; yeni tarife görülünce "
+           "ayrıca bildirilecek.")
+    t.line(f"Kaynak: {_link(url, 'KGM geçiş ücretleri')}", f"Kaynak: {url}")
+    h, p = t.render()
+    return f"[Tarife Radarı] {head}: {donem}", h, p
+
+
 def source_error(cfg: Config, name: str, url: str, hours: float, error: str) -> tuple[str, str, str]:
     head = "KAYNAK HATASI"
     t = Text().line(f"<b>[{head}] {esc(name)}</b>", f"[{head}] {name}")

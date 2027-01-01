@@ -30,6 +30,7 @@ import httpx
 
 from . import ucret_tablosu
 from .guvenlik import redact
+from .fetch import FetchError
 from .timeutil import from_iso, hours_since, to_iso
 
 log = logging.getLogger(__name__)
@@ -39,15 +40,17 @@ SORGU = SITE + "/Toll"
 GISELER = SITE + "/Toll/GetTolls"
 GONDER = SITE + "/"
 STATE_KEY = "_denetim"
-HATA_GUN = 14          # sorgulama bu kadar gün yapılamazsa teknik gruba bir kez uyarı gider
-YENIDEN_DENE_SAAT = 24  # başarısız denetim en erken bu kadar saat sonra yeniden denenir
+HATA_GUN = 2           # sorgulama bu kadar gün yapılamazsa teknik gruba bir kez uyarı gider
+OZET_SAAT = 24         # bu kadar saattir yapılamayan denetim özet e-postasında "okunamıyor" diye yazılır
+YENIDEN_DENE_SAAT = 3  # başarısız denetim en erken bu kadar saat sonra yeniden denenir (KGM kesintileri çoğunlukla kısa)
 BILDIRIM_GUN = 7
 KM_TOLERANS = 1.0      # km farkı bundan büyükse panelde not edilir (uyarı gitmez; ücret esas)
 YURURLUK_PAYI = timedelta(days=2)   # yeni tarife yürürlüğe girdikten sonra KGM sorgusunun güncellenmesi için pay
 TEYIT_SAAT = 24        # farklı çıkan çiftler bu kadar saat sonra yeniden sorulur; uyarı iki denetimde üst üste farklıysa
 SURE_SINIRI = 180      # bir denetimin en uzun süresi (saniye); radar turu GitHub'da 20 dakikayla sınırlı
 ART_ARDA_HATA = 2      # bu kadar sorgu üst üste yanıtsız kalırsa denetim bırakılır
-ISTEK_ZAMANASIMI = 10  # saniye
+ISTEK_ZAMANASIMI = 25  # saniye; aktarıcı KGM'yi en çok bu kadar bekler (10 saniye çoğu denemede yetmedi)
+ACILIS_DENEME = 2      # sorgu sayfası ve gişe listeleri için deneme sayısı; ücret sorguları yinelenmez
 
 # Bizim otoyol kimliği → KGM sorgu sayfasındaki otoyol adında geçen ifade (yalnızca harf/rakam, katlanmış).
 KGM_OTOYOLLARI = {
@@ -136,8 +139,18 @@ class Sorgulayici:
         self.belirtec: str | None = None
         self.otoyollar: dict[str, str] = {}
 
+    @staticmethod
+    def _dene(istek):
+        """Denetimin tamamı bu yanıtlara bağlı: tek bir kopukluk bütün denetimi düşürmesin."""
+        for kalan in range(ACILIS_DENEME - 1, -1, -1):
+            try:
+                return istek()
+            except FetchError:
+                if not kalan:
+                    raise
+
     def ac(self) -> None:
-        r = self.f.get(SORGU)
+        r = self._dene(lambda: self.f.get(SORGU))
         m = _ANAHTAR.search(r.text)
         if not m:
             raise DenetimHatasi("sorgu sayfasında form anahtarı bulunamadı; sayfa yapısı değişmiş olabilir")
@@ -147,7 +160,7 @@ class Sorgulayici:
             raise DenetimHatasi("sorgu sayfasında bilinen otoyol bulunamadı; sayfa yapısı değişmiş olabilir")
 
     def giseler(self, oid: str) -> list[str]:
-        r = self.f.post(GISELER, {"highwayId": self.otoyollar[oid]})
+        r = self._dene(lambda: self.f.post(GISELER, {"highwayId": self.otoyollar[oid]}))
         try:
             veri = json.loads(r.text)
         except ValueError:
@@ -352,7 +365,7 @@ def denetle(data: dict, fetcher, now: datetime, n: int = 10, takip: list[dict] |
 # ---------------------------------------------------------------------------
 
 def zamani_geldi(cfg, st: dict, otoyollar: list[dict], now: datetime) -> bool:
-    if hours_since(st.get("son_deneme"), now) < min(YENIDEN_DENE_SAAT, TEYIT_SAAT):
+    if hours_since(st.get("son_deneme"), now) < (YENIDEN_DENE_SAAT if st.get("hata") else TEYIT_SAAT):
         return False
     return (bool(st.get("hata")) or bool(st.get("teyit")) or st.get("imza") != imza(otoyollar)
             or hours_since(st.get("son_basari"), now) >= cfg.settings.denetim_gun * 24)
@@ -362,6 +375,12 @@ def yururlukte(o: dict, now: datetime) -> bool:
     """Tablodaki tarife, KGM sorgusunun da güncellenmiş olması beklenecek kadar önce yürürlüğe girdi mi?"""
     g = from_iso(o.get("gecerlilik"))
     return g is None or g + YURURLUK_PAYI <= now
+
+
+def _denetim_gunu(st: dict) -> str | None:
+    """Ertelenen denetimin yapılacağı ilk an (yürürlük + pay)."""
+    g = from_iso((st.get("ertelendi") or {}).get("yururluk"))
+    return to_iso(g + YURURLUK_PAYI) if g else None
 
 
 def _fark_anahtari(r: dict) -> tuple:
@@ -411,7 +430,7 @@ def kontrol(cfg, store, state: dict, now: datetime, *, transport: httpx.BaseTran
     onceki = (st.get("sonuc") or {}).get("farkli") or []
     takip = [{k: r[k] for k in ("otoyol", "giris", "cikis", "sinif")} for r in onceki]
     try:
-        # Kısa zaman aşımı, yeniden deneme yok: yavaş bir KGM radar turunu uzatmasın (denetim ertesi gün yinelenir)
+        # İstemci kendisi yinelemez: yavaş bir KGM radar turunu uzatmasın (denetim birkaç saat sonra yeniden denenir)
         with Fetcher(cfg.settings.user_agent, min_delay=delay, transport=transport, timeout=ISTEK_ZAMANASIMI,
                      retries=0) as fetcher:
             sonuc = denetle(data, fetcher, now, cfg.settings.denetim_ornek, takip, otoyollar=otoyollar)
@@ -485,6 +504,16 @@ def mesajlar(state: dict, sent: dict, now: datetime) -> list:
     return out
 
 
+def sorun(state: dict, now: datetime) -> tuple[str, str] | None:
+    """Denetim bir günden uzun süredir yapılamıyorsa özet e-postası için (uzun, kısa) satır."""
+    st = state.get(STATE_KEY) or {}
+    saat = hours_since(st.get("hata_baslangic"), now) if st.get("hata") and st.get("hata_baslangic") else 0
+    if saat < OZET_SAAT:
+        return None
+    ad = "Doğruluk denetimi (KGM ücret sorgulaması)"
+    return f"{ad}: {int(saat)} saattir yapılamıyor ({st['hata'][:120]})", f"{ad} ({int(saat)} saattir)"
+
+
 def panel_ozeti(state: dict) -> dict | None:
     st = state.get(STATE_KEY)
     if not st:
@@ -494,6 +523,8 @@ def panel_ozeti(state: dict) -> dict | None:
         "son_basari": st.get("son_basari"),
         "son_deneme": st.get("son_deneme"),
         "hata": st.get("hata"),
+        "hata_baslangic": st.get("hata_baslangic"),
+        "denetim_gunu": _denetim_gunu(st),
         "ertelendi": st.get("ertelendi"),
         "toplam": s.get("toplam"),
         "ayni": s.get("ayni"),

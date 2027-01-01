@@ -34,7 +34,7 @@ from .guvenlik import redact, safe_url
 from .matching import KIND_FREE, KIND_PRICE, Matcher, best_quote
 from .models import Candidate
 from .textutil import clean_spaces, fold, short_hash, shorten, slugify
-from .timeutil import TZ, from_iso, hours_since, to_iso
+from .timeutil import TZ, fmt_datetime, from_iso, hours_since, to_iso
 
 log = logging.getLogger(__name__)
 
@@ -131,6 +131,20 @@ def _is_tariff(text: str | None, url: str | None) -> bool:
     return "ucret" in t or "tarife" in t or "ucret" in (url or "").lower()
 
 
+def son_acilis(st: dict) -> str | None:
+    """Listedeki tarife dosyalarının hepsinin en son açıldığı an: en eski açılış (eski kayıtta yalnızca checked_at var)."""
+    anlar = [d.get("opened_at") or d.get("checked_at") for d in (st.get("docs") or {}).values() if not d.get("removed_at")]
+    anlar = [a for a in anlar if a]
+    return min(anlar, key=from_iso) if anlar else None
+
+
+def yeniden_ac(st: dict, anahtarlar: list[str]) -> None:
+    """Verilen belgeler bir sonraki okumada bekleme süresine ve önbellek bilgisine bakılmadan indirilir."""
+    for k in anahtarlar:
+        for alan in ("checked_at", "etag", "last_modified"):
+            st["docs"][k].pop(alan, None)
+
+
 def collect_tarife_listesi(src: Source, st: dict, ctx: Context) -> CollectResult:
     res = ctx.fetcher.get(src.url)
     links = [l for l in extract_links(res.text, res.final_url) if PDF_RE.search(l.url) and _is_tariff(l.text, l.url)]
@@ -143,6 +157,7 @@ def collect_tarife_listesi(src: Source, st: dict, ctx: Context) -> CollectResult
     first_run = not docs
     present: set[str] = set()
     changed: list[tuple[Link, str, list[CrossingCfg], TariffParse | None]] = []
+    acilan = 0   # bu turda sunucudan gerçekten sorulan ve yanıt alınan dosya sayısı
 
     for link in links:
         key = doc_key(link)
@@ -176,6 +191,9 @@ def collect_tarife_listesi(src: Source, st: dict, ctx: Context) -> CollectResult
             ctx.notes.append(f"Tarife belgesi indirilemedi: {link.text} ({exc})")
             continue
         entry.pop("error", None)
+        if r.not_modified or r.is_pdf:
+            acilan += 1
+            entry["opened_at"] = to_iso(ctx.now)
         if r.not_modified:
             docs[key] = entry
             _ensure_baseline(ctx, mapped, entry.get("parsed"), link.url)
@@ -215,7 +233,14 @@ def collect_tarife_listesi(src: Source, st: dict, ctx: Context) -> CollectResult
                 d["removed_at"] = to_iso(ctx.now)
                 ctx.notes.append(f"Tarife belgesi listeden kaldırıldı: {d.get('title')}")
 
-    info = f"{len(present)} tarife belgesi" + (" (başlangıç kaydı)" if first_run else f", {len(changed)} değişiklik")
+    # Dosyalar her turda açılmaz; açılmadıysa "0 değişiklik" yazmak kontrol edilmiş izlenimi verirdi (1 Ocak 2027'de verdi)
+    info = f"{len(present)} tarife belgesi"
+    if first_run:
+        info += " (başlangıç kaydı)"
+    elif acilan:
+        info += f", {acilan} dosya açıldı, {len(changed)} değişiklik"
+    else:
+        info += f", dosyalar bu turda açılmadı (son açılış {fmt_datetime(from_iso(son_acilis(st)))})"
     candidates = _tariff_candidates(src, ctx, changed)
     return CollectResult(candidates, info, {"docs": sorted(present)})
 

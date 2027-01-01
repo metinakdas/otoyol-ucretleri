@@ -80,8 +80,11 @@ def plan(
     notes: list[str] | None = None,
     kayitsiz_giseler: list[dict] | None = None,
     izleme=None,
+    ek_sorunlar: list[tuple[str, str]] | None = None,
 ) -> list[Message]:
-    """izleme: özet e-postası için eposta.izleme_ozeti() sonucunu veren fonksiyon (yalnızca özet gidecekse çağrılır)."""
+    """ek_sorunlar: kaynak listesinde olmayan sorunlar, özetler için (uzun, kısa) satırlar (ör. doğruluk denetimi).
+
+    izleme: özet e-postası için eposta.izleme_ozeti() sonucunu veren fonksiyon (yalnızca özet gidecekse çağrılır)."""
     out: list[Message] = []
     s = cfg.settings
 
@@ -158,9 +161,9 @@ def plan(
         wkey = f"haftalik:{iso[0]}-{iso[1]:02d}"
         ek = (izleme() if izleme else None) if todo(key) or (now.weekday() == 0 and todo(wkey)) else None
         if todo(key):
-            out.append(_daily_digest(cfg, events, health, now, key, ek))
+            out.append(_daily_digest(cfg, events, health, now, key, ek, ek_sorunlar or []))
         if now.weekday() == 0 and todo(wkey):
-            out.append(_weekly_digest(cfg, events, health, now, wkey, ek))
+            out.append(_weekly_digest(cfg, events, health, now, wkey, ek, ek_sorunlar or []))
     return out
 
 
@@ -178,7 +181,8 @@ def _problems(cfg: Config, health: dict, now: datetime) -> list[str]:
     return out
 
 
-def _daily_digest(cfg: Config, events: dict, health: dict, now: datetime, key: str, izleme: dict | None = None) -> Message:
+def _daily_digest(cfg: Config, events: dict, health: dict, now: datetime, key: str, izleme: dict | None = None,
+                  ek_sorunlar: list[tuple[str, str]] = ()) -> Message:
     upcoming = sorted(
         (e for e in events.values() if e["status"] == "karar_cikti"),
         key=lambda e: e.get("effective_from") or "9999",
@@ -187,18 +191,20 @@ def _daily_digest(cfg: Config, events: dict, health: dict, now: datetime, key: s
         (e for e in events.values() if e["status"] in ("sinyal", "gundemde")),
         key=lambda e: e["updated_at"], reverse=True,
     )
-    problems = _problems(cfg, health, now)
+    problems = _problems(cfg, health, now) + [u for u, _ in ek_sorunlar]
+    kisa = _problems_short(cfg, health, now) + [k for _, k in ek_sorunlar]
     if not (upcoming or open_items or problems):
         return Message(key=key, channels=())  # anlatacak bir şey yok; yalnızca işaretle
     title = f"Günlük tarife özeti · {fmt_date(now)}: {len(upcoming)} karar, {len(open_items)} sinyal"
     return _m(key, ("email",), msg.digest(cfg, title, [
         ("Yaklaşan değişiklikler", upcoming),
         ("Gündemde ve sinyaller", open_items),
-    ], problems, now), email_html=eposta.ozet(cfg, events, _problems_short(cfg, health, now), now, haftalik=False,
+    ], problems, now), email_html=eposta.ozet(cfg, events, kisa, now, haftalik=False,
                                               izleme=izleme), ref_tur="GO")
 
 
-def _weekly_digest(cfg: Config, events: dict, health: dict, now: datetime, key: str, izleme: dict | None = None) -> Message:
+def _weekly_digest(cfg: Config, events: dict, health: dict, now: datetime, key: str, izleme: dict | None = None,
+                   ek_sorunlar: list[tuple[str, str]] = ()) -> Message:
     horizon = now + timedelta(days=30)
     upcoming = sorted(
         (e for e in events.values() if e["status"] in ("karar_cikti", "yururlukte")
@@ -210,8 +216,9 @@ def _weekly_digest(cfg: Config, events: dict, health: dict, now: datetime, key: 
     return _m(key, ("email",), msg.digest(cfg, title, [
         ("Önümüzdeki 30 gün", upcoming),
         ("İzlenenler", watching),
-    ], _problems(cfg, health, now), now),
-        email_html=eposta.ozet(cfg, events, _problems_short(cfg, health, now), now, haftalik=True, izleme=izleme),
+    ], _problems(cfg, health, now) + [u for u, _ in ek_sorunlar], now),
+        email_html=eposta.ozet(cfg, events, _problems_short(cfg, health, now) + [k for _, k in ek_sorunlar], now,
+                               haftalik=True, izleme=izleme),
         ref_tur="HO")
 
 

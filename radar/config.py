@@ -74,6 +74,7 @@ class Settings:
     reminder_days: list[int] = field(default_factory=lambda: [7, 1])
     digest_hour: int = 8
     source_error_hours: float = 24
+    period_alert_hours: float = 3
     heartbeat_minutes: int = 180
     run_interval_minutes: int = 30
     unusual_increase_pct: float = 100
@@ -289,6 +290,7 @@ def load_config(root: Path | None = None, data_dir: Path | None = None) -> Confi
         reminder_days=[int(d) for d in raw_settings.get("hatirlatma_gun", [7, 1])],
         digest_hour=int(raw_settings.get("ozet_saati", 8)),
         source_error_hours=float(raw_settings.get("kaynak_hata_saat", 24)),
+        period_alert_hours=float(raw_settings.get("donem_uyari_saat", 3)),
         heartbeat_minutes=int(raw_settings.get("heartbeat_dakika", 180)),
         run_interval_minutes=int(raw_settings.get("calisma_araligi_dakika", 30)),
         unusual_increase_pct=float(raw_settings.get("olagan_disi_artis_yuzde", 100)),

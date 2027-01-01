@@ -7,7 +7,9 @@ from datetime import datetime, time, timedelta
 from .config import Config, Period
 from .lifecycle import _history
 from .matching import KIND_FREE, KIND_PRICE
-from .timeutil import TZ, fmt_date, to_iso
+from .timeutil import TZ, fmt_date, from_iso, to_iso
+
+UYARI_GUN = 3   # "yeni tarife görülmedi" uyarısı dönem başladıktan sonra en geç bu kadar gün içinde gider
 
 
 def watch_start(p: Period) -> datetime:
@@ -60,3 +62,28 @@ def ensure_watch_events(events: dict, cfg: Config, now: datetime) -> list[dict]:
         events[eid] = ev
         created.append(ev)
     return created
+
+
+def mesajlar(cfg: Config, state: dict, sent: dict, now: datetime) -> list:
+    """Yılbaşı geldiği hâlde tarife belgeleri hâlâ eski tarihliyse bir kez uyarır (donem_uyari_saat sonra).
+
+    Beklenen zam görülmeyince sessiz kalmak "her şey yolunda" izlenimi veriyordu: belge gerçekten değişmemiş de
+    olabilir, radar yeni hâlini görememiş de. İki durumda da ekibin bilmesi gerekir."""
+    from . import messages as msg
+    from .collectors import son_acilis
+    from .notify import Message
+
+    src = next((s for s in cfg.sources if s.type == "tarife_listesi" and s.enabled), None)
+    st = state.get(src.id) or {} if src else {}
+    belgeler = [d for d in (st.get("docs") or {}).values() if not d.get("removed_at")]
+    # Dönem config/calendar.yaml'dan okunmaz: takvime yeni yıl eklenmesi unutulsa da uyarı gitsin
+    start = datetime(now.year, 1, 1, tzinfo=TZ)
+    key = f"yeni-tarife-yok:yilbasi-{now.year}"
+    if key in sent or not timedelta(hours=cfg.settings.period_alert_hours) <= now - start < timedelta(days=UYARI_GUN):
+        return []
+    eski = [d.get("title") or "?" for d in belgeler if d.get("effective_from") and from_iso(d["effective_from"]) < start]
+    if not eski:
+        return []
+    konu, h, duz = msg.yeni_tarife_yok(cfg, f"{now.year} yılbaşı ücret dönemi", start, eski, len(belgeler),
+                                       from_iso(son_acilis(st)), src.url)
+    return [Message(key=key, channels=("telegram", "email"), subject=konu, html=h, plain=duz)]

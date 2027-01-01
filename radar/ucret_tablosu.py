@@ -46,7 +46,7 @@ from .config import Config
 from .guvenlik import redact
 from .store import Store
 from .textutil import clean_spaces, fold, slugify, tr_lower
-from .timeutil import hours_since, to_iso
+from .timeutil import from_iso, hours_since, to_iso
 
 log = logging.getLogger(__name__)
 
@@ -1256,6 +1256,23 @@ def needs_refresh(cfg: Config, state: dict, existing: dict | None, now: datetime
     if any(b.get("surum") != SURUM for b in belgeler.values() if b.get("otoyollar")) and hours_since(st.get("son_deneme"), now) >= 1:
         return True
     return hours_since(st.get("son_deneme"), now) >= YENILEME_SAAT
+
+
+def radarin_gormedigi(cfg: Config, state: dict) -> tuple[str, list[str]] | None:
+    """Ücret tablosunun yeni hâlini okuduğu, tarife izleyicisinin ise hâlâ eskisini bildiği belgeler: (kaynak, anahtarlar).
+
+    Bildirimleri tarife izleyicisi başlatır. 1 Ocak 2027 gecesi zammı önce bu tablo gördü: site güncellendi ama
+    izleyici dosyaları açana kadar 8,5 saat bildirim gitmedi. Radar bu belgeleri aynı turda izleyiciye de okutur."""
+    src = next((s for s in cfg.sources if s.type == "tarife_listesi" and s.enabled), None)
+    docs = (state.get(src.id) or {}).get("docs") or {} if src else {}
+    out = []
+    for key, b in ((state.get(STATE_KEY) or {}).get("belgeler") or {}).items():
+        d = docs.get(key)
+        if not d or d.get("removed_at") or b.get("hata") or not b.get("sha256") or not d.get("sha256"):
+            continue
+        if b["sha256"] != d["sha256"] and from_iso(b["kontrol"]) >= from_iso(d.get("opened_at") or d["checked_at"]):
+            out.append(key)
+    return (src.id, out) if out else None
 
 
 def _icerik(data: dict) -> dict:

@@ -17,6 +17,7 @@ from . import prices as ledger
 from .config import Config
 from .matching import KIND_PRICE
 from .models import FLAG_LABELS, KIND_LABELS, STATUS_LABELS
+from .collectors import son_acilis
 from .timeutil import from_iso, to_iso
 
 SCHEMA = 1
@@ -149,6 +150,7 @@ def build(cfg: Config, *, events: dict, rules: dict, crossings_data: dict, state
             "failing_since": h.get("failing_since"),
             "error": h.get("error"),
             "info": h.get("info"),
+            **({"files_opened_at": son_acilis(state.get(src.id) or {})} if src.type == "tarife_listesi" else {}),
         })
 
     periods = [{

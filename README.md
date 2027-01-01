@@ -32,8 +32,13 @@ GitHub Pages (panel), Telegram, WhatsApp (isteğe bağlı) ve e-posta (bildirim)
   çiftler 24 saat sonra yeniden sorulur; iki denetimde üst üste farklıysa teknik gruba `[DOĞRULUK DENETİMİ]`
   uyarısı gider. Sonuç panelde Duyurular → Kaynaklar altında görünür. Resmî sorgulama yalnızca 7 KGM otoyolunu
   kapsar. Yeni tarifesi henüz yürürlükte olmayan (ya da 2 günden kısa süredir yürürlükte olan) otoyollar
-  denetlenmez: KGM sorgusunun güncellenmesi beklenir. Bir denetim en fazla 3 dakika sürer; KGM yanıt vermezse
-  ertesi gün yeniden denenir.
+  denetlenmez: KGM sorgusunun güncellenmesi beklenir. Bir denetim en fazla birkaç dakika sürer; KGM yanıt vermezse
+  3 saat sonra yeniden denenir. Denetim 1 günden uzun yapılamazsa özet e-postasında yazar, 2 gün dolunca teknik
+  gruba uyarı gider.
+- **Gözden kaçan zamma karşı:** Gişe ücret tablosu bir tarife belgesini izleyiciden önce yeni hâliyle okursa radar
+  aynı turda o belgeyi izleyiciye de okutur; site güncellenip bildirim gecikmez. Yılbaşından 3 saat sonra
+  (`donem_uyari_saat`) KGM belgeleri hâlâ eski tarihliyse `[YENİ TARİFE GÖRÜLMEDİ]` uyarısı gider. Panelde
+  (Kaynaklar) ve özet e-postasında tarife dosyalarının en son ne zaman açıldığı yazar.
 - **Bayram ve yılbaşı takvimi:** Bilinen dönemlerden 14–21 gün önce "izleme başladı" kaydı açar; karar
   gelince aynı kayıt karara dönüşür.
 - **Hatırlatmalar:** Karar çıktığında, yürürlükten 7 ve 1 gün önce, yürürlük günü ve ücretsiz geçiş
@@ -411,10 +416,11 @@ mesajı gelir. Kapatmak için `config/settings.yaml` içinde `saat_dilimi_izle: 
 | Açıklanan tarih değiştiğinde | Telegram + e-posta | `[TARİH DEĞİŞTİ]` |
 | Karar geri çekildiğinde | Telegram + e-posta | `[İPTAL / ERTELENDİ]` |
 | Bayram/yılbaşı izleme penceresi açıldığında | Telegram | `[İZLEME BAŞLADI]` |
+| Yılbaşından 3 saat sonra KGM tarife belgeleri hâlâ eski tarihliyse | Telegram + e-posta | `[YENİ TARİFE GÖRÜLMEDİ]` |
 | Bir ülkenin saat farkı ya da yaz saati değiştiğinde | Telegram + e-posta | `[SAAT DİLİMİ DEĞİŞTİ]` |
 | Resmî Gazete'de ilgili bir madde (karar değilse) | Telegram + e-posta | `[RESMÎ GAZETE]` |
 | Ücret tablosu iki denetimde üst üste KGM sorgulamasından farklı çıktığında | Teknik grup | `[DOĞRULUK DENETİMİ]` |
-| Doğruluk denetimi 14 günden uzun yapılamadığında | Teknik grup | `[DOĞRULUK DENETİMİ YAPILAMIYOR]` |
+| Doğruluk denetimi 2 günden uzun yapılamadığında | Teknik grup | `[DOĞRULUK DENETİMİ YAPILAMIYOR]` |
 | Bir kaynak 24 saatten uzun okunamadığında | Teknik grup | `[KAYNAK HATASI]` |
 | Bir ücret tarifesi okunamadığında (indirilemiyorsa 24 saat sonra) | Teknik grup | `[TARİFE OKUNAMADI]` |
 | KGM bir otoyolun tarifesini kaldırdığı için otoyol siteden kalktığında | Teknik grup | `[OTOYOL SİTEDEN KALKTI]` |

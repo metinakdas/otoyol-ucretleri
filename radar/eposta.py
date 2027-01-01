@@ -559,6 +559,9 @@ def ozet(cfg: Config, events: dict, problems: list[str], now: datetime, haftalik
     i_rows = list(izleme.get("izlenen") or [])
     i_rows += [{"ad": e["title"], "alt": f"{STATUS_LABELS.get(e['status'], e['status'])} · son güncelleme "
                 f"{fmt_date(from_iso(e['updated_at']))}"} for e in izlenen]
+    acilis = izleme.get("dosya_acilis")
+    if acilis:
+        i_rows.append({"ad": "KGM tarife dosyaları", "alt": f"En son {kisa(acilis)} açıldı"})
     i_rows.append({"ad": "Kaynak durumu", "alt": (f"{len(problems)} kaynak okunamıyor · " + "; ".join(problems))
                    if problems else f"Tümü okunuyor · son kontrol {kisa(now)}"})
 

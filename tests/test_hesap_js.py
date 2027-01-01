@@ -12,6 +12,13 @@ KOK = Path(__file__).resolve().parent.parent
 PARCA = max(1, min(4, os.cpu_count() or 1))  # hesap_test.js bütün gişe çiftlerini dener: işlemlere bölünür
 
 
+@pytest.mark.skipif(shutil.which("node") is None, reason="Node.js kurulu değil")
+def test_aktarici_adres_bulma():
+    """Aktarıcı, KGM'nin DNS'i yanıt vermediğinde adresi yine bulur (tetikleyici/vekil/adres.js)."""
+    sonuc = _calistir("vekil_adres_test.mjs")
+    assert sonuc.returncode == 0, sonuc.stderr or sonuc.stdout
+
+
 def _calistir(dosya: str, *ek: str) -> subprocess.CompletedProcess:
     return subprocess.run(
         ["node", str(KOK / "tests" / dosya), str(KOK), *ek],

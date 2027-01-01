@@ -100,6 +100,9 @@ aktarıcıdan geçirir (`radar/fetch.py`, `VEKIL_SITELERI`); diğer kaynaklar do
   Authority`); Google DNS adı çözüyor. Bu yüzden Cloudflare'in `fetch`'i KGM için `530` alır. Aktarıcı bu durumda
   adresi Google DNS'ten öğrenip KGM'ye doğrudan bağlanır (`vekil/soket.js`). TLS worker'ın içinde kurulur ve
   sertifika KGM'nin adına göre doğrulanır. DNS düzelirse kendiliğinden yeniden `fetch` kullanılır.
+- Google DNS de KGM için zaman zaman boş döner (25 Aralık 2026 - 1 Ocak 2027: doğruluk denetimi yapılamadı). Öğrenilen
+  adres 10 dakika saklanır, Google'a iki kez sorulur, yanıt yine yoksa `vekil/adres.js` içindeki bilinen adres
+  (`BILINEN`) kullanılır. KGM sunucularının IP'si değişirse oradaki adresleri güncelleyin.
 
 Kurulum (depo klasöründen, PowerShell):
 
