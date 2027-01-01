@@ -60,6 +60,12 @@ KGM_OTOYOLLARI = {
     "izmir-cesme": "izmircesme",
 }
 
+# KGM sorgusunda tarife PDF'inden farklı yazılan gişeler: sorgudaki ad → tablodaki ad (katlanmış).
+KGM_GISE_ADLARI = {
+    "kucukkilicli": "kucukilicli",                     # KÜÇÜKKILIÇLI → Küçükılıçlı
+    "yumurtalikserbestbolge": "yumurtalikserbestb",    # YUMURTALIK SERBEST BÖLGE → Yumurtalık Serbest B.
+}
+
 _SECENEK = re.compile(r'<option[^>]*value="(\d+)"[^>]*>(.*?)</option>', re.S)
 _OTOYOL_SECIMI = re.compile(r'<select[^>]*id="HighwayId"[^>]*>(.*?)</select>', re.S)
 _ANAHTAR = re.compile(r'name="__RequestVerificationToken"[^>]*value="([^"]+)"')
@@ -76,7 +82,8 @@ class DenetimHatasi(Exception):
 
 
 def _anahtar(ad: str | None) -> str:
-    return ucret_tablosu._ad_anahtari(ad)
+    anahtar = ucret_tablosu._ad_anahtari(ad)
+    return KGM_GISE_ADLARI.get(anahtar, anahtar)
 
 
 def tl(deger: str) -> Decimal | None:
@@ -176,7 +183,9 @@ def _sayi_mi(v) -> bool:
 
 
 def havuz(o: dict, kgm_adlari: dict[str, str]) -> list[tuple[int, int]]:
-    """KGM'de adı bulunan iki istasyon arasındaki, ücreti dolu (giriş, çıkış) çiftleri."""
+    """KGM'de adı bulunan iki istasyon arasındaki, ücreti dolu (giriş, çıkış) çiftleri.
+
+    0 TL'lik çiftler (ör. Kınalı – Küçükılıçlı) alınmaz: KGM sorgusu onlara ücret yerine hata sayfası döndürür."""
     adlar = [s["ad"] if isinstance(s, dict) else s for s in o.get("istasyonlar") or []]
     var = [i for i, ad in enumerate(adlar) if _anahtar(ad) in kgm_adlari]
     out = []
@@ -188,7 +197,7 @@ def havuz(o: dict, kgm_adlari: dict[str, str]) -> list[tuple[int, int]]:
                 f = ucret_tablosu.ucret_hucresi(o, g, c)
             except (IndexError, TypeError):
                 continue
-            if isinstance(f, list) and any(_sayi_mi(v) for v in f):
+            if isinstance(f, list) and any(_sayi_mi(v) and v > 0 for v in f):
                 out.append((g, c))
     return out
 
@@ -236,7 +245,7 @@ def ornekle(otoyollar: list[dict], adlar: dict[str, dict[str, str]], n: int, rng
         o = by_id[oid]
         g, c = rng.choice(havuzlar[oid])
         f = ucret_tablosu.ucret_hucresi(o, g, c)
-        siniflar = [k + 1 for k, v in enumerate(f) if _sayi_mi(v)]
+        siniflar = [k + 1 for k, v in enumerate(f) if _sayi_mi(v) and v > 0]
         sinif = rng.choice(siniflar)
         if (oid, g, c, sinif) in gorulen:
             continue

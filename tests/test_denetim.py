@@ -127,6 +127,16 @@ def test_ornekler_bos_ve_eslesmeyen_hucreleri_atlar():
     assert len({(x["g"], x["c"], x["sinif"]) for x in ornekler}) == len(ornekler)
 
 
+def test_kgm_de_farkli_yazilan_gise_eslesir_ve_sifir_ucretli_cift_sorulmaz():
+    """Küçükılıçlı KGM sorgusunda KÜÇÜKKILIÇLI, Yumurtalık Serbest B. ise … BÖLGE diye geçer."""
+    assert denetim._anahtar("KÜÇÜKKILIÇLI") == denetim._anahtar("Küçükılıçlı")
+    assert denetim._anahtar("YUMURTALIK SERBEST BÖLGE") == denetim._anahtar("Yumurtalık Serbest B.")
+    o = {"id": "avrupa-mahmutbey-edirne", "istasyonlar": [{"ad": "Kınalı"}, {"ad": "Küçükılıçlı"}, {"ad": "Çorlu"}],
+         "ucret": [[], [[0] * 6], [[30] * 6, [30] * 6]]}
+    adlar = {denetim._anahtar(a): a for a in ("KINALI", "KÜÇÜKKILIÇLI", "ÇORLU")}
+    assert sorted(denetim.havuz(o, adlar)) == [(0, 2), (1, 2), (2, 0), (2, 1)]
+
+
 def test_tutarli_tablo_bildirim_uretmez(cfg, telegram):
     store = hazirla(cfg)
     kgm = KgmSitesi()
