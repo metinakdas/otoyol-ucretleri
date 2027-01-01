@@ -41,11 +41,24 @@
       "effective_to": null,
       "cancel": false,
       "seen_at": "2027-01-01T16:05:52+03:00"
+    },
+    {
+      "source_id": "haber-gocek-bing",
+      "tier": "haber",
+      "url": "https://www.turkgun.com/ekonomi/gocek-tuneli-gecis-ucreti-2027/431550",
+      "publisher": "Türkgün",
+      "title": "Göcek Tüneli geçiş ücreti 2027!",
+      "quote": "Göcek Tüneli geçiş ücreti 2027!",
+      "published": "2027-01-01T03:51:00+03:00",
+      "effective_from": null,
+      "effective_to": null,
+      "cancel": false,
+      "seen_at": "2027-01-01T23:06:07+03:00"
     }
   ],
   "applied": false,
   "created_at": "2027-01-01T15:35:54+03:00",
-  "updated_at": "2027-01-01T16:05:52+03:00",
+  "updated_at": "2027-01-01T23:06:07+03:00",
   "history": [
     {
       "at": "2027-01-01T15:35:54+03:00",
