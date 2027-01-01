@@ -1936,8 +1936,6 @@
   },
   "haber-avrasya-aa-guncel": {
     "seen": [
-      "da040b03fffd",
-      "19aa6d32221b",
       "68a7ec148daf",
       "ebf184824a81",
       "9f8cc2d35473",
@@ -3935,7 +3933,9 @@
       "1e9f91169c1e",
       "b397fcbf6ea6",
       "a235adb4427b",
-      "fcd26ad671ff"
+      "fcd26ad671ff",
+      "452a81b832ae",
+      "4cc83ff35730"
     ]
   },
   "haber-avrasya-aa-ekonomi": {
@@ -5302,7 +5302,8 @@
       "67e26da2fa97",
       "343792a9c97b",
       "f9c4f0a77f13",
-      "6f75781874bf"
+      "6f75781874bf",
+      "60df189596b1"
     ]
   }
 }
