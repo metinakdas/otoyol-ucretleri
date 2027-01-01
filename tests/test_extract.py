@@ -93,3 +93,13 @@ def test_extract_links_merges_icon_and_text():
     assert len(links) == 1
     assert links[0].url == "https://www.kgm.gov.tr/a.pdf"
     assert links[0].text == "1- 15 Temmuz Tarifesi"
+
+
+def test_tarife_yururlugu_eski_dipnottan_okunmaz():
+    from radar.extract import parse_tariff_text
+
+    metin = ("YAVUZ SULTAN SELİM KÖPRÜSÜ VE KUZEY ÇEVRE OTOYOLU\n2027 YILI ÜCRET TARİFESİ\n"
+             "* 01.01.2022 tarihinden itibaren YSS Köprüsünden iki yönlü ücret alınmaktadır.\n"
+             "Ücretler 01/01/2027 saat 00:00 'dan itibaren geçerlidir.")
+    p = parse_tariff_text(metin, datetime(2027, 1, 1, 11, 0, tzinfo=TZ))
+    assert p.effective_from == datetime(2027, 1, 1, tzinfo=TZ)

@@ -61,3 +61,6 @@ def test_document_mapping(cfg):
     assert ids("12- Gebze-Orhangazi-İzmir Otoyolu", base + "12-Gebze-Orhangazi-Izmir.pdf") == []
     assert ids("4- 1915 Çanakkale Köprüsü", base + "4-1915Canakkale.pdf") == ["1915-canakkale"]
     assert ids("18- Malkara-Çanakkale Otoyolu", base + "18-Malkara-Canakkale.pdf") == []
+    # KGM'nin gerçek başlığı köprünün adını da içerir; otoyol ücretleri köprü ücreti sayılmamalı
+    assert ids("18- Malkara - Çanakkale (1915 Çanakkale Köprürüsü dahil) Otoyolu Geçiş Ücretleri",
+               base + "18-Malkara-Canakkale.pdf") == []

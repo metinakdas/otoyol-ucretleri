@@ -85,7 +85,9 @@ crossings:
     name: 1915 Çanakkale Köprüsü
     operator: YİD
     aliases: [1915 Çanakkale Köprüsü, Çanakkale Köprüsü]
-    tariff_match: [1915Canakkale, 1915 Çanakkale]
+    # Yalnızca dosya adı: "1915 Çanakkale" ifadesi Malkara-Çanakkale otoyolu belgesinin başlığında da geçiyor
+    # ("1915 Çanakkale Köprüsü dahil") ve otoyolun gişe ücretleri köprü ücreti sanılıyordu.
+    tariff_match: [1915Canakkale]
     parse: sinif_tablosu
     panel: true
     tur: kopru

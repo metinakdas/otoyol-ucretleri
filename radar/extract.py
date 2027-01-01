@@ -128,6 +128,13 @@ def find_effective_from(text: str, ref: datetime) -> datetime | None:
     return None
 
 
+def find_tariff_effective_from(text: str, ref: datetime) -> datetime | None:
+    """Tarife belgesinin yürürlük anı. Dipnotlarda eski tarihler de "itibaren" ile geçebilir
+    (ör. "01.01.2022 tarihinden itibaren ... iki yönlü ücret alınmaktadır"); en yeni tarih geçerlidir."""
+    dates, t = find_dates(text, ref)
+    return max((fd.dt for i, fd in enumerate(dates) if _FROM_WORDS.search(_tail(dates, i, t, 70))), default=None)
+
+
 def find_window(text: str, ref: datetime) -> tuple[datetime | None, datetime | None]:
     """Ücretsiz geçiş gibi süreli kararlarda başlangıç ve bitiş anını bulur."""
     dates, t = find_dates(text, ref)
@@ -292,7 +299,7 @@ def parse_tariff_text(text: str, ref: datetime, tables: list | None = None) -> T
         prices = class_prices_from_text(text)
         result.method = "metin"
     result.prices = prices
-    result.effective_from = find_effective_from(text, ref)
+    result.effective_from = find_tariff_effective_from(text, ref)
     if not result.ok:
         result.warnings.append("Sınıf ücretleri okunamadı; PDF'i elle kontrol edin.")
     else:

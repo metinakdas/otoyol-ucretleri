@@ -7,7 +7,9 @@ user_agent: "Mozilla/5.0 (compatible; TarifeRadari/0.1)"
 istek_araligi_saniye: 2
 
 # Adresi değişmeyen tarife PDF'leri en fazla bu sıklıkla yeniden kontrol edilir (saat).
-belge_kontrol_saat: 24
+# KGM zamlı tarifeyi aynı adresteki dosyanın üzerine yazar (31 Aralık 2026 23:03); uzun aralık bildirimi geciktirir.
+# 1 yerine 0.9: turlar birkaç saniye erken başlarsa kontrol bir sonraki tura kalmasın.
+belge_kontrol_saat: 0.9
 
 # Teyit gelmeyen sinyal ve gündem kayıtları bu kadar gün sonra kapanır.
 sinyal_kapanma_gun: 14
