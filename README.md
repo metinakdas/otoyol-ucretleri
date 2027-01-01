@@ -489,6 +489,8 @@ GitHub'a her gönderimde de otomatik çalışır.
   basından alınmıştır, değişiklik Bing Haberler'den yakalanır ve tablo elle güncellenir. Tünelin kendi 5 sınıfı
   vardır: ilk dördü aynı numarayla, 5. sınıfı (motosiklet) KGM'nin 6. sınıfına yazılır; KGM'nin 5. sınıfı
   panelde "Tarifede yok" görünür.
+- **Sazlıdere Köprüsü** (Kuzey Marmara, Nakkaş – Başakşehir) henüz açılmadı: yalnızca ücret haberleri izlenir;
+  köprü listesinde, haritada ve rotada yer almaz (`config/crossings.yaml`, `panel: false`).
 - **Resmî Gazete** maddeleri yalnızca başlıktan seçilir. PDF olarak yayımlanan metinlerin çoğu yazı tipi
   kodlaması yüzünden metne çevrilemez; bu maddelerde bildirimde alıntı olmaz, bağlantı verilir. Başlığında
   ilgili ifade geçmeyen düzenlemeler (ör. torba kanunlardaki bir madde) yakalanmaz. Bayram kararlarının metni resim

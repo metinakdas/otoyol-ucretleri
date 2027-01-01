@@ -123,7 +123,8 @@ class Matcher:
                 continue
             ids = self.find_crossings(sentence)
             if _YID.search(fs):  # "yap-işlet-devret ile yapılanlar hariç" → tüm YİD geçişleri
-                ids += [c.id for c in self.crossings if fold(c.operator) == "yid"]
+                # (açılmamış geçişler hariç: "ücretli kalacaklar" arasında sayılmaz)
+                ids += [c.id for c in self.crossings if c.panel and fold(c.operator) == "yid"]
             for cid in ids:
                 if cid not in out:
                     out.append(cid)

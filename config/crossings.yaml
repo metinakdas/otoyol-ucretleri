@@ -114,6 +114,18 @@ crossings:
     il: Muğla
     ucret_notu: "Otomobil dışındaki ücretler basından; resmî tarife yayımlanmadı, araç sınıfları KGM'den farklı olabilir"
 
+  # Henüz açılmadı (1 Ocak 2027: hedef 2027, ücreti açıklanmadı). "panel: false": köprü listesinde, haritada ve
+  # rotada görünmez, yalnızca ücret haberleri izlenir (haber-sazlidere-bing). Açılınca "panel: true" yapılıp konum
+  # eklenir. Kuzey Marmara'nın Nakkaş – Başakşehir kesiminde: ücreti otoyol tarifesine dahilse "tariff_match" da gerekir.
+  - id: sazlidere
+    name: Sazlıdere Köprüsü
+    operator: YİD
+    aliases: [Sazlıdere Köprüsü]
+    tariff_match: []
+    panel: false
+    tur: kopru
+    il: İstanbul
+
   - id: kgm-otoyollari
     name: KGM otoyolları
     operator: KGM

@@ -103,7 +103,7 @@
       <nav class="tabs" role="tablist" aria-label="Bölümler">
         <button type="button" role="tab" id="tab-btn-rota" aria-controls="tab-rota" aria-selected="true">Rota</button>
         <button type="button" role="tab" id="tab-btn-kopru" aria-controls="tab-kopru" aria-selected="false" tabindex="-1">Köprüler</button>
-        <button type="button" role="tab" id="tab-btn-duyuru" aria-controls="tab-duyuru" aria-selected="false" tabindex="-1">Duyurular<span class="badge" id="duyuru-badge" hidden></span></button>
+        <button type="button" role="tab" id="tab-btn-duyuru" aria-controls="tab-duyuru" aria-selected="false" tabindex="-1">Duyurular<span class="badge alert" id="duyuru-badge" hidden></span></button>
       </nav>
 
       <section class="tab-panel" id="tab-rota" role="tabpanel" aria-labelledby="tab-btn-rota">
@@ -213,13 +213,13 @@
         <div class="m-head m-only"><h1 class="ov">Duyurular</h1><span class="m-st" id="m-status-2"></span></div>
         <div id="cd-plate"></div>
         <div id="announcements"></div>
+        <section class="d-sec d-news" id="news-sec" aria-labelledby="free-h">
+          <h2 id="free-h"><span class="d-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span>Resmî duyurular</h2>
+          <div id="free" class="free"></div>
+        </section>
         <section class="d-sec" id="calendar-sec" aria-labelledby="calendar-h">
           <h2 id="calendar-h">Takvim</h2>
           <ul id="calendar" class="calendar"></ul>
-        </section>
-        <section class="d-sec" aria-labelledby="free-h">
-          <h2 id="free-h">Resmî duyurular</h2>
-          <div id="free" class="free"></div>
         </section>
         <div class="folds">
           <details class="fold" id="events-fold"><summary><span>Son kayıtlar</span><span class="fold-v" id="events-count"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul id="events" class="events"></ul></details>
@@ -246,7 +246,7 @@
       <button type="button" data-tab="kopru">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16h18M5 16V9M19 16V9M5 9c3 4 11 4 14 0"/></svg>Köprüler</button>
       <button type="button" data-tab="duyuru">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Duyurular<span class="badge" id="duyuru-badge-m" hidden></span></button>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Duyurular<span class="badge alert" id="duyuru-badge-m" hidden></span></button>
     </nav>
   </div>
 

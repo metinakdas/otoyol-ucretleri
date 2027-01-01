@@ -2,13 +2,17 @@
 /*
  * panel/hesap.js rota ve ücret hesabının regresyon testi (Node ile çalışır; tests/test_hesap_js.py çağırır).
  * Gerçek data/ucret-tablosu.json ile çalışır; fiyatlar değiştikçe bozulmasın diye sabit tutar değil,
- * tarifeden bağımsız kurallar sınanır. Kullanım: node tests/hesap_test.js [depo kökü]
+ * tarifeden bağımsız kurallar sınanır. Kullanım: node tests/hesap_test.js [depo kökü] [parça/toplam]
+ * Bütün çiftlerin denendiği 5. bölüm uzun sürer: "0/4" … "3/4" ile dört işleme bölünür (giriş gişesine göre).
+ * Öbür bölümler yalnızca 0. parçada (ya da parça verilmeyince) çalışır.
  */
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
 const repo = process.argv[2] || path.join(__dirname, "..");
+const [PARCA, TOPLAM] = (process.argv[3] || "0/1").split("/").map(Number);
+if (!(TOPLAM >= 1 && PARCA >= 0 && PARCA < TOPLAM)) throw new Error(`geçersiz parça: ${process.argv[3]}`);
 const src = fs.readFileSync(path.join(repo, "panel/hesap.js"), "utf8");
 const ctx = { window: { matchMedia: () => ({ matches: false }) }, document: { querySelector: () => null }, Intl, Math, Number, String, Array, Object, Map, Set, JSON };
 vm.createContext(ctx);
@@ -22,6 +26,15 @@ T.load(table, crossings);
 const CLS = ["1", "2", "3", "4", "5", "6"];
 const fails = [];
 let checks = 0;
+function bitir() {
+  if (fails.length) {
+    console.error(`${fails.length} hata (${checks} denetim):`);
+    fails.slice(0, 40).forEach((f) => console.error(" - " + f));
+    process.exit(1);
+  }
+  console.log(`tamam: ${checks} denetim, ${pairs} rotalı çift, ${multi} iki seçenekli durum`);
+  process.exit(0);
+}
 const ok = (cond, msg) => { checks++; if (!cond) fails.push(msg); };
 const st = (road, ad) => T.stations().find((s) => s.road.id === road && s.nameKey === T.fold(ad));
 const fmt = (p) => p.legs.map((l) => (l.link ? "~" : l.gx ? "x:" + l.id : l.sgs ? "s:" + l.ad : `${l.a.ad}>${l.b.ad}`)).join(" ");
@@ -114,7 +127,7 @@ if (mer && bk && table.baglantilar.some((l) => l.a.otoyol === "kmo-kurtkoy-akyaz
 //    kalemlerin hepsi ücretliyse toplam vardır.
 let pairs = 0, multi = 0;
 const S_ = T.stations();
-S_.forEach((a) => S_.forEach((b) => {
+S_.filter((a, i) => i % TOPLAM === PARCA).forEach((a) => S_.forEach((b) => {
   if (a.key === b.key) return;
   CLS.forEach((c) => {
     const rs = T.routes(a, b, c);
@@ -135,7 +148,8 @@ S_.forEach((a) => S_.forEach((b) => {
   });
 }));
 checks += pairs;
-ok(pairs > 1000, `beklenenden az rota: ${pairs}`);
+ok(pairs > 1000 / TOPLAM, `beklenenden az rota: ${pairs}`);
+if (PARCA > 0) bitir();
 
 // 6. Köprü/tünel uyarıları: İstanbul'daki bir geçiş Ankara rotasının uzağında sayılır.
 const avr = T.extras().find((c) => c.id === "avrasya-tuneli");
@@ -421,9 +435,4 @@ if (mah && cam && CITY.every((id) => gxById.has(id))) {
   }
 }
 
-if (fails.length) {
-  console.error(`${fails.length} hata (${checks} denetim):`);
-  fails.slice(0, 40).forEach((f) => console.error(" - " + f));
-  process.exit(1);
-}
-console.log(`tamam: ${checks} denetim, ${pairs} rotalı çift, ${multi} iki seçenekli durum`);
+bitir();

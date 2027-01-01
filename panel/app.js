@@ -114,6 +114,7 @@
     });
     const panel = $("#panel");
     if (panel) panel.querySelectorAll(".tab-panel").forEach((p) => { if (!p.hidden) p.scrollTop = 0; });
+    placeNotice();
   }
   function bindTabs() {
     const tabs = [...document.querySelectorAll('.tabs [role="tab"]')];
@@ -391,11 +392,28 @@
     (data.in_force || []).forEach((u) => items.push({ t: u.title, cd: "Yürürlükte", tag: "warn" }));
     ["#duyuru-badge", "#duyuru-badge-m"].forEach((id) => { const b = $(id); b.hidden = !items.length; b.textContent = items.length; });
     const n = $("#notice");
-    if (!items.length) { n.hidden = true; return; }
+    if (!items.length) { n.hidden = true; placeNotice(); return; }
     const top = items[0];
     n.hidden = false;
     n.innerHTML = `<span class="tag ${top.tag}">${esc(top.cd)}</span><span>${esc(top.t)}</span>`;
     n.onclick = () => selectTab("duyuru");
+    placeNotice();
+  }
+
+  // Harita şeridi: panel kısayken hemen altına (aynı genişlikte) yerleşir; altında yer yoksa panelin yanında, haritanın
+  // dibinde durur. Panelin boyu sekme ve sonuçla değişir, yer her değişimde yeniden hesaplanır (telefonda şerit yoktur).
+  const NOTICE_GAP = 12, NOTICE_BOTTOM = 24;
+  function placeNotice() {
+    const n = $("#notice"), p = $("#panel");
+    n.classList.add("is-under");   // yükseklik, panelin altındaki genişlikte ölçülür
+    const top = p.offsetTop + p.offsetHeight + NOTICE_GAP;
+    const fits = !n.hidden && n.offsetHeight > 0 && top + n.offsetHeight + NOTICE_BOTTOM <= n.offsetParent.offsetHeight;
+    n.classList.toggle("is-under", fits);
+    n.style.top = fits ? top + "px" : "";
+  }
+  function bindNotice() {
+    if (window.ResizeObserver) new ResizeObserver(placeNotice).observe($("#panel"));
+    window.addEventListener("resize", placeNotice);
   }
 
   function renderPlate(data, now) {
@@ -458,9 +476,11 @@
       <div class="t">${esc(r.title)}</div><div class="m">${esc(names(data, r.crossings))} · bitiş ${esc(dateTime(r.valid_to))}</div></div>`));
     (data.next_rules || []).forEach((r) => parts.push(`<div class="ann free-rule"><div class="k"><span>Karar çıktı</span><span class="tag ok">${esc(fmtShorter.format(new Date(r.valid_from)))}</span></div>
       <div class="t">${esc(r.title)}</div><div class="m">${esc(dateTime(r.valid_from))} – ${esc(dateTime(r.valid_to))} · ${esc(names(data, r.crossings))}</div></div>`));
-    if (!parts.length) {
+    const news = parts.length > 0;
+    if (!news) {
       parts.push(`<div class="empty-box">${ICON.bell}<div><b>Şu an yeni duyuru yok</b><span>KGM ve Bakanlık ${esc(data.run_interval_minutes || 30)} dakikada bir kontrol ediliyor</span></div></div>`);
     }
+    $("#news-sec").classList.toggle("has-news", news);
     $("#free").innerHTML = parts.join("");
   }
 
@@ -1123,6 +1143,7 @@
     bindTheme();
     bindTz();
     bindTabs();
+    bindNotice();
     const [data, table, geometri] = await Promise.all([load(), loadTable(), loadGeometry()]);
     if (!data) {
       $("#app").insertAdjacentHTML("beforeend", $("#error-tpl").innerHTML);

@@ -630,7 +630,7 @@ def izleme_ozeti(cfg: Config, ucret_tablosu: dict | None, saat_dilimleri: dict |
     if ucret_tablosu:
         yollar = ucret_tablosu.get("otoyollar") or []
         sgs = _serbest_sayisi(yollar)
-        kt = sum(1 for c in cfg.crossings if c.kind in ("kopru", "tunel"))
+        kt = sum(1 for c in cfg.crossings if c.panel and c.kind in ("kopru", "tunel"))
         satirlar.append({"ad": "Tarifeler", "alt": f"{len(yollar)} tarife tablosu · {kt} köprü ve tünel · {sgs} serbest geçiş noktası"})
     if saat_dilimleri:
         satirlar.append({"ad": "Saat dilimleri",

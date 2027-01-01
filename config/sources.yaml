@@ -145,6 +145,16 @@ sources:
     yalniz: [gocek-tuneli]
     enabled: true
 
+  # Sazlıdere Köprüsü (Kuzey Marmara, Nakkaş – Başakşehir) yapım aşamasında: ücreti açıklanınca haber gelsin diye
+  # izlenir. Yapım haberleri süzülür, yalnızca ücretten söz edenler bildirilir.
+  - id: haber-sazlidere-bing
+    name: "Haber (Bing Haberler): Sazlıdere Köprüsü"
+    type: rss
+    tier: haber
+    url: https://www.bing.com/news/search?q=%22Sazl%C4%B1dere+K%C3%B6pr%C3%BCs%C3%BC%22&format=rss&mkt=tr-TR
+    yalniz: [sazlidere]
+    enabled: true
+
   # --- Resmi: Resmî Gazete ---
   # Günlük ve mükerrer sayıların içindekiler sayfası (fihrist). Başlığında otoyol, köprü, tünel, geçiş ücreti,
   # KGM ya da yap-işlet-devret geçen maddeler bildirilir; ücret/ücretsiz geçiş kararıysa kayıt açılır.

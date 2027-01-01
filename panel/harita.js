@@ -424,7 +424,7 @@ window.RadarMap = (function () {
     const boxes = [], dots = [], pos = new Map();
     // Panelin, alt sayfanın ve araç çubuğunun altına etiket konmaz.
     const mapRect = $("#map").getBoundingClientRect();
-    [".panel", ".map-tools", ".map-corner"].forEach((sel) => {
+    [".panel", ".map-tools", ".map-corner", ".notice"].forEach((sel) => {
       const el = $(sel);
       if (!el || el.offsetParent === null) return;
       const r = el.getBoundingClientRect();
