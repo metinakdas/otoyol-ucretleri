@@ -1,0 +1,44 @@
+{
+  "id": "20270101-ucret-gocek-tuneli-9d0b70",
+  "kind": "ucret_degisikligi",
+  "status": "sinyal",
+  "title": "Muğla’da Göcek Tüneli’ne zam! Geçiş Ücreti Ne Kadar Oldu?",
+  "crossings": [
+    "gocek-tuneli"
+  ],
+  "excluded": [],
+  "documents": [],
+  "prices": {},
+  "effective_from": null,
+  "effective_to": null,
+  "period_id": null,
+  "flags": [
+    "tarih_belirsiz",
+    "degerler_okunamadi"
+  ],
+  "evidence": [
+    {
+      "source_id": "haber-gocek-bing",
+      "tier": "haber",
+      "url": "https://www.muglayenigun.com/muglada-gocek-tuneline-zam-gecis-ucreti-ne-kadar-oldu/",
+      "publisher": "muglayenigun.com",
+      "title": "Muğla’da Göcek Tüneli’ne zam! Geçiş Ücreti Ne Kadar Oldu?",
+      "quote": "Muğla’da Göcek Tüneli’ne zam!",
+      "published": "2027-01-01T05:07:00+03:00",
+      "effective_from": null,
+      "effective_to": null,
+      "cancel": false,
+      "seen_at": "2027-01-01T15:35:54+03:00"
+    }
+  ],
+  "applied": false,
+  "created_at": "2027-01-01T15:35:54+03:00",
+  "updated_at": "2027-01-01T15:35:54+03:00",
+  "history": [
+    {
+      "at": "2027-01-01T15:35:54+03:00",
+      "status": "sinyal",
+      "note": "Kayıt açıldı"
+    }
+  ]
+}
