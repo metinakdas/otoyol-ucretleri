@@ -1391,7 +1391,7 @@
         "mukerrer": 1
       },
       "2026-12-31": {
-        "mukerrer_kontrol": "2027-01-01T05:05:56+03:00",
+        "mukerrer_kontrol": "2027-01-01T08:35:56+03:00",
         "normal": "2026-12-31T02:06:14+03:00",
         "mukerrer": 6
       },
@@ -1936,7 +1936,6 @@
   },
   "haber-avrasya-aa-guncel": {
     "seen": [
-      "5084a633bfe8",
       "bc13c150de11",
       "b505049f2d29",
       "d2f120280804",
@@ -3935,7 +3934,8 @@
       "28de6617f3a8",
       "cdf5e1f34160",
       "04c33cb52ee9",
-      "ad5b487f408f"
+      "ad5b487f408f",
+      "271a6a379154"
     ]
   },
   "haber-avrasya-aa-ekonomi": {
