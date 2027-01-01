@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "ornek": false,
-  "last_run": "2027-01-01T15:06:15+03:00",
+  "last_run": "2027-01-01T15:22:40+03:00",
   "run_interval_minutes": 30,
   "panel_url": "https://metinakdas.github.io/otoyol-ucretleri/",
   "names": {
@@ -11,6 +11,7 @@
     "avrasya-tuneli": "Avrasya Tüneli",
     "osmangazi": "Osmangazi Köprüsü",
     "1915-canakkale": "1915 Çanakkale Köprüsü",
+    "gocek-tuneli": "Göcek Tüneli",
     "kgm-otoyollari": "KGM otoyolları"
   },
   "crossings": [
@@ -86,7 +87,8 @@
         "4",
         "5"
       ],
-      "kisit_notu": "UKOME: yalnız 1. sınıf (servis, toplu taşıma, ambulans hariç); motosiklete tarifede 6. sınıf ücreti yazılı"
+      "kisit_notu": "UKOME: yalnız 1. sınıf (servis, toplu taşıma, ambulans hariç); motosiklete tarifede 6. sınıf ücreti yazılı",
+      "ucret_notu": null
     },
     {
       "id": "fatih-sultan-mehmet",
@@ -158,7 +160,8 @@
         "4",
         "5"
       ],
-      "kisit_notu": "UKOME: 2. sınıfta kamyon ve otobüs geçemez; servis, toplu taşıma, karavan ve izinli resmî araçlar hariç"
+      "kisit_notu": "UKOME: 2. sınıfta kamyon ve otobüs geçemez; servis, toplu taşıma, karavan ve izinli resmî araçlar hariç",
+      "ucret_notu": null
     },
     {
       "id": "yavuz-sultan-selim",
@@ -226,7 +229,8 @@
       ],
       "bolge": "marmara",
       "gecemez_siniflar": [],
-      "kisit_notu": null
+      "kisit_notu": null,
+      "ucret_notu": null
     },
     {
       "id": "avrasya-tuneli",
@@ -297,7 +301,8 @@
         "4",
         "5"
       ],
-      "kisit_notu": "Yalnız otomobil, minibüs ve motosiklet"
+      "kisit_notu": "Yalnız otomobil, minibüs ve motosiklet",
+      "ucret_notu": null
     },
     {
       "id": "osmangazi",
@@ -364,7 +369,8 @@
       ],
       "bolge": "marmara",
       "gecemez_siniflar": [],
-      "kisit_notu": null
+      "kisit_notu": null,
+      "ucret_notu": null
     },
     {
       "id": "1915-canakkale",
@@ -430,7 +436,70 @@
       ],
       "bolge": "marmara",
       "gecemez_siniflar": [],
-      "kisit_notu": null
+      "kisit_notu": null,
+      "ucret_notu": null
+    },
+    {
+      "id": "gocek-tuneli",
+      "name": "Göcek Tüneli",
+      "operator": "YİD",
+      "current": {
+        "valid_from": "2027-01-01T00:00:00+03:00",
+        "valid_to": null,
+        "classes": {
+          "1": "100.00",
+          "2": "200.00",
+          "3": "235.00",
+          "4": "385.00",
+          "6": "50.00"
+        },
+        "source_url": "https://gundemfethiye.com.tr/gocek-tuneli-zam-otomobil-100-tl-179333/",
+        "event_id": null,
+        "note": "Elle kayıt (Gündem Fethiye, 1 Ocak 2027; tünel işletmesinden alınan bilgi. Otomobil ücretini ANKA ve başka haberler de veriyor, diğer sınıflar tek kaynaktan)"
+      },
+      "upcoming": null,
+      "history": [
+        {
+          "valid_from": "2026-01-14T00:00:00+03:00",
+          "valid_to": "2026-12-31T23:59:59+03:00",
+          "classes": {
+            "1": "75.00",
+            "2": "150.00",
+            "3": "185.00",
+            "4": "300.00",
+            "6": "40.00"
+          },
+          "source_url": "https://www.hamlegazetesi.com.tr/haber/27236265/gocek-tuneline-zam-yeni-tarifeler-aciklandi",
+          "recorded_at": null
+        },
+        {
+          "valid_from": "2027-01-01T00:00:00+03:00",
+          "valid_to": null,
+          "classes": {
+            "1": "100.00",
+            "2": "200.00",
+            "3": "235.00",
+            "4": "385.00",
+            "6": "50.00"
+          },
+          "source_url": "https://gundemfethiye.com.tr/gocek-tuneli-zam-otomobil-100-tl-179333/",
+          "recorded_at": null
+        }
+      ],
+      "free_now": null,
+      "tur": "tunel",
+      "diger_adlar": [],
+      "konum": [
+        36.7621,
+        28.8934
+      ],
+      "iller": [
+        "Muğla"
+      ],
+      "bolge": "ege",
+      "gecemez_siniflar": [],
+      "kisit_notu": null,
+      "ucret_notu": "Otomobil dışındaki ücretler basından; resmî tarife yayımlanmadı, araç sınıfları KGM'den farklı olabilir"
     }
   ],
   "upcoming": [],
@@ -1012,7 +1081,7 @@
       "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Otoyollar/UcretlerYeni.aspx",
       "enabled": true,
       "ok": true,
-      "last_success": "2027-01-01T15:06:15+03:00",
+      "last_success": "2027-01-01T15:22:40+03:00",
       "failing_since": null,
       "error": null,
       "info": "20 tarife belgesi, 0 değişiklik"
@@ -1025,7 +1094,7 @@
       "url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Root/Duyurular.aspx",
       "enabled": true,
       "ok": true,
-      "last_success": "2027-01-01T15:06:15+03:00",
+      "last_success": "2027-01-01T15:22:40+03:00",
       "failing_since": null,
       "error": null,
       "info": "52 başlık, 0 yeni, 0 ilgili"
@@ -1038,7 +1107,7 @@
       "url": "https://www.uab.gov.tr/haberler/",
       "enabled": true,
       "ok": true,
-      "last_success": "2027-01-01T15:06:15+03:00",
+      "last_success": "2027-01-01T15:22:40+03:00",
       "failing_since": null,
       "error": null,
       "info": "20 başlık, 0 yeni, 0 ilgili"
@@ -1051,7 +1120,7 @@
       "url": "https://www.uab.gov.tr/duyurular/",
       "enabled": true,
       "ok": true,
-      "last_success": "2027-01-01T15:06:15+03:00",
+      "last_success": "2027-01-01T15:22:40+03:00",
       "failing_since": null,
       "error": null,
       "info": "20 başlık, 0 yeni, 0 ilgili"
@@ -1064,7 +1133,7 @@
       "url": "https://www.uab.gov.tr/basin-aciklamalari/",
       "enabled": true,
       "ok": true,
-      "last_success": "2027-01-01T15:06:15+03:00",
+      "last_success": "2027-01-01T15:22:40+03:00",
       "failing_since": null,
       "error": null,
       "info": "20 başlık, 0 yeni, 0 ilgili"
@@ -1077,7 +1146,7 @@
       "url": "https://aygm.uab.gov.tr/haberler/",
       "enabled": true,
       "ok": true,
-      "last_success": "2027-01-01T15:06:15+03:00",
+      "last_success": "2027-01-01T15:22:40+03:00",
       "failing_since": null,
       "error": null,
       "info": "97 başlık, 0 yeni, 0 ilgili"
@@ -1116,7 +1185,7 @@
       "url": "https://www.bing.com/news/search?q=%22Avrasya+T%C3%BCneli%22&format=rss&mkt=tr-TR",
       "enabled": true,
       "ok": true,
-      "last_success": "2027-01-01T15:06:15+03:00",
+      "last_success": "2027-01-01T15:22:40+03:00",
       "failing_since": null,
       "error": null,
       "info": "12 haber, 0 ilgili"
@@ -1129,7 +1198,7 @@
       "url": "https://www.aa.com.tr/tr/rss/default?cat=guncel",
       "enabled": true,
       "ok": true,
-      "last_success": "2027-01-01T15:06:15+03:00",
+      "last_success": "2027-01-01T15:22:40+03:00",
       "failing_since": null,
       "error": null,
       "info": "29 haber, 0 ilgili"
@@ -1142,7 +1211,7 @@
       "url": "https://www.aa.com.tr/tr/rss/default?cat=ekonomi",
       "enabled": true,
       "ok": true,
-      "last_success": "2027-01-01T15:06:15+03:00",
+      "last_success": "2027-01-01T15:22:40+03:00",
       "failing_since": null,
       "error": null,
       "info": "30 haber, 0 ilgili"
@@ -1155,7 +1224,7 @@
       "url": "https://www.trthaber.com/ekonomi_articles.rss",
       "enabled": true,
       "ok": true,
-      "last_success": "2027-01-01T15:06:15+03:00",
+      "last_success": "2027-01-01T15:22:40+03:00",
       "failing_since": null,
       "error": null,
       "info": "60 haber, 0 ilgili"
@@ -1168,10 +1237,23 @@
       "url": "https://www.trthaber.com/turkiye_articles.rss",
       "enabled": true,
       "ok": true,
-      "last_success": "2027-01-01T15:06:15+03:00",
+      "last_success": "2027-01-01T15:22:40+03:00",
       "failing_since": null,
       "error": null,
       "info": "60 haber, 0 ilgili"
+    },
+    {
+      "id": "haber-gocek-bing",
+      "name": "Haber (Bing Haberler): Göcek Tüneli",
+      "tier": "haber",
+      "type": "rss",
+      "url": "https://www.bing.com/news/search?q=%22G%C3%B6cek+T%C3%BCneli%22&format=rss&mkt=tr-TR",
+      "enabled": true,
+      "ok": true,
+      "last_success": "2027-01-01T15:22:40+03:00",
+      "failing_since": null,
+      "error": null,
+      "info": "12 haber (başlangıç kaydı)"
     },
     {
       "id": "resmi-gazete",
@@ -1181,7 +1263,7 @@
       "url": "https://www.resmigazete.gov.tr/",
       "enabled": true,
       "ok": true,
-      "last_success": "2027-01-01T15:06:15+03:00",
+      "last_success": "2027-01-01T15:22:40+03:00",
       "failing_since": null,
       "error": null,
       "info": "0 sayı okundu, 0 yeni madde, 0 ilgili"
