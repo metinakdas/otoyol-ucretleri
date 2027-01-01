@@ -4,7 +4,7 @@
     "prices": [
       {
         "valid_from": "2026-01-01T00:00:00+03:00",
-        "valid_to": null,
+        "valid_to": "2026-12-31T23:59:59+03:00",
         "classes": {
           "1": "59.00",
           "2": "75.00",
@@ -16,6 +16,21 @@
         "source_url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/1-15Temmuz-FSM.pdf",
         "event_id": null,
         "note": "Başlangıç kaydı (KGM tarifesi)"
+      },
+      {
+        "valid_from": "2027-01-01T00:00:00+03:00",
+        "valid_to": null,
+        "classes": {
+          "1": "75.00",
+          "2": "96.00",
+          "3": "215.00",
+          "4": "426.00",
+          "5": "562.00",
+          "6": "32.00"
+        },
+        "source_url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Otoyollar/UcretlerYeni.aspx",
+        "event_id": "takvim-yilbasi-2027",
+        "note": "KGM geçiş ücreti tarifeleri güncellendi (20 belge)"
       }
     ]
   },
@@ -24,7 +39,7 @@
     "prices": [
       {
         "valid_from": "2026-01-01T00:00:00+03:00",
-        "valid_to": null,
+        "valid_to": "2026-12-31T23:59:59+03:00",
         "classes": {
           "1": "59.00",
           "2": "75.00",
@@ -36,6 +51,21 @@
         "source_url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/1-15Temmuz-FSM.pdf",
         "event_id": null,
         "note": "Başlangıç kaydı (KGM tarifesi)"
+      },
+      {
+        "valid_from": "2027-01-01T00:00:00+03:00",
+        "valid_to": null,
+        "classes": {
+          "1": "75.00",
+          "2": "96.00",
+          "3": "215.00",
+          "4": "426.00",
+          "5": "562.00",
+          "6": "32.00"
+        },
+        "source_url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Otoyollar/UcretlerYeni.aspx",
+        "event_id": "takvim-yilbasi-2027",
+        "note": "KGM geçiş ücreti tarifeleri güncellendi (20 belge)"
       }
     ]
   },
@@ -44,7 +74,7 @@
     "prices": [
       {
         "valid_from": "2026-07-01T00:00:00+03:00",
-        "valid_to": null,
+        "valid_to": "2026-12-31T23:59:59+03:00",
         "classes": {
           "1": "1170.00",
           "2": "1870.00",
@@ -56,6 +86,21 @@
         "source_url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/2-Osmangazi.pdf",
         "event_id": null,
         "note": "Başlangıç kaydı (KGM tarifesi)"
+      },
+      {
+        "valid_from": "2027-01-01T00:00:00+03:00",
+        "valid_to": null,
+        "classes": {
+          "1": "1290.00",
+          "2": "2065.00",
+          "3": "2450.00",
+          "4": "3250.00",
+          "5": "4100.00",
+          "6": "905.00"
+        },
+        "source_url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Otoyollar/UcretlerYeni.aspx",
+        "event_id": "takvim-yilbasi-2027",
+        "note": "KGM geçiş ücreti tarifeleri güncellendi (20 belge)"
       }
     ]
   },
@@ -64,7 +109,7 @@
     "prices": [
       {
         "valid_from": "2026-07-01T00:00:00+03:00",
-        "valid_to": null,
+        "valid_to": "2026-12-31T23:59:59+03:00",
         "classes": {
           "1": "110.00",
           "2": "145.00",
@@ -76,6 +121,21 @@
         "source_url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/3-YSSKoprusu.pdf",
         "event_id": null,
         "note": "Başlangıç kaydı (KGM tarifesi)"
+      },
+      {
+        "valid_from": "2027-01-01T00:00:00+03:00",
+        "valid_to": null,
+        "classes": {
+          "1": "125.00",
+          "2": "165.00",
+          "3": "310.00",
+          "4": "785.00",
+          "5": "975.00",
+          "6": "90.00"
+        },
+        "source_url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Otoyollar/UcretlerYeni.aspx",
+        "event_id": "takvim-yilbasi-2027",
+        "note": "KGM geçiş ücreti tarifeleri güncellendi (20 belge)"
       }
     ]
   },
@@ -84,7 +144,7 @@
     "prices": [
       {
         "valid_from": "2026-07-01T00:00:00+03:00",
-        "valid_to": null,
+        "valid_to": "2026-12-31T23:59:59+03:00",
         "classes": {
           "1": "1170.00",
           "2": "1465.00",
@@ -96,6 +156,21 @@
         "source_url": "https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Otoyollar/OtoyolKopruUcret/2026Gecis_Ucret/4-1915Canakkale.pdf",
         "event_id": null,
         "note": "Başlangıç kaydı (KGM tarifesi)"
+      },
+      {
+        "valid_from": "2027-01-01T00:00:00+03:00",
+        "valid_to": null,
+        "classes": {
+          "1": "1290.00",
+          "2": "1615.00",
+          "3": "2905.00",
+          "4": "3225.00",
+          "5": "6130.00",
+          "6": "325.00"
+        },
+        "source_url": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Otoyollar/UcretlerYeni.aspx",
+        "event_id": "takvim-yilbasi-2027",
+        "note": "KGM geçiş ücreti tarifeleri güncellendi (20 belge)"
       }
     ]
   },
