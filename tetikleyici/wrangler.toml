@@ -8,8 +8,8 @@ workers_dev = false
 preview_urls = false
 
 [triggers]
-# Saat başı ve buçuk yoğun dakikalardır; 5 dakika kaydırılır (UTC)
-crons = ["5,35 * * * *"]
+# 10 dakikada bir; saat başı ve buçuk yoğun dakikalardır, 5 dakika kaydırılır (UTC)
+crons = ["5,15,25,35,45,55 * * * *"]
 
 [observability]
 enabled = true

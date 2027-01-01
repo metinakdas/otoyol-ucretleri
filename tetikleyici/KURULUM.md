@@ -1,13 +1,15 @@
 # Dış zamanlayıcı kurulumu (Cloudflare Workers)
 
 GitHub Actions'ın kendi `*/30` zamanlaması yoğunlukta seyreltiliyor: Kasım 2026 kayıtlarına göre günde 48 yerine
-yalnızca 3-4 tur çalışıyor. Bu klasördeki küçük worker, radar turunu 30 dakikada bir (her saatin 05 ve 35. dakikası,
-UTC) `workflow_dispatch` ile başlatır. GitHub'daki cron yedek olarak kalır; iki tetikleme çakışırsa iş akışındaki
+yalnızca 3-4 tur çalışıyor. Bu klasördeki küçük worker, radar turunu 10 dakikada bir (her saatin 05, 15, 25, 35, 45 ve
+55. dakikası, UTC) `workflow_dispatch` ile başlatır. GitHub'daki cron yedek olarak kalır; iki tetikleme çakışırsa iş akışındaki
 `concurrency` ayarı turları sıraya koyar.
 
 - Worker'ın herkese açık adresi yoktur: `workers_dev = false`, rota yok. Dışarıdan çağrılamaz.
-- Tek gizli bilgi `GH_TOKEN`'dır. Yalnızca bu depoda ve yalnızca Actions yetkisiyle çalışır, Cloudflare'de şifreli
+- `GH_TOKEN` yalnızca bu depoda ve yalnızca Actions yetkisiyle çalışır, Cloudflare'de şifreli
   saklanır. Depoya, `.env`'ye ya da ekrana yazılmaz.
+- **Nöbetçi:** son başarılı tur 45 dakikadan eskiyse ya da radar başlatılamıyorsa Telegram'a doğrudan yazar
+  (Grafana'dan ve GitHub'dan bağımsız). Bunun için 3. adımdaki iki Telegram secret'ı da girilmelidir.
 - Zamanlayıcının başlattığı turlarda veri değişmediyse panel yeniden yayımlanmaz.
 - Tüm adımlar ücretsiz planda yapılır. Alan adı ya da kredi kartı gerekmez.
 
@@ -50,19 +52,24 @@ cd tetikleyici
 npx wrangler@4.156.0 login
 
 # 2) Worker'ı yükle. Çıktıda "Deployed tarife-radari-zamanlayici triggers" ve
-#    "schedule: 5,35 * * * *" görünmeli. workers.dev adresi YAZMAMALI.
+#    "schedule: 5,15,25,35,45,55 * * * *" görünmeli. workers.dev adresi YAZMAMALI.
 npx wrangler@4.156.0 deploy
 
 # 3) GitHub anahtarını Cloudflare'e kaydet: "Enter a secret value" sorusunda anahtarı yapıştır
 #    (yazdıkların ekranda görünmez) → Enter. "Success! Uploaded secret GH_TOKEN" görünür.
 npx wrangler@4.156.0 secret put GH_TOKEN
+
+# 4) Nöbetçi uyarıları için botun anahtarı ve teknik grubun sohbet kimliği (.env'deki TELEGRAM_BOT_TOKEN ve
+#    TELEGRAM_TECH_CHAT_ID değerleri)
+npx wrangler@4.156.0 secret put TELEGRAM_BOT_TOKEN
+npx wrangler@4.156.0 secret put TELEGRAM_CHAT_ID
 ```
 
 İşin bitince panoyu temizle: başka bir metin kopyala.
 
 ## 4. Doğrulama
 
-- Bir sonraki :05 ya da :35'i bekle. Ardından GitHub → **Actions** → **Tarife Radarı**. Yeni turun tetikleyicisi
+- Bir sonraki turu (en çok 10 dakika) bekle. Ardından GitHub → **Actions** → **Tarife Radarı**. Yeni turun tetikleyicisi
   `workflow_dispatch` olmalı.
 - Cloudflare paneli → **Workers & Pages** → `tarife-radari-zamanlayici` → **Logs**: "Radar turu başlatıldı."
   görünmeli. Canlı izlemek için `npx wrangler@4.156.0 tail` de kullanılabilir.

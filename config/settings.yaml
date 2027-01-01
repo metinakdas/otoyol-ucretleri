@@ -9,7 +9,7 @@ istek_araligi_saniye: 2
 # Adresi değişmeyen tarife PDF'leri en fazla bu sıklıkla yeniden kontrol edilir (saat).
 # KGM zamlı tarifeyi aynı adresteki dosyanın üzerine yazar (31 Aralık 2026 23:03); uzun aralık bildirimi geciktirir.
 # 1 yerine 0.9: turlar birkaç saniye erken başlarsa kontrol bir sonraki tura kalmasın.
-belge_kontrol_saat: 0.9
+belge_kontrol_saat: 0
 
 # Teyit gelmeyen sinyal ve gündem kayıtları bu kadar gün sonra kapanır.
 sinyal_kapanma_gun: 14
@@ -26,13 +26,17 @@ kaynak_hata_saat: 24
 # Yılbaşı başladıktan bu kadar saat sonra KGM tarife belgeleri hâlâ eski tarihliyse "yeni tarife görülmedi" uyarısı gider.
 donem_uyari_saat: 3
 
+# Son kayıt bu kadar saatten eskiyse radar arada çalışmamış demektir; dönünce teknik gruba ve e-postaya bildirilir.
+# Kayıt en geç heartbeat_dakika'da bir yazılır, bu değer ondan belirgin büyük olmalı.
+durus_uyari_saat: 2
+
 # Değişiklik yokken panel ve sağlık kaydı en fazla bu sıklıkla yazılır (dakika).
-# Paneldeki "Kontrol · X önce" yazısı en fazla bu kadar geride kalır; her 30 dakikalık
-# çalışma Git'e yeni kayıt (commit) üretmez (günde ~24 kayıt).
-heartbeat_dakika: 60
+# Paneldeki "Kontrol · X önce" yazısı en fazla bu kadar geride kalır; her 10 dakikalık
+# çalışma Git'e yeni kayıt (commit) üretmez (günde ~48 kayıt).
+heartbeat_dakika: 30
 
 # Radarın çalışma aralığı (yalnızca panelde bilgi olarak gösterilir; asıl aralık GitHub Actions'ta).
-calisma_araligi_dakika: 30
+calisma_araligi_dakika: 10
 
 # Olağan dışı ücret değişimi eşiği (yüzde). Bu oranın üstündeki artışlar ve tüm düşüşler "kontrol et" etiketi alır.
 olagan_disi_artis_yuzde: 100

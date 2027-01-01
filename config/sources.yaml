@@ -24,6 +24,7 @@ sources:
     type: tarife_listesi
     tier: resmi
     url: https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Otoyollar/UcretlerYeni.aspx
+    hata_saat: 2        # Zam yalnızca buradan görülür: 2 saat okunamazsa teknik gruba ve e-postaya uyarı gider
     enabled: true
 
   - id: kgm-duyurular

@@ -7,7 +7,7 @@ karşılanmayanları anlatır.
 
 ## Neden bu mimari?
 
-Radar bir sunucuda **çalışmaz**. GitHub Actions üzerinde 30 dakikada bir
+Radar bir sunucuda **çalışmaz**. GitHub Actions üzerinde 10 dakikada bir
 başlar, 1-2 dakika çalışır ve kapanır. Bu yüzden:
 
 - Graylog, Uptime Kuma, kendi kurulan Grafana+Loki, SigNoz gibi araçlar
@@ -23,7 +23,7 @@ başlar, 1-2 dakika çalışır ve kapanır. Bu yüzden:
 - GitHub'ın kendi zamanlaması (`*/30`) **güvenilir değildir**: yoğunlukta
   seyreltilir. 9-15 Kasım 2026 kayıtlarında günde 48 yerine yalnızca 3-4
   zamanlanmış tur çalıştı (aralar 4-7,5 saat). Bu yüzden tur, dışarıdan
-  **Cloudflare Workers** zamanlayıcısıyla 30 dakikada bir `workflow_dispatch`
+  **Cloudflare Workers** zamanlayıcısıyla 10 dakikada bir `workflow_dispatch`
   ile başlatılır (`tetikleyici/`, kurulum: `tetikleyici/KURULUM.md`). GitHub
   cron'u yedek olarak kalır.
 
@@ -31,7 +31,7 @@ başlar, 1-2 dakika çalışır ve kapanır. Bu yüzden:
 
 ```
 ┌──────────────── Cloudflare Workers (ücretsiz) ───────────────────────┐
-│  tetikleyici/worker.js · :05 ve :35 (UTC) · herkese açık adresi yok  │
+│  tetikleyici/worker.js · 10 dk'da bir · herkese açık adresi yok       │
 │  GitHub API → workflow_dispatch (tetik=zamanlayici)                  │
 │  anahtar: yalnızca bu depo, yalnızca Actions: Read and write         │
 └──────────────────────────────┬───────────────────────────────────────┘
@@ -71,7 +71,9 @@ başlar, 1-2 dakika çalışır ve kapanır. Bu yüzden:
 ```
 
 İkinci bir güvenlik ağı radarın **kendi içinde** zaten vardır ve Grafana'dan
-bağımsız çalışır: kaynak 24 saattir okunamıyorsa Telegram teknik uyarısı,
+bağımsız çalışır: kaynak 24 saattir (KGM tarifeleri 2 saattir, e-postayla da) okunamıyorsa Telegram teknik
+uyarısı, radar 2 saatten uzun çalışmamışsa dönünce uyarı, zamanlayıcıdaki nöbetçinin "radar durdu" uyarısı (45 dk;
+Grafana'nın ücretsiz yığını 1 Ocak 2027'de uykuda bulundu, tek başına ona güvenilmez),
 e-posta kanalı arızalanınca Telegram'a tek seferlik uyarı (24 saatte bir
 hatırlatma, 3 gün sonra o mesaj için vazgeçme), günlük/haftalık özetlerde
 "Sorunlar" bölümü.
@@ -109,12 +111,12 @@ Tur sayan kurallar **yalnızca `ortam="github"`** satırlarına bakar: yerel
 | Radar turu yok (90 dk)    | `sum(count_over_time(T [90m]))`                                                | < 1    | **Alerting** | Zamanlayıcı durdu / iş akışı bozuldu / GitHub kesintisi |
 | Tur çöktü                 | `` sum(count_over_time(T \|= `"durum": "coktu"` [30m])) ``                       | > 0    | OK | Radar istisnayla yarıda kesildi (`hata` alanında ayrıntı) |
 | Tur anormal yavaş (5 dk)  | `max(max_over_time(T \| json \| unwrap sure_sn [2h]))`                         | > 300  | OK | Olağan tur 30-60 sn; kaynak siteler yavaş / askıda |
-| Kaynak okunamıyor         | `` sum(count_over_time({app="tarife-radari", level="error"} \|= `"olay": "kaynak"` [3h])) `` | > 3 | OK | KGM/UAB sitesi değişti ya da erişilemiyor (30 dk düzende ~6 turun 4'ü) |
+| Kaynak okunamıyor         | `` sum(count_over_time({app="tarife-radari", level="error"} \|= `"olay": "kaynak"` [3h])) `` | > 3 | OK | KGM/UAB sitesi değişti ya da erişilemiyor (10 dk düzende ~40 dakikalık kesinti) |
 | Bildirim gönderilemedi    | `` sum(count_over_time({app="tarife-radari", level="error"} \|= `"olay": "bildirim"` [1h])) `` | > 0 | OK | Telegram/WhatsApp/e-posta anahtarı bozuldu |
 | Hata yoğunluğu (24s)      | `sum(count_over_time({app="tarife-radari", level="error"} [24h]))`             | > 10   | OK | Genel sağlık bozuluyor |
 
 "Radar turu yok" eşiği (90 dk) dış zamanlayıcı kurulduktan sonra bir gün
-izlenip doğrulanır: 30 dakikalık düzende iki tur kaçırılırsa alarm verir.
+izlenip doğrulanmıştı; 10 dakikalık düzende sekiz tur kaçırılınca alarm verir.
 Kurallardaki satır süzgeçleri `json.dumps` biçimine (`"olay": "tur"`, iki
 noktadan sonra boşluk) dayanır; `radar/izleme.py`'deki JSON biçimi
 değiştirilirse kurallar da güncellenmelidir.

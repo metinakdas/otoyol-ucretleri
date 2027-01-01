@@ -131,6 +131,40 @@ def decision(cfg: Config, ev: dict, now: datetime) -> tuple[str, str, str]:
     return f"[Tarife Radarı] {head}: {ev['title']}", h, p
 
 
+def tarife_guncellendi(cfg: Config, ev: dict, now: datetime) -> tuple[str, str, str]:
+    """Karar bildirildikten sonra KGM'nin yenilediği belgeler (dosyalar parça parça yayımlanır ya da düzeltilir)."""
+    head = "TARİFE YENİDEN GÜNCELLENDİ"
+    t = Text().line(f"<b>[{head}] {esc(ev['title'])}</b>", f"[{head}] {ev['title']}")
+    t.line("KGM, daha önce bildirilen karardan sonra tarife belgelerinde yeni değişiklik yaptı. Ücretleri yeniden kontrol edin.")
+    _change_lines(t, cfg, ev)
+    t.line(f"Yürürlük: {fmt_datetime(from_iso(ev.get('effective_from')))}")
+    _footer(t, cfg, ev)
+    h, p = t.render()
+    return f"[Tarife Radarı] {head}: {ev['title']}", h, p
+
+
+def zam_haberi(cfg: Config, ev: dict) -> tuple[str, str, str]:
+    """Resmî belgesi okunamayan geçişler (Avrasya, Göcek) için: haberde görülen zam, doğrulanmadan hemen bildirilir."""
+    head = "ZAM HABERİ · DOĞRULANMADI"
+    t = Text().line(f"<b>[{head}] {esc(ev['title'])}</b>", f"[{head}] {ev['title']}")
+    t.line(f"Geçiş: {esc(names(cfg, ev['crossings']))}")
+    t.line("Resmî kaynaktan doğrulanmadı; sitedeki ücret değişmedi. Yeni ücreti işletmecinin sitesinden kontrol edin.")
+    for e in ev["evidence"][:3]:
+        t.line(f"• {_link(e['url'], e.get('publisher') or 'haber')}: {esc(e['title'])}", f"- {e['title']}: {e['url']}")
+    h, p = t.render()
+    return f"[Tarife Radarı] {head}: {ev['title']}", h, p
+
+
+def radar_durdu(saat: float, son: datetime) -> tuple[str, str, str]:
+    head = "RADAR ÇALIŞMAMIŞ"
+    t = Text().line(f"<b>[{head}] {saat:.0f} saat</b>", f"[{head}] {saat:.0f} saat")
+    t.line(f"Son kayıt: {fmt_datetime(son)}. Bu sürede kaynaklar okunmadı; radar şimdi yeniden çalışıyor ve değişiklik "
+           "varsa ayrıca bildirecek.")
+    t.line("Cloudflare zamanlayıcısını (tarife-radari-zamanlayici) ve GitHub Actions'ı kontrol edin.")
+    h, p = t.render()
+    return f"[Tarife Radarı] {head}: {saat:.0f} saat", h, p
+
+
 def reminder(cfg: Config, ev: dict, days: int, now: datetime) -> tuple[str, str, str]:
     eff = from_iso(ev.get("effective_from"))
     head = f"HATIRLATMA · {days} gün kaldı" if days > 1 else "HATIRLATMA · yarın yürürlükte"

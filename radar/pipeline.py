@@ -12,6 +12,7 @@ from datetime import datetime, timedelta
 import httpx
 
 from . import calendar as cal
+from . import messages as msg
 from . import denetim, eposta, lifecycle, notify, resmi_gazete, saat_dilimi, ucret_tablosu
 from . import panel as panel_mod
 from . import prices as ledger
@@ -64,6 +65,17 @@ def _panel_signature(data: dict) -> str:
     return hashlib.sha256(json.dumps(d, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
 
 
+def _durum_ozeti(state: dict) -> dict:
+    """state.json'ın dosya saatleri dışındaki hâli: yalnızca saat değiştiyse her turda Git kaydı ve yayın açılmaz."""
+    out = {}
+    for k, v in state.items():
+        if isinstance(v, dict) and isinstance(v.get("docs"), dict):
+            v = {**v, "docs": {d: {a: b for a, b in x.items() if a not in ("checked_at", "opened_at")}
+                               for d, x in v["docs"].items()}}
+        out[k] = v
+    return out
+
+
 def _tablonun_gordugu(cfg: Config, state: dict, health: dict, ctx: Context, report: RunReport, delay: float,
                       transport: httpx.BaseTransport | None) -> list:
     """Ücret tablosunun gördüğü ama tarife izleyicisinin henüz açmadığı değişiklikler: aynı turda okunur, bildirilir."""
@@ -100,6 +112,7 @@ def run_once(
 
     state: dict = store.read("state.json", {})
     state.pop("_harita", None)   # kaldırılan OpenStreetMap harita adımının eski kaydı
+    onceki_durum = deepcopy(_durum_ozeti(state))
     health: dict = store.read("health.json", {})
     sent: dict = store.read("notifications.json", {})
     crossings_data: dict = store.read("crossings.json", {})
@@ -226,6 +239,10 @@ def run_once(
     if not report.first_run:   # ilk turda yalnızca kurulum mesajı gider
         messages += (resmi_gazete.mesajlar(cfg, state, sent, now) + denetim.mesajlar(state, sent, now)
                      + ucret_tablosu.mesajlar(cfg, state, sent, now) + cal.mesajlar(cfg, state, sent, now))
+        son = meta.get("heartbeat_at")
+        if son and hours_since(son, now) >= cfg.settings.stall_hours and f"durus:{son}" not in sent:
+            konu, h, duz = msg.radar_durdu(hours_since(son, now), from_iso(son))
+            messages.append(notify.Message(key=f"durus:{son}", channels=("tech", "email"), subject=konu, html=h, plain=duz))
     if send or dry_run:
         report.messages = notify.deliver(cfg, messages, sent, now, dry_run=dry_run, client=notify_client)
     else:
@@ -235,7 +252,10 @@ def run_once(
         return report
 
     # 4) Kaydet (yalnızca değişen dosyalar yazılır)
-    for name, data in (("state.json", state), ("crossings.json", crossings_data), ("notifications.json", sent)):
+    heartbeat_due = hours_since(meta.get("heartbeat_at"), now) * 60 >= cfg.settings.heartbeat_minutes
+    if (heartbeat_due or _durum_ozeti(state) != onceki_durum) and store.write("state.json", state):
+        report.written.append("state.json")
+    for name, data in (("crossings.json", crossings_data), ("notifications.json", sent)):
         if store.write(name, data):
             report.written.append(name)
     if store.save_events(events):
@@ -246,7 +266,6 @@ def run_once(
     panel_data = panel_mod.build(cfg, events=events, rules=rules, crossings_data=crossings_data,
                                  state=state, health=health, now=now, last_run=to_iso(now))
     signature = _panel_signature(panel_data)
-    heartbeat_due = hours_since(meta.get("heartbeat_at"), now) * 60 >= cfg.settings.heartbeat_minutes
     if heartbeat_due or health_changed or signature != meta.get("panel_signature") or report.written:
         store.write("health.json", health)
         store.write("panel.json", panel_data)

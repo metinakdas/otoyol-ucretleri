@@ -652,13 +652,13 @@ def test_okunamayan_tarife_teknik_gruba_bir_kez_bildirilir(cfg, web, telegram):
     assert "7- KGM İzmir - Aydın Otoyolu" in msg and "içindeki ücret tablosu okunamadı" in msg
     assert "önceki ücretleri duruyor" in msg and IZMIR in msg
     assert tur(27) == [] and tur(60) == []
-    # Düzeldikten sonra yeni bir hata yeni olaydır; indirilemeyen belge ancak 24 saat sonra bildirilir
+    # Düzeldikten sonra yeni bir hata yeni olaydır; indirilemeyen belge 2 saat sonra bildirilir (hata_saat)
     web.pdf(IZMIR, FIX / "ucret-7-Izmir-Aydin-2026.pdf")
     assert tur(62) == []
     web.error(IZMIR, 503)
-    assert tur(87) == [] and tur(100) == []
-    [msg] = tur(112)
-    assert "25 saattir indirilemiyor" in msg
+    assert tur(87) == [] and tur(88) == []
+    [msg] = tur(90)
+    assert "3 saattir indirilemiyor" in msg
     assert tur(113) == []
     # Gişe tablosu olmayan belge (köprü) hesaplayıcıyı etkilemez; onu asıl radar izler
     web.pdf(IZMIR, FIX / "ucret-7-Izmir-Aydin-2026.pdf")

@@ -157,6 +157,7 @@ def collect_tarife_listesi(src: Source, st: dict, ctx: Context) -> CollectResult
     first_run = not docs
     present: set[str] = set()
     changed: list[tuple[Link, str, list[CrossingCfg], TariffParse | None]] = []
+    sorulan = 0  # bu turda istenen dosya sayısı
     acilan = 0   # bu turda sunucudan gerçekten sorulan ve yanıt alınan dosya sayısı
 
     for link in links:
@@ -179,6 +180,7 @@ def collect_tarife_listesi(src: Source, st: dict, ctx: Context) -> CollectResult
             "crossings": [c.id for c in mapped],
         })
         entry.pop("removed_at", None)
+        sorulan += 1
         try:
             r = ctx.fetcher.get(
                 link.url,
@@ -226,6 +228,10 @@ def collect_tarife_listesi(src: Source, st: dict, ctx: Context) -> CollectResult
             _ensure_baseline(ctx, mapped, entry.get("parsed"), link.url)
         elif is_change:
             changed.append((link, key, mapped, parsed))
+
+    # Sayfa açılıp dosyaların hiçbiri açılmıyorsa zam görülemez: kaynak "tamam" sayılmaz, uyarı süresi işler
+    if sorulan and not acilan:
+        raise CollectError(f"Tarife sayfası açıldı ama {sorulan} dosyanın hiçbiri açılamadı.")
 
     if not first_run:
         for key, d in docs.items():

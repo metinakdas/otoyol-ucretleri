@@ -120,6 +120,9 @@ def merge(ev: dict, cand: Candidate, now: datetime) -> bool:
     if cand.url in urls and not cand.documents:
         return False
     ev["evidence"].append(_evidence(cand, now))
+    if cand.tier == "resmi" and cand.documents and ev["status"] in DECIDED:
+        # KGM dosyaları parça parça yeniler ya da sonradan düzeltir: karar bildirildiyse bu değişiklik ayrıca bildirilir
+        ev["guncelleme"] = to_iso(now)
 
     # Kapsam: belirli geçiş adı içeren aday, genel ifadeden gelen kapsamın yerine geçer
     if cand.crossings and not cand.generic and ("kapsam_kontrol" in ev["flags"] or "takvim" in ev["flags"]):

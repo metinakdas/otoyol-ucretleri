@@ -33,6 +33,8 @@ class Source:
     selector: str | None = None
     # Doluysa bu kaynaktan yalnızca adı geçen bu geçişlerle ilgili haberler alınır (genel haber akışları için)
     yalniz: list[str] = field(default_factory=list)
+    # Kaynak bu kadar saat okunamazsa uyarı gider (boşsa genel kaynak_hata_saat); doluysa uyarı e-postayla da gider
+    hata_saat: float | None = None
 
 
 @dataclass
@@ -75,6 +77,7 @@ class Settings:
     digest_hour: int = 8
     source_error_hours: float = 24
     period_alert_hours: float = 3
+    stall_hours: float = 2
     heartbeat_minutes: int = 180
     run_interval_minutes: int = 30
     unusual_increase_pct: float = 100
@@ -250,6 +253,7 @@ def load_config(root: Path | None = None, data_dir: Path | None = None) -> Confi
             crossings=[str(c) for c in item.get("crossings") or []],
             selector=item.get("selector"),
             yalniz=[str(c) for c in item.get("yalniz") or []],
+            hata_saat=float(item["hata_saat"]) if item.get("hata_saat") is not None else None,
         )
         if src.id in seen:
             raise ConfigError(f"Aynı kaynak kimliği iki kez kullanılmış: {src.id}")
@@ -289,6 +293,7 @@ def load_config(root: Path | None = None, data_dir: Path | None = None) -> Confi
         signal_close_days=int(raw_settings.get("sinyal_kapanma_gun", 14)),
         reminder_days=[int(d) for d in raw_settings.get("hatirlatma_gun", [7, 1])],
         digest_hour=int(raw_settings.get("ozet_saati", 8)),
+        stall_hours=float(raw_settings.get("durus_uyari_saat", 2)),
         source_error_hours=float(raw_settings.get("kaynak_hata_saat", 24)),
         period_alert_hours=float(raw_settings.get("donem_uyari_saat", 3)),
         heartbeat_minutes=int(raw_settings.get("heartbeat_dakika", 180)),

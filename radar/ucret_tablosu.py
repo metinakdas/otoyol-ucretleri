@@ -59,6 +59,7 @@ DOSYA = "ucret-tablosu.json"
 KAYNAK = "KGM geçiş ücreti tarifeleri"
 
 YENILEME_SAAT = 24          # belgeler en fazla bu sıklıkla yeniden indirilir
+EKSIK_DENEME_SAAT = 0.9    # bazı belgeler okunamadıysa en erken bu kadar sonra yeniden denenir
 TEKRAR_DENEME_SAAT = 6      # tablo hiç yokken sayfa okunamazsa en erken bu kadar sonra yeniden denenir
 BILDIRIM_GUN = 7            # siteden kalkan otoyol uyarısı bu kadar gün gönderilemezse bırakılır
 
@@ -1248,8 +1249,8 @@ def needs_refresh(cfg: Config, state: dict, existing: dict | None, now: datetime
         return hours_since(st.get("son_deneme"), now) >= TEKRAR_DENEME_SAAT
     # Son okuma eksik kaldıysa (sayfa ya da belge hatası) yeni ücret bekliyor olabilir: 24 saat beklenmez
     if st.get("hata") or st.get("hatalar"):
-        return hours_since(st.get("son_deneme"), now) >= cfg.settings.doc_recheck_hours
-    if st.get("imza") != _imza(state, cfg) and hours_since(st.get("son_deneme"), now) >= 1:
+        return hours_since(st.get("son_deneme"), now) >= max(cfg.settings.doc_recheck_hours, EKSIK_DENEME_SAAT)
+    if st.get("imza") != _imza(state, cfg):   # imza her denemede kaydedilir; aynı değişiklik iki kez okutmaz
         return True
     # Üreteç kuralları değiştiyse (SURUM) belgeler bir sonraki turda yeniden okunur, 24 saat beklenmez.
     belgeler = st.get("belgeler") or {}
@@ -1449,7 +1450,7 @@ def mesajlar(cfg: Config, state: dict, sent: dict, now: datetime) -> list:
     """Teknik gruba ücret tablosu uyarıları; her olay bir kez.
 
     - Okunamayan tarife: belge indirildi ama tablosu okunamadıysa hemen (yeniden denemek sonucu değiştirmez),
-      indirilemediyse kaynak hatalarındaki süre (kaynak_hata_saat) dolunca. Ücret matrisi olmayan belgeler
+      indirilemediyse kaynak hatalarındaki süre (hata_saat / kaynak_hata_saat) dolunca. Ücret matrisi olmayan belgeler
       (tek ücretli köprüler) hesaplayıcıyı etkilemez, burada bildirilmez.
     - Siteden kalkan otoyol: KGM belgeyi sayfasından kaldırınca.
     - Yazılamayan ücret geçmişi: yeni ücretler sitededir ama eskileri geçmişe geçmemiştir.
@@ -1463,13 +1464,15 @@ def mesajlar(cfg: Config, state: dict, sent: dict, now: datetime) -> list:
         if key not in sent:
             out.append(Message(key=key, channels=("tech",), subject=parts[0], html=parts[1], plain=parts[2]))
 
+    src = next((s for s in cfg.sources if s.type == "tarife_listesi" and s.enabled), None)
+    sinir = src.hata_saat if src and src.hata_saat is not None else cfg.settings.source_error_hours
     st = state.get(STATE_KEY) or {}
     for key, d in (st.get("belgeler") or {}).items():
         if not d.get("hata") or d.get("matris") is False or d.get("kaldirildi"):
             continue
         saat = hours_since(d.get("hata_ilk"), now) if d.get("hata_ilk") else 0
         okuma = d.get("hata_turu") == "okuma"
-        if okuma or saat >= cfg.settings.source_error_hours:
+        if okuma or saat >= sinir:
             ekle(f"ucret-tablosu:{key}:{d.get('hata_ilk')}",
                  msg.tarife_okunamadi(d.get("ad") or key, d.get("url") or "", d["hata"],
                                       None if okuma else saat, bool(d.get("otoyollar"))))

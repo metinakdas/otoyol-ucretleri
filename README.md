@@ -85,7 +85,7 @@ GitHub Pages (panel), Telegram, WhatsApp (isteğe bağlı) ve e-posta (bildirim)
 
 ## Nasıl çalışır
 
-Radar her 30 dakikada bir kaynakları okur, öncekiyle karşılaştırır ve değişiklik varsa bir **kayıt** açar.
+Radar her 10 dakikada bir kaynakları okur, KGM'nin bütün tarife dosyalarını sorar, öncekiyle karşılaştırır ve değişiklik varsa bir **kayıt** açar.
 Kayıtlar şu durumlardan geçer:
 
 | Durum | Anlamı |
@@ -116,7 +116,7 @@ mesajı gider. Sonraki çalışmalarda yalnızca değişiklikler bildirilir.
 | `config/settings.yaml` | Genel ayarlar (hatırlatma günleri, özet saati vb.) |
 | `panel/` | Web paneli (tek sayfa). Harita için Leaflet `panel/vendor/leaflet/` içinde gelir (BSD lisanslı) |
 | `data/` | Radarın kayıtları; radar yazar, elle düzenlenmez ([ayrıntı](data/README.md)) |
-| `.github/workflows/` | GitHub Actions: 30 dakikalık çalışma ve testler |
+| `.github/workflows/` | GitHub Actions: 10 dakikalık çalışma ve testler |
 | `tests/` | Otomatik testler ve örnek PDF'ler |
 | `.env.example` | Telegram ve e-posta ayarlarının şablonu |
 
@@ -248,7 +248,7 @@ Gerçek bir işletme numarasına geçildiğinde Meta şablon mesajlarını ülke
 
 ## GitHub'da yayınlama (ücretsiz)
 
-Radar herkese açık bir GitHub deposunda çalışır: GitHub Actions 30 dakikada bir çalıştırır, panel GitHub
+Radar herkese açık bir GitHub deposunda çalışır: GitHub Actions 10 dakikada bir çalıştırır, panel GitHub
 Pages'te yayınlanır. Depoda yalnızca kod ve kamuya açık ücret bilgileri durur; anahtarlar ve şifreler
 GitHub Secrets'ta şifreli saklanır.
 
@@ -297,8 +297,8 @@ Komutun yaptıkları:
 `python -m radar yayinla --yalnizca-ayarlar` ile güncelleyin. Kod değişikliklerini de yine
 `python -m radar yayinla` gönderir (her seferinde önce tarama yapılır).
 
-Bundan sonra radar 30 dakikada bir kendiliğinden çalışır ve her değişikliği `data/` klasörüne commit olarak
-kaydeder; geçmişin tamamı Git'te durur. Değişiklik yokken de en fazla saatte bir panel kaydı yazılır.
+Bundan sonra radar 10 dakikada bir kendiliğinden çalışır ve her değişikliği `data/` klasörüne commit olarak
+kaydeder; geçmişin tamamı Git'te durur. Değişiklik yokken de yarım saatte bir panel kaydı yazılır.
 Bu kayıtlar deponun "etkin" kalmasını sağlar (GitHub 60 gün hareketsiz kalan depolarda zamanlayıcıyı durdurur).
 Bildirim kanalı (Telegram ya da e-posta) tanımlanmadıysa radar çalışmaz ve Actions'ta uyarı verir; böylece
 hiçbir bildirim "gönderildi" sayılıp kaybolmaz.
@@ -307,8 +307,8 @@ hiçbir bildirim "gönderildi" sayılıp kaybolmaz.
 
 `python -m radar yayinla --gizli` gizli depo oluşturur. Bu durumda:
 
-- Actions ayda 2.000 dakika ücretsizdir. 30 dakikalık çalışma ayda yaklaşık 1.450 dakika tutar; rahat etmek
-  için `.github/workflows/radar.yml` içinde zamanlamayı saatlik yapın: `cron: "0 * * * *"`.
+- Actions ayda 2.000 dakika ücretsizdir. 10 dakikalık çalışma bu süreyi aşar; dış zamanlayıcıyı kurmayın ve
+  `.github/workflows/radar.yml` içinde zamanlamayı saatlik yapın: `cron: "0 * * * *"`.
 - GitHub Pages özel depolarda ücretsiz değildir. `radar.yml` içindeki `panel` işini silin ve paneli
   Cloudflare Pages (ücretsiz) + Cloudflare Access (50 kullanıcıya kadar ücretsiz giriş koruması) ile ya da
   kendi sunucunuzda yayınlayın. Panel için gereken dosyalar: `panel/` klasörünün tamamı ve yanında

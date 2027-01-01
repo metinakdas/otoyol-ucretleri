@@ -19,6 +19,13 @@ def test_aktarici_adres_bulma():
     assert sonuc.returncode == 0, sonuc.stderr or sonuc.stdout
 
 
+@pytest.mark.skipif(shutil.which("node") is None, reason="Node.js kurulu değil")
+def test_zamanlayici_nobetcisi():
+    """Radar durunca ya da başlatılamayınca zamanlayıcı Telegram'a yazar (tetikleyici/worker.js)."""
+    sonuc = _calistir("nobetci_test.mjs")
+    assert sonuc.returncode == 0, sonuc.stderr or sonuc.stdout
+
+
 def _calistir(dosya: str, *ek: str) -> subprocess.CompletedProcess:
     return subprocess.run(
         ["node", str(KOK / "tests" / dosya), str(KOK), *ek],

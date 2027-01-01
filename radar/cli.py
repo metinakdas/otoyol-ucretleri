@@ -1,6 +1,6 @@
 """Komut satırı.
 
-    python -m radar calistir        Bir radar turu çalıştırır (GitHub Actions bunu 30 dakikada bir çağırır)
+    python -m radar calistir        Bir radar turu çalıştırır (GitHub Actions bunu 10 dakikada bir çağırır)
     python -m radar kaynak-testi    Kaynakların okunup okunmadığını ve PDF'lerden okunan ücretleri gösterir
     python -m radar test-bildirim   Telegram ve e-posta ayarlarını deneme mesajıyla sınar
     python -m radar panel           Paneli yerelde açar (--ornek: örnek veriyle)

@@ -23,6 +23,7 @@ from . import messages as msg
 from .config import Config
 from .guvenlik import redact
 from .lifecycle import DECIDED
+from .matching import KIND_PRICE, Matcher
 from .textutil import slugify
 from .timeutil import fmt_date, fmt_datetime, from_iso, hours_since, to_iso
 from .timeutil import now as tr_now
@@ -39,6 +40,7 @@ EMAIL_ALERT_EVERY = timedelta(hours=24)
 EMAIL_FAIL_KEY = "eposta-hata:baslangic"   # e-postanın ilk hata verdiği an
 EMAIL_ALERT_KEY = "eposta-hata:uyari"      # son uyarının Telegram'a gittiği an
 CHANNEL_SUFFIXES = ("#telegram", "#tech", "#email", "#email-hata", "#email-birakildi")
+HABER_GUN = 2   # zam haberi, kayıt açıldıktan sonra en geç bu kadar gün içinde bildirilir (eski kayıtlar için gitmez)
 SAYI_KEY = "sayi:"  # e-posta sayı sayaçları; 180 gün temizliğine girmez
 
 
@@ -106,8 +108,12 @@ def plan(
             if todo(f"{eid}:karar"):
                 # Karar ile yürürlük aynı turda geldiyse tek mesaj yeter
                 out.append(_tb(f"{eid}:karar", msg.decision(cfg, ev, now), eposta.karar(cfg, ev, now),
-                               extra=[f"{eid}:t0"] if ev["status"] == "yururlukte" else []))
+                               extra=([f"{eid}:t0"] if ev["status"] == "yururlukte" else [])
+                               + ([f"{eid}:ek:{ev['guncelleme']}"] if ev.get("guncelleme") else [])))
                 continue
+            if ev.get("guncelleme") and todo(f"{eid}:ek:{ev['guncelleme']}"):
+                out.append(_m(f"{eid}:ek:{ev['guncelleme']}", ("telegram", "email"), msg.tarife_guncellendi(cfg, ev, now),
+                              ref_tur="TB"))
             eff = from_iso(ev.get("effective_from"))
             if "tarih_degisti" in ev["flags"] and eff and todo(f"{eid}:tarih:{to_iso(eff)}"):
                 out.append(_tb(f"{eid}:tarih:{to_iso(eff)}", msg.date_changed(cfg, ev, now),
@@ -131,6 +137,16 @@ def plan(
             if f"{eid}:karar" in sent:  # karar bildirilmişse iptal de bildirilir
                 out.append(_tb(f"{eid}:iptal", msg.cancelled(cfg, ev, now), eposta.iptal(cfg, ev, now, bildirim)))
 
+    # Resmî kaynağı okunamayan geçişlerde (Avrasya, Göcek) zam yalnızca haberden görülür: özet beklenmez
+    matcher = Matcher(cfg.crossings, cfg.generic_phrases)
+    belgesiz = {c.id for c in cfg.crossings if c.aliases and not c.tariff_match}
+    for ev in events.values():
+        if (ev["kind"] == KIND_PRICE and ev["status"] in ("sinyal", "gundemde") and belgesiz & set(ev["crossings"])
+                and hours_since(ev["created_at"], now) <= HABER_GUN * 24 and todo(f"{ev['id']}:haber")
+                and any((c := matcher.classify(e["title"])) and c.kind == KIND_PRICE and not c.cancel
+                        for e in ev["evidence"] if e["tier"] == "haber")):
+            out.append(_m(f"{ev['id']}:haber", ("telegram", "email"), msg.zam_haberi(cfg, ev), ref_tur="TB"))
+
     for ev in created_watch:
         key = f"takvim:{ev['period_id']}"
         if ev["status"] in DECIDED:  # aynı turda karar da geldiyse yalnızca karar bildirilir
@@ -143,10 +159,11 @@ def plan(
         if not src.enabled or h.get("ok", True):
             continue
         hours = hours_since(h.get("failing_since"), now)
-        if hours >= s.source_error_hours:
+        if hours >= (s.source_error_hours if src.hata_saat is None else src.hata_saat):
             key = f"kaynak:{src.id}:{now.date().isoformat()}"
             if todo(key):
-                out.append(_m(key, ("tech",), msg.source_error(cfg, src.name, src.url, hours, h.get("error") or "")))
+                out.append(_m(key, ("tech",) if src.hata_saat is None else ("tech", "email"),
+                              msg.source_error(cfg, src.name, src.url, hours, h.get("error") or "")))
 
     # Tarifede olup gişe kaydında (config/giseler.yaml) olmayan gişeler: her gişe için bir kez, teknik gruba
     yeni = [g for g in kayitsiz_giseler or [] if todo(gise_anahtari(g))]

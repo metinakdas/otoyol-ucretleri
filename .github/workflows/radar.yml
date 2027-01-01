@@ -2,7 +2,7 @@ name: Tarife Radarı
 
 on:
   schedule:
-    # Yedek zamanlama. GitHub bunu yoğunlukta seyreltir (gerçekte günde 3-4 tur); asıl 30 dakikalık
+    # Yedek zamanlama. GitHub bunu yoğunlukta seyreltir (gerçekte günde 3-4 tur); asıl 10 dakikalık
     # tetikleme dış zamanlayıcıdan (tetikleyici/, Cloudflare Workers) workflow_dispatch ile gelir.
     - cron: "*/30 * * * *"
   workflow_dispatch:         # Actions sekmesinden elle ya da dış zamanlayıcıdan çalıştırmak için
@@ -139,7 +139,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.yayin.outputs.page_url }}
+      url: ${{ steps.yayin.outputs.page_url || steps.yayin2.outputs.page_url }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
@@ -164,4 +164,13 @@ jobs:
           path: _site
 
       - id: yayin
+        continue-on-error: true   # GitHub Pages ara sıra "deploy failed" der (iki haftada 12 kez); aşağıda bir kez daha denenir
+        timeout-minutes: 4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e  # v4.0.5
+
+      - if: steps.yayin.outcome == 'failure'
+        run: sleep 20
+
+      - id: yayin2
+        if: steps.yayin.outcome == 'failure'
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e  # v4.0.5
